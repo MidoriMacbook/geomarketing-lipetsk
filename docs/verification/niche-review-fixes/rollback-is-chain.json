@@ -1,0 +1,71 @@
+{
+  "rollbackSha": "48814bd5cad27a5362f7d674f11f8e7234ff1d77",
+  "originalBundle": {
+    "commit": "c9b25b1",
+    "version": "43bb81c25b090e6b18127c344d36a3aeb5a0a5e1629179bc53f051f236638404",
+    "sha256": "195ec93afa7bf4a82f42237c3521b2f1e18dbb3a9dd15943bf49d9ea3e9b4ec6"
+  },
+  "projectedCollectorOutput": {
+    "version": "a3721933db3fa195eb949e143a5da34a61eb303bc8cde149024836e0e8b090fe",
+    "isChainFlags": 300,
+    "sha256": "ff7f3119c43f80631fec0643f31d945dbec9a74eeb48f665a26e80d939ade668",
+    "fetchedAt": 1795783841.621912,
+    "moscow": "2026-11-27T15:50:41.621912+03:00"
+  },
+  "upstreamHttpStatus": [
+    200,
+    503,
+    200,
+    503
+  ],
+  "checks": {
+    "rollback": {
+      "freshLoad": {
+        "checked_at": 1796129174.8061905,
+        "fetched_at": 1795783841.621912,
+        "interval_hours": 24,
+        "mode": "daily",
+        "status": "updated",
+        "version": "a3721933db3fa195eb949e143a5da34a61eb303bc8cde149024836e0e8b090fe"
+      },
+      "coldRestart": {
+        "checked_at": 1796129177.194673,
+        "fetched_at": 1795783841.621912,
+        "interval_hours": 24,
+        "mode": "daily",
+        "status": "unavailable",
+        "version": "a3721933db3fa195eb949e143a5da34a61eb303bc8cde149024836e0e8b090fe"
+      },
+      "warningAfterRestart": "Не удалось проверить ежедневную выгрузку. Показана последняя доступная копия с прежней датой. Выгрузка не обновлялась больше двух суток. Проверьте изменения на местности.",
+      "sourceAfterRestart": "cache",
+      "cacheBytesMatchProjectedSource": true,
+      "persistedFlags": 300,
+      "sameGridAndRecommendationsAfterRestart": true,
+      "sameDataReliabilityAfterRestart": null
+    },
+    "candidate": {
+      "freshLoad": {
+        "checked_at": 1796129180.1227012,
+        "fetched_at": 1795783841.621912,
+        "interval_hours": 24,
+        "mode": "daily",
+        "status": "updated",
+        "version": "a3721933db3fa195eb949e143a5da34a61eb303bc8cde149024836e0e8b090fe"
+      },
+      "coldRestart": {
+        "checked_at": 1796129182.5897238,
+        "fetched_at": 1795783841.621912,
+        "interval_hours": 24,
+        "mode": "daily",
+        "status": "unavailable",
+        "version": "a3721933db3fa195eb949e143a5da34a61eb303bc8cde149024836e0e8b090fe"
+      },
+      "warningAfterRestart": "Не удалось проверить ежедневную выгрузку. Показана последняя доступная копия с прежней датой. Выгрузка не обновлялась больше двух суток. Проверьте изменения на местности.",
+      "sourceAfterRestart": "cache",
+      "cacheBytesMatchProjectedSource": true,
+      "persistedFlags": 300,
+      "sameGridAndRecommendationsAfterRestart": true,
+      "sameDataReliabilityAfterRestart": true
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "code": {
+    "sha": "0866795318c3052a1a8cf4a5a5beb6837f9593e6",
+    "tree": "1e6775e26f4f1bb689f89467975d24f20230bf07"
+  },
+  "data": {
+    "cacheSha256": "2430b1ff043e15441559eb3b44ad0d987f7a9a61d7799d207b9824367f40b06a",
+    "commit": "5ecd281b3f4211a9f118f39ee3f3838e5abad92c",
+    "coverage": {
+      "east": 39.839999999999996,
+      "north": 52.745,
+      "south": 52.475,
+      "west": 39.31
+    },
+    "fetchedAt": 1796047487.5447679,
+    "generatedAt": "2026-11-30T17:04:47.544768+03:00",
+    "sourceUrl": "https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/5ecd281b3f4211a9f118f39ee3f3838e5abad92c/city.json",
+    "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0"
+  },
+  "variant": "candidate"
+}

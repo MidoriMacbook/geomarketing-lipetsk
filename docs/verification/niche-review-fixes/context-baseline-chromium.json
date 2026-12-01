@@ -1,0 +1,177 @@
+{
+  "engine": "chromium",
+  "mode": "baseline",
+  "live": {
+    "archived": false,
+    "start": {
+      "id": "bff92950-203b-4cf7-a2cd-b4c46c96a519",
+      "calculated": "2026-12-01T12:46:11.938016Z",
+      "version": "7782fe7b1fdf8bd716c30e535b8c5c0f374cebdeb7865ed72d2c7ead2a652122",
+      "weight": 1,
+      "rank": 2,
+      "opened": null,
+      "places": [
+        {
+          "rank": 1,
+          "score": 1,
+          "lat": 52.592125744388454,
+          "lng": 39.493322291525125
+        },
+        {
+          "rank": 2,
+          "score": 0.7881312763466541,
+          "lat": 52.596095816155135,
+          "lng": 39.4812568199552
+        },
+        {
+          "rank": 3,
+          "score": 0.55420174052268,
+          "lat": 52.58876645289357,
+          "lng": 39.47773772408063
+        }
+      ]
+    },
+    "responseVersion": "43bb81c25b090e6b18127c344d36a3aeb5a0a5e1629179bc53f051f236638404",
+    "afterB": {
+      "id": "04cd7cb3-8c85-4878-b415-88baac2f8c65",
+      "calculated": "2026-12-01T12:46:12.567328Z",
+      "version": "43bb81c25b090e6b18127c344d36a3aeb5a0a5e1629179bc53f051f236638404",
+      "weight": 0.5,
+      "rank": 1,
+      "opened": null,
+      "places": [
+        {
+          "rank": 1,
+          "score": 1,
+          "lat": 52.59334730493205,
+          "lng": 39.492819563543044
+        },
+        {
+          "rank": 2,
+          "score": 0.39816292992639296,
+          "lat": 52.58846106275767,
+          "lng": 39.47773772408063
+        },
+        {
+          "rank": 3,
+          "score": 0.7822970293038208,
+          "lat": 52.595790426019235,
+          "lng": 39.48326773188352,
+          "role": "alternative"
+        }
+      ]
+    },
+    "visibleWeightAfterB": "0.5"
+  },
+  "archive": {
+    "archived": true,
+    "start": {
+      "id": "f64fdcd7-4ef5-485b-9059-86308691a297",
+      "calculated": "2026-12-01T12:46:13.270444Z",
+      "version": "7782fe7b1fdf8bd716c30e535b8c5c0f374cebdeb7865ed72d2c7ead2a652122",
+      "weight": 1,
+      "rank": 2,
+      "opened": "e018ad96-d047-428b-a786-9f72b678ba75",
+      "places": [
+        {
+          "rank": 1,
+          "score": 1,
+          "lat": 52.592125744388454,
+          "lng": 39.493322291525125
+        },
+        {
+          "rank": 2,
+          "score": 0.7881312763466541,
+          "lat": 52.596095816155135,
+          "lng": 39.4812568199552
+        },
+        {
+          "rank": 3,
+          "score": 0.55420174052268,
+          "lat": 52.58876645289357,
+          "lng": 39.47773772408063
+        }
+      ]
+    },
+    "responseVersion": "43bb81c25b090e6b18127c344d36a3aeb5a0a5e1629179bc53f051f236638404",
+    "afterB": {
+      "id": "a3100a31-8c1f-4fa4-97a9-78f0986ddacc",
+      "calculated": "2026-12-01T12:46:13.684683Z",
+      "version": "43bb81c25b090e6b18127c344d36a3aeb5a0a5e1629179bc53f051f236638404",
+      "weight": 0.5,
+      "rank": 1,
+      "opened": null,
+      "places": [
+        {
+          "rank": 1,
+          "score": 1,
+          "lat": 52.59334730493205,
+          "lng": 39.492819563543044
+        },
+        {
+          "rank": 2,
+          "score": 0.39816292992639296,
+          "lat": 52.58846106275767,
+          "lng": 39.47773772408063
+        },
+        {
+          "rank": 3,
+          "score": 0.7822970293038208,
+          "lat": 52.595790426019235,
+          "lng": 39.48326773188352,
+          "role": "alternative"
+        }
+      ]
+    },
+    "visibleWeightAfterB": "0.5"
+  },
+  "old": {
+    "oldAlgorithm": "93a28fe769627f9809d8ea8a8fc655ca41340392",
+    "start": {
+      "id": "0240cad8-239d-4dd6-af65-db730b29f266",
+      "calculated": "2026-12-01T12:46:14.417566Z",
+      "version": "43bb81c25b090e6b18127c344d36a3aeb5a0a5e1629179bc53f051f236638404",
+      "rank": 2,
+      "opened": "e1394cd6-2e54-4fca-b4c9-ec3220da518c",
+      "places": [
+        {
+          "rank": 1,
+          "score": 1,
+          "lat": 52.61235269506795,
+          "lng": 39.587569127263855
+        },
+        {
+          "rank": 2,
+          "score": 0.8004476567273474,
+          "lat": 52.613268865475646,
+          "lng": 39.58404852867201
+        },
+        {
+          "rank": 3,
+          "score": 0.6600618237565142,
+          "lat": 52.61082574438846,
+          "lng": 39.58455147132799
+        }
+      ]
+    },
+    "after": {
+      "id": "0240cad8-239d-4dd6-af65-db730b29f266",
+      "calculated": "2026-12-01T12:46:14.417566Z",
+      "version": "43bb81c25b090e6b18127c344d36a3aeb5a0a5e1629179bc53f051f236638404",
+      "weight": 1,
+      "rank": 1,
+      "opened": "e1394cd6-2e54-4fca-b4c9-ec3220da518c",
+      "places": [
+        {
+          "rank": 1,
+          "score": 1,
+          "lat": 52.61235269506795,
+          "lng": 39.587569127263855
+        }
+      ]
+    },
+    "responseVersion": "43bb81c25b090e6b18127c344d36a3aeb5a0a5e1629179bc53f051f236638404",
+    "responseCount": 1,
+    "responsePrimaryCount": 1
+  }
+}
