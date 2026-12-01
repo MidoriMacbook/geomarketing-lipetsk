@@ -34,24 +34,49 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
   const top=Math.max(rect.top,header.bottom)+12,left=Math.max(0,rect.left)+12,right=Math.min(innerWidth,rect.right)-12;
   const compact=mobile.matches&&element.querySelector('.map-inspection-compact');
   if(compact) {
-   const available = bottom - top;
+   const firstDock = !docked;
+   if(firstDock) {
+    docked=true;
+    map.getContainer().append(element);
+    element.classList.add('map-inspection-docked');
+   }
    const readingContext = compact.querySelector('.map-inspection-context');
-   const summaryHeight = Math.max(readingContext ? 172 : 112, Math.floor((available + 24) * .45));
-   const height = readingContext
-    ? Math.min(Math.max(0, available - 12), readingContext.hidden ? summaryHeight : Math.max(summaryHeight, available - 92))
-    : summaryHeight;
-   element.style.setProperty('--inspection-max-height',height+'px');
-   element.style.setProperty('--inspection-top',Math.max(0,top-rect.top)+'px');
-   map.getContainer().style.setProperty('--inspection-zoom-bottom',Math.max(32,rect.bottom-bottom+4)+'px');
-   if(docked)return;
-   docked=true;
-   map.getContainer().append(element);
-   element.classList.add('map-inspection-docked');
+   const layout = () => {
+    const mapRect = map.getContainer().getBoundingClientRect();
+    const visibleTop = Math.max(mapRect.top, header.bottom) + 12;
+    const visibleBottom = Math.min(mapRect.bottom, sheetTop, viewportEnd) - 12;
+    element.style.setProperty('--inspection-top', Math.max(0, visibleTop - mapRect.top) + 'px');
+    map.getContainer().style.setProperty('--inspection-zoom-bottom', Math.max(32, mapRect.bottom - visibleBottom + 4) + 'px');
+    const zoom = map.getContainer().querySelector('.leaflet-control-zoom');
+    const popupBorder = element.getBoundingClientRect().height - compact.getBoundingClientRect().height;
+    return (zoom?.getBoundingClientRect().top ?? visibleBottom) - visibleTop - popupBorder - 8;
+   };
+   let room = layout();
+   if(readingContext?.hidden) {
+    compact.scrollTop = 0;
+    element.style.removeProperty('--inspection-max-height');
+    const summaryHeight = compact.scrollHeight;
+    // A pin can be tapped when most of the map is below the header. Reveal only the room the controls need.
+    if(firstDock && room < summaryHeight && rect.top > header.bottom) {
+     window.scrollBy({top:Math.ceil(Math.min(rect.top - header.bottom, summaryHeight - room)), behavior:'instant'});
+     room = layout();
+    }
+    element.style.setProperty('--inspection-max-height', Math.max(0, Math.min(summaryHeight, room)) + 'px');
+   } else {
+    const available = bottom - top;
+    const height = readingContext
+     ? Math.max(0, Math.min(Math.max(172, available - 92), room))
+     : Math.max(112, Math.floor((available + 24) * .45));
+    element.style.setProperty('--inspection-max-height', height + 'px');
+   }
+   if(!firstDock)return;
+   const mapRect = map.getContainer().getBoundingClientRect();
    const overlay=element.getBoundingClientRect();
    const points=[anchor,...(data?.recommendations||[]).map(rec=>[rec.lat,rec.lng])];
-   const paddingTop=Math.max(32,overlay.bottom-rect.top+28);
-   const paddingBottom=Math.max(58,rect.bottom-bottom+28);
-   if(rect.height-paddingTop-paddingBottom>=48){
+   const paddingTop=Math.max(32,overlay.bottom-mapRect.top+28);
+   const visibleBottom = Math.min(mapRect.bottom, sheetTop, viewportEnd);
+   const paddingBottom=Math.max(58,mapRect.bottom-visibleBottom+40);
+   if(mapRect.height-paddingTop-paddingBottom>=48){
     map.fitBounds(points,{paddingTopLeft:[32,paddingTop],paddingBottomRight:[64,paddingBottom],maxZoom:map.getZoom(),animate:false});
    }
    return;

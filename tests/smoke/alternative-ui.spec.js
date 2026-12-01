@@ -105,14 +105,21 @@ test.describe('мобильные карточки и карта', () => {
     await expect(info).toHaveAttribute('aria-expanded', 'true');
     await expect(popup.getByText('25\u00a0% от числа жителей в меньшем охвате', { exact: false })).toBeVisible();
     await info.tap();
+    await expect(info).toHaveAttribute('aria-expanded', 'false');
     const zoom = page.locator('#map .leaflet-control-zoom-in');
     await expect.poll(async () => {
       const box = await popup.boundingBox(), sheetBox = await sheet.boundingBox(), zoomBox = await zoom.boundingBox();
       const actions = await popup.locator('.map-inspection-actions').boundingBox();
-      return box.x >= 0 && box.x + box.width <= width
-        && box.y + box.height <= zoomBox.y && zoomBox.y + zoomBox.height <= sheetBox.y
-        && actions.y + actions.height <= box.y + box.height;
-    }).toBe(true);
+      const gaps = {
+        left: box.x, right: width - box.x - box.width,
+        beforeZoom: zoomBox.y - box.y - box.height,
+        beforeSheet: sheetBox.y - zoomBox.y - zoomBox.height,
+        visibleActions: box.y + box.height - actions.y - actions.height,
+      };
+      return Object.entries(gaps).filter(([, gap]) => gap < 0);
+    }).toEqual([]);
+    await zoom.tap({ trial: true });
+    await popup.getByRole('button', { name: 'Сохранить', exact: true }).tap({ trial: true });
     await popup.getByRole('button', { name: 'Закрыть выноску' }).tap();
     await expect(popup).toHaveCount(0);
     await expect(pin).toBeFocused();
