@@ -1,4 +1,9 @@
 import {test,expect} from '@playwright/test';
+
+test.beforeEach(async({page,baseURL})=>{
+ await page.route('**/*',route=>new URL(route.request().url()).origin===baseURL?route.continue():route.abort());
+});
+
 for(const [width,height] of [[320,667],[375,667],[390,844]])test.describe(`${width}`,()=>{
  test.use({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  test('карта не оставляет резерв в потоке после раскрытия и скрытия',async({page})=>{

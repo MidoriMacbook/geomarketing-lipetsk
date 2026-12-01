@@ -1,4 +1,9 @@
 import {test,expect} from '@playwright/test';
+
+test.beforeEach(async({page,baseURL})=>{
+ await page.route('**/*',route=>new URL(route.request().url()).origin===baseURL?route.continue():route.abort());
+});
+
 for(const [width,height] of [[375,667],[390,844],[768,1024]]){
  test.describe(`${width}×${height}`,()=>{
   test.use({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
