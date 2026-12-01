@@ -1,0 +1,82 @@
+{
+  "origin": "https://dc1778c085cb0e.app.lhr.life",
+  "secureContext": true,
+  "browser": "chromium",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "candidate": {
+    "sha": "0698f1889096afa25141237cc483be6ec6c604d3",
+    "tree": "8aa8518a5d3cfa32f6a6145ecb8e7c819d8dbc7d"
+  },
+  "dataset": {
+    "cacheSha256": "2430b1ff043e15441559eb3b44ad0d987f7a9a61d7799d207b9824367f40b06a",
+    "commit": "5ecd281b3f4211a9f118f39ee3f3838e5abad92c",
+    "coverage": {
+      "east": 39.839999999999996,
+      "north": 52.745,
+      "south": 52.475,
+      "west": 39.31
+    },
+    "fetchedAt": 1796047487.5447679,
+    "generatedAt": "2026-11-30T17:04:47.544768+03:00",
+    "sourceUrl": "https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/5ecd281b3f4211a9f118f39ee3f3838e5abad92c/city.json",
+    "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0"
+  },
+  "reload": {
+    "sameOrigin": true,
+    "status": 200,
+    "untilAppReadyMs": 12246,
+    "cachedAssets": 71
+  },
+  "restored": {
+    "district": "center",
+    "business": "grocery",
+    "weight": 0.5,
+    "correction": {
+      "added": [
+        {
+          "id": "4723cdf3-5c38-44cf-8b02-7231f2878710",
+          "lat": 52.61220681139261,
+          "lng": 39.5859718322754
+        }
+      ],
+      "removed": []
+    },
+    "note": "Проверить вход у запасного места.",
+    "selectedRank": 3,
+    "role": "alternative",
+    "savedAnalysisMatches": true
+  },
+  "checkpoints": [
+    {
+      "stage": "Исходная страница и реальная выгрузка загружены",
+      "at": "2026-12-01T13:23:16.551Z"
+    },
+    {
+      "stage": "Вес 0,5 и одна ручная поправка применены",
+      "at": "2026-12-01T13:23:49.716Z"
+    },
+    {
+      "stage": "Исследование с заметкой и выбранным запасным местом сохранено",
+      "at": "2026-12-01T13:23:50.055Z"
+    },
+    {
+      "stage": "Новый HTML получен от прежнего HTTPS origin",
+      "at": "2026-12-01T13:23:51.170Z"
+    },
+    {
+      "stage": "Заметка, вес, поправка и выбранный запасной пин восстановлены",
+      "at": "2026-12-01T13:24:02.496Z"
+    }
+  ],
+  "sameOriginFailures": [
+    {
+      "path": "/api/calculate",
+      "method": "GET",
+      "start": 1796131396745,
+      "error": "net::ERR_ABORTED"
+    }
+  ]
+}
