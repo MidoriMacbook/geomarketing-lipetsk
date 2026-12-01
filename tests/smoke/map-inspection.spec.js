@@ -49,8 +49,9 @@ test('пин открывает выноску над полосой, тольк
  await expect.poll(async()=>{const box=await popup.boundingBox(),sheet=await page.locator('#recommendations').boundingBox();return box.y>=80&&box.y+box.height<sheet.y;}).toBe(true);
  await expect.poll(async()=>{const a=await popup.boundingBox(),b=await page.locator('.leaflet-control-zoom').boundingBox();return a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y;}).toBe(true);
  const info=popup.locator('.map-inspection-score button');
- await expect(info).toHaveAttribute('aria-label','Оценка относительная: сравнивает точки внутри этого расчёта');
+ await expect(info).toHaveAttribute('aria-label','Пояснение оценки и данных');
  await info.click();await expect(popup.locator('.map-inspection-note')).toBeVisible();
+ await expect(popup.locator('.map-inspection-note')).toContainText('Оценка предварительная');
  await expect(page.locator('#recommendations')).toHaveAttribute('data-snap','peek');
  await info.click();await expect(popup.locator('.map-inspection-note')).toBeHidden();
  await popup.getByRole('button',{name:'О месте'}).click();await expect(page.locator('#recommendations')).toHaveAttribute('data-snap','expanded');await expect(popup).toHaveCount(0);
@@ -71,12 +72,14 @@ test('карточка и пин связаны наведением, Enter от
  await pin.hover();await expect(card).toHaveClass(/is-preview/);await page.mouse.move(0,0);await expect(card).not.toHaveClass(/is-preview/);
  await card.hover();await expect(pin.locator('.recommendation-pin')).toHaveClass(/is-preview/);
  await pin.focus();await page.keyboard.press('Enter');await expect(page.locator('.map-inspection')).toHaveAttribute('aria-label','Место 2 · оценка');await expect(card).toHaveClass(/selected/);
+ await expect(page.getByRole('button',{name:'Закрыть выноску'})).toBeFocused();
  await page.keyboard.press('Escape');await expect(page.locator('.map-inspection')).toHaveCount(0);
+ await expect(pin).toBeFocused();
 });
 test('два сохранённых места показывают общую аудиторию по домам',async({page,baseURL})=>{
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await page.evaluate(async()=>{const {state}=await import('/static/js/state.js');const {savePlace}=await import('/static/js/saved-places.js');for(const rec of state.current.recommendations.slice(0,2))await savePlace(rec,{compare:true});});
- await page.locator('#compare-coverage').click();await expect(page.locator('.map-overlap')).toBeVisible();await expect(page.locator('.map-overlap')).toContainText('Общих жителей: 0 %');
+ await page.locator('#compare-coverage').click();await expect(page.locator('.map-overlap')).toBeVisible();await expect(page.locator('.map-overlap')).toContainText('Общих жителей: 0 % от числа жителей объединённого охвата');
  await page.getByRole('button',{name:'Закрыть сравнение на карте'}).click();await expect(page.locator('.map-overlap')).toBeHidden();
 });
 test('центр спроса открывает жителей кластера и связанную рекомендацию',async({page,baseURL})=>{

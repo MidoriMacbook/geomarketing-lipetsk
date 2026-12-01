@@ -215,7 +215,7 @@ test('ошибка пересчёта сохраняет результат, а 
   expect((await current(page)).analysis_id).toBe(initial);
   await page.unroute('**/api/calculate');
   await page.locator('#correction-retry').tap();
-  await expect.poll(async () => (await current(page)).correction_context.counts.added).toBe(1);
+  await expect.poll(async () => (await current(page)).correction_context?.counts.added).toBe(1);
 
   const business = await page.locator('#business').inputValue();
   page.once('dialog', dialog => dialog.dismiss());
