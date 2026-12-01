@@ -1,0 +1,1434 @@
+{
+  "origin": "http://127.0.0.1:5164",
+  "probe": {
+    "code": {
+      "sha": "0698f1889096afa25141237cc483be6ec6c604d3",
+      "tree": "8aa8518a5d3cfa32f6a6145ecb8e7c819d8dbc7d"
+    },
+    "data": {
+      "cacheSha256": "2430b1ff043e15441559eb3b44ad0d987f7a9a61d7799d207b9824367f40b06a",
+      "commit": "5ecd281b3f4211a9f118f39ee3f3838e5abad92c",
+      "coverage": {
+        "east": 39.839999999999996,
+        "north": 52.745,
+        "south": 52.475,
+        "west": 39.31
+      },
+      "fetchedAt": 1796047487.5447679,
+      "generatedAt": "2026-11-30T17:04:47.544768+03:00",
+      "sourceUrl": "https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/5ecd281b3f4211a9f118f39ee3f3838e5abad92c/city.json",
+      "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0"
+    },
+    "variant": "candidate"
+  },
+  "results": [
+    {
+      "engine": "chromium",
+      "width": 320,
+      "height": 568,
+      "errors": [],
+      "cold": {
+        "inner": 320,
+        "client": 320,
+        "scroll": 320,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 288,
+        "height": 539.03125,
+        "bottom": 615.03125
+      },
+      "initialControls": 0,
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 529,
+      "settings": {
+        "x": 0,
+        "y": 78.63721466064453,
+        "width": 320,
+        "height": 511.1875,
+        "bottom": 589.8247146606445
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 456.375,
+        "width": 286,
+        "height": 367,
+        "bottom": 823.375
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 75.125,
+        "width": 286,
+        "height": 131.375,
+        "bottom": 206.5
+      },
+      "statusText": "OpenStreetMap · обновлено 30.11\nПроверить детали",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети\nПолностью\nВес 0,5\nНе учитывать",
+      "popup": {
+        "x": 32,
+        "y": 88.375,
+        "width": 256,
+        "height": 167.78125,
+        "bottom": 256.15625
+      },
+      "popupFraction": 0.46,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 32,
+        "y": 208.15625,
+        "width": 124,
+        "height": 44,
+        "bottom": 252.15625
+      },
+      "popupClose": {
+        "x": 244,
+        "y": 88.375,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.375
+      },
+      "collapsedSummary": "Основных: 1\nЗапасных: 2\nПоказать места \nМесто 1\n100 из 100\nЗапасной 2\n93 из 100\nЗапасной 3\n66 из 100",
+      "list": {
+        "x": 0,
+        "y": 68.171875,
+        "width": 320,
+        "height": 499.828125,
+        "bottom": 568
+      },
+      "listNumbers": [
+        {
+          "target": "6681",
+          "current": "≈ 6 565"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 596"
+        },
+        {
+          "target": "1",
+          "current": "1"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 570"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 629"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 575"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 661"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 579"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 692"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 584"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 722"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 588"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 753"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 593"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 783"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 597"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 812"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 605"
+        }
+      ],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 375,
+      "height": 667,
+      "errors": [],
+      "cold": {
+        "inner": 375,
+        "client": 375,
+        "scroll": 375,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 343,
+        "height": 464.84375,
+        "bottom": 540.84375
+      },
+      "initialControls": 0,
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 455,
+      "settings": {
+        "x": 0,
+        "y": 91.00459289550781,
+        "width": 375,
+        "height": 593.875,
+        "bottom": 684.8795928955078
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 426.15625,
+        "width": 341,
+        "height": 386.859375,
+        "bottom": 813.015625
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 74.9375,
+        "width": 341,
+        "height": 120.1875,
+        "bottom": 195.125
+      },
+      "statusText": "OpenStreetMap · обновлено 30.11\nПроверить детали",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети\nПолностью\nВес 0,5\nНе учитывать",
+      "popup": {
+        "x": 32,
+        "y": 88.15625,
+        "width": 311,
+        "height": 150.984375,
+        "bottom": 239.140625
+      },
+      "popupFraction": 0.39,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 32,
+        "y": 191.140625,
+        "width": 151.5,
+        "height": 44,
+        "bottom": 235.140625
+      },
+      "popupClose": {
+        "x": 299,
+        "y": 88.15625,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.15625
+      },
+      "collapsedSummary": "Основных: 1\nЗапасных: 2\nПоказать места \nМесто 1\n100 из 100\nЗапасной 2\n93 из 100\nЗапасной 3\n66 из 100",
+      "list": {
+        "x": 0,
+        "y": 80.046875,
+        "width": 375,
+        "height": 586.953125,
+        "bottom": 667
+      },
+      "listNumbers": [
+        {
+          "target": "6681",
+          "current": "≈ 6 640"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 408"
+        },
+        {
+          "target": "1",
+          "current": "1"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 642"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 442"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 645"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 474"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 647"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 508"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 649"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 542"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 651"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 575"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 653"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 607"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 655"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 639"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 657"
+        }
+      ],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "cold": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 358,
+        "height": 469.125,
+        "bottom": 545.125
+      },
+      "initialControls": 0,
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 459,
+      "settings": {
+        "x": 0,
+        "y": 269.8968811035156,
+        "width": 390,
+        "height": 593.875,
+        "bottom": 863.7718811035156
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 426.4375,
+        "width": 356,
+        "height": 489.515625,
+        "bottom": 915.953125
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 75.21875,
+        "width": 356,
+        "height": 120.1875,
+        "bottom": 195.40625
+      },
+      "statusText": "OpenStreetMap · обновлено 30.11\nПроверить детали",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети\nПолностью\nВес 0,5\nНе учитывать",
+      "popup": {
+        "x": 39,
+        "y": 88.4375,
+        "width": 312,
+        "height": 150.984375,
+        "bottom": 239.421875
+      },
+      "popupFraction": 0.31,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 39,
+        "y": 191.421875,
+        "width": 152,
+        "height": 44,
+        "bottom": 235.421875
+      },
+      "popupClose": {
+        "x": 307,
+        "y": 88.4375,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.4375
+      },
+      "collapsedSummary": "Основных: 1\nЗапасных: 2\nПоказать места \nМесто 1\n100 из 100\nЗапасной 2\n93 из 100\nЗапасной 3\n66 из 100",
+      "list": {
+        "x": 0,
+        "y": 101.28125,
+        "width": 390,
+        "height": 742.71875,
+        "bottom": 844
+      },
+      "listNumbers": [
+        {
+          "target": "6681",
+          "current": "≈ 6 640"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 443"
+        },
+        {
+          "target": "1",
+          "current": "1"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 643"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 477"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 645"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 510"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 647"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 543"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 649"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 576"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 652"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 609"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 654"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 641"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 655"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 6 672"
+        },
+        {
+          "target": "6681",
+          "current": "≈ 6 657"
+        }
+      ],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "landscape": {
+        "inner": 844,
+        "client": 844,
+        "scroll": 844,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "portraitAgain": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 1000,
+      "errors": [],
+      "cold": {
+        "inner": 1440,
+        "client": 1440,
+        "scroll": 1440,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 252
+        }
+      },
+      "hero": {
+        "x": 32,
+        "y": 80,
+        "width": 1376,
+        "height": 676.15625,
+        "bottom": 756.15625
+      },
+      "initialControls": 3,
+      "beforeNarrowing": {
+        "inner": 1440,
+        "client": 1440,
+        "scroll": 1440,
+        "light": {
+          "opacity": "0.35",
+          "display": "block",
+          "transform": "translate(1178px, 80px)",
+          "right": 1430
+        }
+      },
+      "afterNarrowing": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 1414,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "translate(1178px, 80px)",
+          "right": 1414
+        }
+      },
+      "withoutLightTransform": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 236
+        }
+      },
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 996,
+      "settings": {
+        "x": 32,
+        "y": 124,
+        "width": 260,
+        "height": 700.140625,
+        "bottom": 824.140625
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 309,
+        "y": 394.359375,
+        "width": 1098,
+        "height": 510,
+        "bottom": 904.359375
+      },
+      "mapHeading": {
+        "x": 309,
+        "y": 74.75,
+        "width": 1098,
+        "height": 206.609375,
+        "bottom": 281.359375
+      },
+      "statusText": "OpenStreetMap · обновлено 30.11\nПроверить детали",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети\nПолностью\nВес 0,5\nНе учитывать",
+      "popup": {
+        "x": 773,
+        "y": 106.328125,
+        "width": 268,
+        "height": 286.03125,
+        "bottom": 392.359375
+      },
+      "popupFraction": 0.56,
+      "popupText": "Запасной вариант 2 · оценка\n\n93 из 100\ni\n\n≈ 8 261 житель в 400 м · 1 конкурент\n\nБлижайший конкурент: 306 м\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 773,
+        "y": 296.359375,
+        "width": 268,
+        "height": 44,
+        "bottom": 340.359375
+      },
+      "popupClose": {
+        "x": 997,
+        "y": 106.328125,
+        "width": 44,
+        "height": 44,
+        "bottom": 150.328125
+      },
+      "list": {
+        "x": 308,
+        "y": 49.359375,
+        "width": 1100,
+        "height": 1722.203125,
+        "bottom": 1771.5625
+      },
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "height": 568,
+      "errors": [],
+      "cold": {
+        "inner": 320,
+        "client": 320,
+        "scroll": 320,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 288,
+        "height": 539,
+        "bottom": 615
+      },
+      "initialControls": 0,
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 529,
+      "settings": {
+        "x": 0,
+        "y": 62.1192626953125,
+        "width": 320,
+        "height": 511.1875,
+        "bottom": 573.3067626953125
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 456.34375,
+        "width": 286,
+        "height": 367,
+        "bottom": 823.34375
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 75.09375,
+        "width": 286,
+        "height": 131.375,
+        "bottom": 206.46875
+      },
+      "statusText": "OpenStreetMap · обновлено 30.11\nПроверить детали",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети",
+      "popup": {
+        "x": 32,
+        "y": 88.34375,
+        "width": 256,
+        "height": 167.78125,
+        "bottom": 256.125
+      },
+      "popupFraction": 0.46,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 32,
+        "y": 208.125,
+        "width": 124,
+        "height": 44,
+        "bottom": 252.125
+      },
+      "popupClose": {
+        "x": 244,
+        "y": 88.34375,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.34375
+      },
+      "collapsedSummary": "Основных: 1\nЗапасных: 2\nПоказать места \nМесто 1\n100 из 100\nЗапасной 2\n93 из 100\nЗапасной 3\n66 из 100",
+      "list": {
+        "x": 0,
+        "y": 68.171875,
+        "width": 320,
+        "height": 499.828125,
+        "bottom": 568
+      },
+      "listNumbers": [
+        {
+          "target": "8261",
+          "current": "≈ 7 526"
+        },
+        {
+          "target": "1",
+          "current": "1"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 592"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 653"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 714"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 768"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 821"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 867"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 878"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 887"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 928"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 988"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 8 034"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 8 081"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 8 106"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 8 131"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 8 153"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 8 170"
+        }
+      ],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 375,
+      "height": 667,
+      "errors": [],
+      "cold": {
+        "inner": 375,
+        "client": 375,
+        "scroll": 375,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 343,
+        "height": 464.84375,
+        "bottom": 540.84375
+      },
+      "initialControls": 0,
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 455,
+      "settings": {
+        "x": 0,
+        "y": 83.95635986328125,
+        "width": 375,
+        "height": 593.8749389648438,
+        "bottom": 677.831298828125
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 427.15625,
+        "width": 341,
+        "height": 386.859375,
+        "bottom": 814.015625
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 75.9375,
+        "width": 341,
+        "height": 120.1875,
+        "bottom": 196.125
+      },
+      "statusText": "OpenStreetMap · обновлено 30.11\nПроверить детали",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети",
+      "popup": {
+        "x": 32,
+        "y": 88.15625,
+        "width": 311,
+        "height": 150.984375,
+        "bottom": 239.140625
+      },
+      "popupFraction": 0.39,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 32,
+        "y": 191.140625,
+        "width": 151.5,
+        "height": 44,
+        "bottom": 235.140625
+      },
+      "popupClose": {
+        "x": 299,
+        "y": 88.15625,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.15625
+      },
+      "collapsedSummary": "Основных: 1\nЗапасных: 2\nПоказать места \nМесто 1\n100 из 100\nЗапасной 2\n93 из 100\nЗапасной 3\n66 из 100",
+      "list": {
+        "x": 0,
+        "y": 80.046875,
+        "width": 375,
+        "height": 586.953125,
+        "bottom": 667
+      },
+      "listNumbers": [
+        {
+          "target": "8261",
+          "current": "≈ 7 462"
+        },
+        {
+          "target": "1",
+          "current": "1"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 531"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 600"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 661"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 718"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 774"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 824"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 833"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 839"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 878"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 957"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 465"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 8 013"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 844"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 8 056"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 1 163"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 8 090"
+        }
+      ],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "cold": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 358,
+        "height": 469.140625,
+        "bottom": 545.140625
+      },
+      "initialControls": 0,
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 459,
+      "settings": {
+        "x": 0,
+        "y": 261.275146484375,
+        "width": 390,
+        "height": 593.875,
+        "bottom": 855.150146484375
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 426.453125,
+        "width": 356,
+        "height": 489.515625,
+        "bottom": 915.96875
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 75.234375,
+        "width": 356,
+        "height": 120.1875,
+        "bottom": 195.421875
+      },
+      "statusText": "OpenStreetMap · обновлено 30.11\nПроверить детали",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети",
+      "popup": {
+        "x": 39,
+        "y": 88.453125,
+        "width": 312,
+        "height": 150.984375,
+        "bottom": 239.4375
+      },
+      "popupFraction": 0.31,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 39,
+        "y": 191.4375,
+        "width": 152,
+        "height": 44,
+        "bottom": 235.4375
+      },
+      "popupClose": {
+        "x": 307,
+        "y": 88.453125,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.453125
+      },
+      "collapsedSummary": "Основных: 1\nЗапасных: 2\nПоказать места \nМесто 1\n100 из 100\nЗапасной 2\n93 из 100\nЗапасной 3\n66 из 100",
+      "list": {
+        "x": 0,
+        "y": 101.28125,
+        "width": 390,
+        "height": 742.71875,
+        "bottom": 844
+      },
+      "listNumbers": [
+        {
+          "target": "8261",
+          "current": "≈ 7 535"
+        },
+        {
+          "target": "1",
+          "current": "1"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 5 417"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 600"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 5 481"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 661"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 5 543"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 718"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 5 600"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 774"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 5 659"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 824"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 5 710"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 873"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 5 761"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 884"
+        },
+        {
+          "target": "6245",
+          "current": "≈ 5 773"
+        },
+        {
+          "target": "8261",
+          "current": "≈ 7 890"
+        }
+      ],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "landscape": {
+        "inner": 844,
+        "client": 844,
+        "scroll": 844,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "portraitAgain": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "none",
+          "transform": "",
+          "right": 0
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 1000,
+      "errors": [],
+      "cold": {
+        "inner": 1440,
+        "client": 1440,
+        "scroll": 1440,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 252
+        }
+      },
+      "hero": {
+        "x": 32,
+        "y": 80,
+        "width": 1376,
+        "height": 676.109375,
+        "bottom": 756.109375
+      },
+      "initialControls": 3,
+      "beforeNarrowing": {
+        "inner": 1440,
+        "client": 1440,
+        "scroll": 1440,
+        "light": {
+          "opacity": "0.35",
+          "display": "block",
+          "transform": "translate(1178px, 80px)",
+          "right": 1430
+        }
+      },
+      "afterNarrowing": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 1414,
+        "light": {
+          "opacity": "0.35",
+          "display": "block",
+          "transform": "translate(1178px, 80px)",
+          "right": 1414
+        }
+      },
+      "withoutLightTransform": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0.35",
+          "display": "block",
+          "transform": "",
+          "right": 236
+        }
+      },
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 996,
+      "settings": {
+        "x": 32,
+        "y": 124,
+        "width": 260,
+        "height": 700.140625,
+        "bottom": 824.140625
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 309,
+        "y": 395.3125,
+        "width": 1098,
+        "height": 510,
+        "bottom": 905.3125
+      },
+      "mapHeading": {
+        "x": 309,
+        "y": 75.703125,
+        "width": 1098,
+        "height": 206.609375,
+        "bottom": 282.3125
+      },
+      "statusText": "OpenStreetMap · обновлено 30.11\nПроверить детали",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети",
+      "popup": {
+        "x": 773,
+        "y": 105.5150146484375,
+        "width": 268,
+        "height": 286.03125,
+        "bottom": 391.5462646484375
+      },
+      "popupFraction": 0.56,
+      "popupText": "Запасной вариант 2 · оценка\n\n93 из 100\ni\n\n≈ 8 261 житель в 400 м · 1 конкурент\n\nБлижайший конкурент: 306 м\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 773,
+        "y": 295.5462646484375,
+        "width": 268,
+        "height": 44,
+        "bottom": 339.5462646484375
+      },
+      "popupClose": {
+        "x": 997,
+        "y": 105.5150146484375,
+        "width": 44,
+        "height": 44,
+        "bottom": 149.5150146484375
+      },
+      "list": {
+        "x": 308,
+        "y": 49.3125,
+        "width": 1100,
+        "height": 1722.203125,
+        "bottom": 1771.515625
+      },
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true
+    }
+  ]
+}

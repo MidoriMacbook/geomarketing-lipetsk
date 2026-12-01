@@ -1,0 +1,118 @@
+{
+  "origin": "http://127.0.0.1:5194",
+  "pinned": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+  "receipt": [
+    {
+      "engine": "chromium",
+      "width": 320,
+      "height": 568,
+      "fit": true,
+      "eleytskyChecks": [
+        "Аптека",
+        "Зоомагазин"
+      ],
+      "centerChecks": [
+        "Продуктовый магазин",
+        "Зоомагазин"
+      ]
+    },
+    {
+      "engine": "chromium",
+      "width": 375,
+      "height": 667,
+      "fit": true,
+      "eleytskyChecks": [
+        "Аптека",
+        "Зоомагазин"
+      ],
+      "centerChecks": [
+        "Продуктовый магазин",
+        "Зоомагазин"
+      ]
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "fit": true,
+      "eleytskyChecks": [
+        "Аптека",
+        "Зоомагазин"
+      ],
+      "centerChecks": [
+        "Продуктовый магазин",
+        "Зоомагазин"
+      ]
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 1000,
+      "fit": true,
+      "eleytskyChecks": [
+        "Аптека",
+        "Зоомагазин"
+      ],
+      "centerChecks": [
+        "Продуктовый магазин",
+        "Зоомагазин"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "height": 568,
+      "fit": true,
+      "eleytskyChecks": [
+        "Аптека",
+        "Зоомагазин"
+      ],
+      "centerChecks": [
+        "Продуктовый магазин",
+        "Зоомагазин"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "width": 375,
+      "height": 667,
+      "fit": true,
+      "eleytskyChecks": [
+        "Аптека",
+        "Зоомагазин"
+      ],
+      "centerChecks": [
+        "Продуктовый магазин",
+        "Зоомагазин"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "fit": true,
+      "eleytskyChecks": [
+        "Аптека",
+        "Зоомагазин"
+      ],
+      "centerChecks": [
+        "Продуктовый магазин",
+        "Зоомагазин"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 1000,
+      "fit": true,
+      "eleytskyChecks": [
+        "Аптека",
+        "Зоомагазин"
+      ],
+      "centerChecks": [
+        "Продуктовый магазин",
+        "Зоомагазин"
+      ]
+    }
+  ]
+}

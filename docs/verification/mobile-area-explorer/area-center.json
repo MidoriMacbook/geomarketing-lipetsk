@@ -1,0 +1,145 @@
+{
+  "categories": [
+    {
+      "count": 32,
+      "key": "cafe",
+      "label": "Кофейня",
+      "per_1000": 0.5963584859948937,
+      "reference_areas": 9,
+      "reference_per_1000": 0.06413545407901487,
+      "reliability": {
+        "code": "missing_addresses",
+        "level": "medium",
+        "reason": "Не менее чем у 50 % объектов нет полного адреса."
+      }
+    },
+    {
+      "count": 22,
+      "key": "pharmacy",
+      "label": "Аптека",
+      "per_1000": 0.4099964591214894,
+      "reference_areas": 9,
+      "reference_per_1000": 0.22284122562674094,
+      "reliability": {
+        "code": "missing_addresses",
+        "level": "medium",
+        "reason": "Не менее чем у 50 % объектов нет полного адреса."
+      }
+    },
+    {
+      "count": 25,
+      "key": "grocery",
+      "label": "Продуктовый магазин",
+      "per_1000": 0.46590506718351066,
+      "reference_areas": 9,
+      "reference_per_1000": 0.6479306714181583,
+      "reliability": {
+        "code": "missing_addresses",
+        "level": "medium",
+        "reason": "Не менее чем у 50 % объектов нет полного адреса."
+      }
+    },
+    {
+      "count": 8,
+      "key": "bakery",
+      "label": "Пекарня",
+      "per_1000": 0.14908962149872343,
+      "reference_areas": 9,
+      "reference_per_1000": 0.0,
+      "reliability": {
+        "code": "missing_names",
+        "level": "medium",
+        "reason": "Не менее чем у 30 % объектов нет названия."
+      }
+    },
+    {
+      "count": 33,
+      "key": "beauty",
+      "label": "Салон красоты",
+      "per_1000": 0.6149946886822341,
+      "reference_areas": 9,
+      "reference_per_1000": 0.0,
+      "reliability": {
+        "code": "missing_names",
+        "level": "medium",
+        "reason": "Не менее чем у 30 % объектов нет названия."
+      }
+    },
+    {
+      "count": 22,
+      "key": "fast_food",
+      "label": "Быстрое питание",
+      "per_1000": 0.4099964591214894,
+      "reference_areas": 9,
+      "reference_per_1000": 0.08099133392726979,
+      "reliability": {
+        "code": "missing_addresses",
+        "level": "medium",
+        "reason": "Не менее чем у 50 % объектов нет полного адреса."
+      }
+    },
+    {
+      "count": 15,
+      "key": "florist",
+      "label": "Цветочный магазин",
+      "per_1000": 0.2795430403101064,
+      "reference_areas": 9,
+      "reference_per_1000": 0.0,
+      "reliability": {
+        "code": "missing_both",
+        "level": "low",
+        "reason": "Не менее чем у 50 % объектов нет ни названия, ни полного адреса."
+      }
+    },
+    {
+      "count": 2,
+      "key": "pet",
+      "label": "Зоомагазин",
+      "per_1000": 0.03727240537468086,
+      "reference_areas": 9,
+      "reference_per_1000": 0.0,
+      "reliability": {
+        "code": "few_city_objects",
+        "level": "low",
+        "reason": "В OSM отмечено мало объектов."
+      }
+    },
+    {
+      "count": 7,
+      "key": "fitness",
+      "label": "Фитнес-студия",
+      "per_1000": 0.130453418811383,
+      "reference_areas": 9,
+      "reference_per_1000": 0.0,
+      "reliability": {
+        "code": "few_city_objects",
+        "level": "low",
+        "reason": "В OSM отмечено мало объектов."
+      }
+    },
+    {
+      "count": 9,
+      "key": "dentist",
+      "label": "Стоматология",
+      "per_1000": 0.16772582418606385,
+      "reference_areas": 9,
+      "reference_per_1000": 0.0,
+      "reliability": {
+        "code": "missing_names",
+        "level": "medium",
+        "reason": "Не менее чем у 30 % объектов нет названия."
+      }
+    }
+  ],
+  "data_delivery": {
+    "fetched_at": 1796047487.5447679,
+    "status": "current",
+    "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0"
+  },
+  "district": {
+    "estimated_residents": 53659.0,
+    "key": "center",
+    "label": "Центр (Быханов сад)",
+    "radius_m": 1000
+  }
+}

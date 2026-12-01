@@ -1,0 +1,145 @@
+{
+  "categories": [
+    {
+      "count": 1,
+      "key": "cafe",
+      "label": "Кофейня",
+      "per_1000": 0.08099133392726979,
+      "reference_areas": 9,
+      "reference_per_1000": 0.06413545407901487,
+      "reliability": {
+        "code": "few_area_objects",
+        "level": "medium",
+        "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+      }
+    },
+    {
+      "count": 2,
+      "key": "pharmacy",
+      "label": "Аптека",
+      "per_1000": 0.16198266785453957,
+      "reference_areas": 9,
+      "reference_per_1000": 0.22569542402527787,
+      "reliability": {
+        "code": "few_area_objects",
+        "level": "medium",
+        "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+      }
+    },
+    {
+      "count": 8,
+      "key": "grocery",
+      "label": "Продуктовый магазин",
+      "per_1000": 0.6479306714181583,
+      "reference_areas": 9,
+      "reference_per_1000": 0.5571030640668524,
+      "reliability": {
+        "code": "missing_addresses",
+        "level": "medium",
+        "reason": "Не менее чем у 50 % объектов нет полного адреса."
+      }
+    },
+    {
+      "count": 0,
+      "key": "bakery",
+      "label": "Пекарня",
+      "per_1000": 0.0,
+      "reference_areas": 9,
+      "reference_per_1000": 0.0,
+      "reliability": {
+        "code": "no_area_objects",
+        "level": "low",
+        "reason": "В OSM в круге поиска нет объектов этой категории."
+      }
+    },
+    {
+      "count": 0,
+      "key": "beauty",
+      "label": "Салон красоты",
+      "per_1000": 0.0,
+      "reference_areas": 9,
+      "reference_per_1000": 0.05642385600631947,
+      "reliability": {
+        "code": "no_area_objects",
+        "level": "low",
+        "reason": "В OSM в круге поиска нет объектов этой категории."
+      }
+    },
+    {
+      "count": 1,
+      "key": "fast_food",
+      "label": "Быстрое питание",
+      "per_1000": 0.08099133392726979,
+      "reference_areas": 9,
+      "reference_per_1000": 0.08216251745953496,
+      "reliability": {
+        "code": "few_area_objects",
+        "level": "medium",
+        "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+      }
+    },
+    {
+      "count": 0,
+      "key": "florist",
+      "label": "Цветочный магазин",
+      "per_1000": 0.0,
+      "reference_areas": 9,
+      "reference_per_1000": 0.0,
+      "reliability": {
+        "code": "no_area_objects",
+        "level": "low",
+        "reason": "В OSM в круге поиска нет объектов этой категории."
+      }
+    },
+    {
+      "count": 0,
+      "key": "pet",
+      "label": "Зоомагазин",
+      "per_1000": 0.0,
+      "reference_areas": 9,
+      "reference_per_1000": 0.037140204271123495,
+      "reliability": {
+        "code": "few_city_objects",
+        "level": "low",
+        "reason": "В OSM отмечено мало объектов."
+      }
+    },
+    {
+      "count": 0,
+      "key": "fitness",
+      "label": "Фитнес-студия",
+      "per_1000": 0.0,
+      "reference_areas": 9,
+      "reference_per_1000": 0.030769230769230767,
+      "reliability": {
+        "code": "few_city_objects",
+        "level": "low",
+        "reason": "В OSM отмечено мало объектов."
+      }
+    },
+    {
+      "count": 0,
+      "key": "dentist",
+      "label": "Стоматология",
+      "per_1000": 0.0,
+      "reference_areas": 9,
+      "reference_per_1000": 0.0,
+      "reliability": {
+        "code": "no_area_objects",
+        "level": "low",
+        "reason": "В OSM в круге поиска нет объектов этой категории."
+      }
+    }
+  ],
+  "data_delivery": {
+    "fetched_at": 1796047487.5447679,
+    "status": "current",
+    "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0"
+  },
+  "district": {
+    "estimated_residents": 12347.0,
+    "key": "eleytsky",
+    "label": "мкр. Елецкий",
+    "radius_m": 1000
+  }
+}

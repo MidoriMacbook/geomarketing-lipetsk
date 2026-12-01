@@ -1,0 +1,2052 @@
+{
+  "origin": "http://127.0.0.1:5196",
+  "probe": {
+    "code": {
+      "sha": "dd4cb3f94a4e8bcf87111b8bffa63b00f5f110b1",
+      "tree": "684a5f373a35b7add6cbd822093c9918096dcde5"
+    },
+    "data": {
+      "cacheSha256": "2430b1ff043e15441559eb3b44ad0d987f7a9a61d7799d207b9824367f40b06a",
+      "commit": "5ecd281b3f4211a9f118f39ee3f3838e5abad92c",
+      "coverage": {
+        "east": 39.839999999999996,
+        "north": 52.745,
+        "south": 52.475,
+        "west": 39.31
+      },
+      "fetchedAt": 1796047487.5447679,
+      "generatedAt": "2026-11-30T17:04:47.544768+03:00",
+      "sourceUrl": "https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/5ecd281b3f4211a9f118f39ee3f3838e5abad92c/city.json",
+      "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0"
+    },
+    "variant": "mobile-area-explorer-no-fixtures"
+  },
+  "results": [
+    {
+      "engine": "chromium",
+      "width": 320,
+      "height": 568,
+      "errors": [],
+      "cold": {
+        "inner": 320,
+        "client": 320,
+        "scroll": 320,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 288,
+        "height": 491.03125,
+        "bottom": 567.03125
+      },
+      "initialControls": 0,
+      "initialNetwork": null,
+      "coverActionOpenedSettings": true,
+      "coverActionScrollY": 0,
+      "settings": {
+        "x": 0,
+        "y": 56.8125,
+        "width": 320,
+        "height": 511.1875,
+        "bottom": 568
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 471.375,
+        "width": 286,
+        "height": 367,
+        "bottom": 838.375
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 90.125,
+        "width": 286,
+        "height": 131.375,
+        "bottom": 221.5
+      },
+      "statusText": "OpenStreetMap · 30.11.2026",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети\nПолностью\nВес 0,5\nНе учитывать",
+      "popup": {
+        "x": 32,
+        "y": 88.375,
+        "width": 256,
+        "height": 167.78125,
+        "bottom": 256.15625
+      },
+      "popupFraction": 0.46,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 32,
+        "y": 208.15625,
+        "width": 124,
+        "height": 44,
+        "bottom": 252.15625
+      },
+      "popupClose": {
+        "x": 244,
+        "y": 88.375,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.375
+      },
+      "collapsedSummary": "3 места для проверки\nПоказать места \nМесто 1\nЗапасной вариант 2\nЗапасной вариант 3",
+      "list": {
+        "x": 0,
+        "y": 68.171875,
+        "width": 320,
+        "height": 499.828125,
+        "bottom": 568
+      },
+      "listNumbers": [],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "explorer": {
+        "eleytsky": {
+          "metadata": {
+            "estimated_residents": 12347,
+            "key": "eleytsky",
+            "label": "мкр. Елецкий",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 320,
+            "client": 320,
+            "scroll": 320,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 1,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.08099133392726979,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "few_area_objects",
+                "level": "medium",
+                "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+              },
+              "values": [
+                "0,08",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 8,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.6479306714181583,
+              "reference_areas": 9,
+              "reference_per_1000": 0.5571030640668524,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,65",
+                "0,56"
+              ]
+            },
+            "bakery": {
+              "count": 0,
+              "key": "bakery",
+              "label": "Пекарня",
+              "per_1000": 0,
+              "reference_areas": 9,
+              "reference_per_1000": 0,
+              "reliability": {
+                "code": "no_area_objects",
+                "level": "low",
+                "reason": "В OSM в круге поиска нет объектов этой категории."
+              },
+              "values": [
+                "0",
+                "0"
+              ]
+            }
+          }
+        },
+        "center": {
+          "metadata": {
+            "estimated_residents": 53659,
+            "key": "center",
+            "label": "Центр (Быханов сад)",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 320,
+            "client": 320,
+            "scroll": 320,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 32,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.5963584859948937,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,6",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 25,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.46590506718351066,
+              "reference_areas": 9,
+              "reference_per_1000": 0.6479306714181583,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,47",
+                "0,65"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 375,
+      "height": 667,
+      "errors": [],
+      "cold": {
+        "inner": 375,
+        "client": 375,
+        "scroll": 375,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 343,
+        "height": 464.84375,
+        "bottom": 540.84375
+      },
+      "initialControls": 0,
+      "initialNetwork": null,
+      "coverActionOpenedSettings": true,
+      "coverActionScrollY": 0,
+      "settings": {
+        "x": 0,
+        "y": 73.125,
+        "width": 375,
+        "height": 593.875,
+        "bottom": 667
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 441.15625,
+        "width": 341,
+        "height": 386.859375,
+        "bottom": 828.015625
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 89.9375,
+        "width": 341,
+        "height": 120.1875,
+        "bottom": 210.125
+      },
+      "statusText": "OpenStreetMap · 30.11.2026",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети\nПолностью\nВес 0,5\nНе учитывать",
+      "popup": {
+        "x": 32,
+        "y": 88.15625,
+        "width": 311,
+        "height": 150.984375,
+        "bottom": 239.140625
+      },
+      "popupFraction": 0.39,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 32,
+        "y": 191.140625,
+        "width": 151.5,
+        "height": 44,
+        "bottom": 235.140625
+      },
+      "popupClose": {
+        "x": 299,
+        "y": 88.15625,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.15625
+      },
+      "collapsedSummary": "3 места для проверки\nПоказать места \nМесто 1\nЗапасной вариант 2\nЗапасной вариант 3",
+      "list": {
+        "x": 0,
+        "y": 80.046875,
+        "width": 375,
+        "height": 586.953125,
+        "bottom": 667
+      },
+      "listNumbers": [],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "explorer": {
+        "eleytsky": {
+          "metadata": {
+            "estimated_residents": 12347,
+            "key": "eleytsky",
+            "label": "мкр. Елецкий",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 375,
+            "client": 375,
+            "scroll": 375,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 1,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.08099133392726979,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "few_area_objects",
+                "level": "medium",
+                "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+              },
+              "values": [
+                "0,08",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 8,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.6479306714181583,
+              "reference_areas": 9,
+              "reference_per_1000": 0.5571030640668524,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,65",
+                "0,56"
+              ]
+            },
+            "bakery": {
+              "count": 0,
+              "key": "bakery",
+              "label": "Пекарня",
+              "per_1000": 0,
+              "reference_areas": 9,
+              "reference_per_1000": 0,
+              "reliability": {
+                "code": "no_area_objects",
+                "level": "low",
+                "reason": "В OSM в круге поиска нет объектов этой категории."
+              },
+              "values": [
+                "0",
+                "0"
+              ]
+            }
+          }
+        },
+        "center": {
+          "metadata": {
+            "estimated_residents": 53659,
+            "key": "center",
+            "label": "Центр (Быханов сад)",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 375,
+            "client": 375,
+            "scroll": 375,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 32,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.5963584859948937,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,6",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 25,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.46590506718351066,
+              "reference_areas": 9,
+              "reference_per_1000": 0.6479306714181583,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,47",
+                "0,65"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "cold": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 358,
+        "height": 469.125,
+        "bottom": 545.125
+      },
+      "initialControls": 0,
+      "initialNetwork": null,
+      "coverActionOpenedSettings": true,
+      "coverActionScrollY": 0,
+      "settings": {
+        "x": 0,
+        "y": 250.125,
+        "width": 390,
+        "height": 593.875,
+        "bottom": 844
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 441.4375,
+        "width": 356,
+        "height": 489.515625,
+        "bottom": 930.953125
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 90.21875,
+        "width": 356,
+        "height": 120.1875,
+        "bottom": 210.40625
+      },
+      "statusText": "OpenStreetMap · 30.11.2026",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети\nПолностью\nВес 0,5\nНе учитывать",
+      "popup": {
+        "x": 39,
+        "y": 88.4375,
+        "width": 312,
+        "height": 150.984375,
+        "bottom": 239.421875
+      },
+      "popupFraction": 0.31,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 39,
+        "y": 191.421875,
+        "width": 152,
+        "height": 44,
+        "bottom": 235.421875
+      },
+      "popupClose": {
+        "x": 307,
+        "y": 88.4375,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.4375
+      },
+      "collapsedSummary": "3 места для проверки\nПоказать места \nМесто 1\nЗапасной вариант 2\nЗапасной вариант 3",
+      "list": {
+        "x": 0,
+        "y": 101.28125,
+        "width": 390,
+        "height": 742.71875,
+        "bottom": 844
+      },
+      "listNumbers": [],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "landscape": {
+        "inner": 844,
+        "client": 844,
+        "scroll": 844,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "portraitAgain": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "explorer": {
+        "eleytsky": {
+          "metadata": {
+            "estimated_residents": 12347,
+            "key": "eleytsky",
+            "label": "мкр. Елецкий",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 390,
+            "client": 390,
+            "scroll": 390,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 1,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.08099133392726979,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "few_area_objects",
+                "level": "medium",
+                "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+              },
+              "values": [
+                "0,08",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 8,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.6479306714181583,
+              "reference_areas": 9,
+              "reference_per_1000": 0.5571030640668524,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,65",
+                "0,56"
+              ]
+            },
+            "bakery": {
+              "count": 0,
+              "key": "bakery",
+              "label": "Пекарня",
+              "per_1000": 0,
+              "reference_areas": 9,
+              "reference_per_1000": 0,
+              "reliability": {
+                "code": "no_area_objects",
+                "level": "low",
+                "reason": "В OSM в круге поиска нет объектов этой категории."
+              },
+              "values": [
+                "0",
+                "0"
+              ]
+            }
+          }
+        },
+        "center": {
+          "metadata": {
+            "estimated_residents": 53659,
+            "key": "center",
+            "label": "Центр (Быханов сад)",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 390,
+            "client": 390,
+            "scroll": 390,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 32,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.5963584859948937,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,6",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 25,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.46590506718351066,
+              "reference_areas": 9,
+              "reference_per_1000": 0.6479306714181583,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,47",
+                "0,65"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "height": 1000,
+      "errors": [],
+      "cold": {
+        "inner": 1440,
+        "client": 1440,
+        "scroll": 1440,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 252
+        }
+      },
+      "hero": {
+        "x": 32,
+        "y": 80,
+        "width": 1376,
+        "height": 529.96875,
+        "bottom": 609.96875
+      },
+      "initialControls": 0,
+      "initialNetwork": null,
+      "beforeNarrowing": {
+        "inner": 1440,
+        "client": 1440,
+        "scroll": 1440,
+        "light": {
+          "opacity": "0.35",
+          "display": "block",
+          "transform": "translate(1178px, 80px)",
+          "right": 1430
+        }
+      },
+      "afterNarrowing": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "translate(1178px, 80px)",
+          "right": 0
+        }
+      },
+      "withoutLightTransform": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 962,
+      "settings": {
+        "x": 32,
+        "y": 124,
+        "width": 260,
+        "height": 700.140625,
+        "bottom": 824.140625
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 309,
+        "y": 276.171875,
+        "width": 1098,
+        "height": 510,
+        "bottom": 786.171875
+      },
+      "mapHeading": {
+        "x": 309,
+        "y": 74.5625,
+        "width": 1098,
+        "height": 88.609375,
+        "bottom": 163.171875
+      },
+      "statusText": "OpenStreetMap · 30.11.2026",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети\nПолностью\nВес 0,5\nНе учитывать",
+      "popup": {
+        "x": 773,
+        "y": 106.140625,
+        "width": 268,
+        "height": 286.03125,
+        "bottom": 392.171875
+      },
+      "popupFraction": 0.56,
+      "popupText": "Запасной вариант 2 · оценка\n\n93 из 100\ni\n\n≈ 8 261 житель в 400 м · 1 конкурент\n\nБлижайший конкурент: 306 м\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 773,
+        "y": 296.171875,
+        "width": 268,
+        "height": 44,
+        "bottom": 340.171875
+      },
+      "popupClose": {
+        "x": 997,
+        "y": 106.140625,
+        "width": 44,
+        "height": 44,
+        "bottom": 150.140625
+      },
+      "list": {
+        "x": 308,
+        "y": 49.171875,
+        "width": 1100,
+        "height": 1664.703125,
+        "bottom": 1713.875
+      },
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "explorer": {
+        "eleytsky": {
+          "metadata": {
+            "estimated_residents": 12347,
+            "key": "eleytsky",
+            "label": "мкр. Елецкий",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 1440,
+            "client": 1440,
+            "scroll": 1440,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "translate(1037.83px, 306.46px)",
+              "right": 1289.8299560546875
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 1,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.08099133392726979,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "few_area_objects",
+                "level": "medium",
+                "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+              },
+              "values": [
+                "0,08",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 8,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.6479306714181583,
+              "reference_areas": 9,
+              "reference_per_1000": 0.5571030640668524,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,65",
+                "0,56"
+              ]
+            },
+            "bakery": {
+              "count": 0,
+              "key": "bakery",
+              "label": "Пекарня",
+              "per_1000": 0,
+              "reference_areas": 9,
+              "reference_per_1000": 0,
+              "reliability": {
+                "code": "no_area_objects",
+                "level": "low",
+                "reason": "В OSM в круге поиска нет объектов этой категории."
+              },
+              "values": [
+                "0",
+                "0"
+              ]
+            }
+          }
+        },
+        "center": {
+          "metadata": {
+            "estimated_residents": 53659,
+            "key": "center",
+            "label": "Центр (Быханов сад)",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 1440,
+            "client": 1440,
+            "scroll": 1440,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "translate(1037.83px, 306.46px)",
+              "right": 1289.8299560546875
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 32,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.5963584859948937,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,6",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 25,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.46590506718351066,
+              "reference_areas": 9,
+              "reference_per_1000": 0.6479306714181583,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,47",
+                "0,65"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 320,
+      "height": 568,
+      "errors": [],
+      "cold": {
+        "inner": 320,
+        "client": 320,
+        "scroll": 320,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 288,
+        "height": 491,
+        "bottom": 567
+      },
+      "initialControls": 0,
+      "initialNetwork": null,
+      "coverActionOpenedSettings": true,
+      "coverActionScrollY": 0,
+      "settings": {
+        "x": 0,
+        "y": 56.8125,
+        "width": 320,
+        "height": 511.1875,
+        "bottom": 568
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 471.34375,
+        "width": 286,
+        "height": 367,
+        "bottom": 838.34375
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 90.09375,
+        "width": 286,
+        "height": 131.375,
+        "bottom": 221.46875
+      },
+      "statusText": "OpenStreetMap · 30.11.2026",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети",
+      "popup": {
+        "x": 32,
+        "y": 88.34375,
+        "width": 256,
+        "height": 167.78125,
+        "bottom": 256.125
+      },
+      "popupFraction": 0.46,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 32,
+        "y": 208.125,
+        "width": 124,
+        "height": 44,
+        "bottom": 252.125
+      },
+      "popupClose": {
+        "x": 244,
+        "y": 88.34375,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.34375
+      },
+      "collapsedSummary": "3 места для проверки\nПоказать места \nМесто 1\nЗапасной вариант 2\nЗапасной вариант 3",
+      "list": {
+        "x": 0,
+        "y": 68.171875,
+        "width": 320,
+        "height": 499.828125,
+        "bottom": 568
+      },
+      "listNumbers": [],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "explorer": {
+        "eleytsky": {
+          "metadata": {
+            "estimated_residents": 12347,
+            "key": "eleytsky",
+            "label": "мкр. Елецкий",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 320,
+            "client": 320,
+            "scroll": 320,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 1,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.08099133392726979,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "few_area_objects",
+                "level": "medium",
+                "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+              },
+              "values": [
+                "0,08",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 8,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.6479306714181583,
+              "reference_areas": 9,
+              "reference_per_1000": 0.5571030640668524,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,65",
+                "0,56"
+              ]
+            },
+            "bakery": {
+              "count": 0,
+              "key": "bakery",
+              "label": "Пекарня",
+              "per_1000": 0,
+              "reference_areas": 9,
+              "reference_per_1000": 0,
+              "reliability": {
+                "code": "no_area_objects",
+                "level": "low",
+                "reason": "В OSM в круге поиска нет объектов этой категории."
+              },
+              "values": [
+                "0",
+                "0"
+              ]
+            }
+          }
+        },
+        "center": {
+          "metadata": {
+            "estimated_residents": 53659,
+            "key": "center",
+            "label": "Центр (Быханов сад)",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 320,
+            "client": 320,
+            "scroll": 320,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 32,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.5963584859948937,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,6",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 25,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.46590506718351066,
+              "reference_areas": 9,
+              "reference_per_1000": 0.6479306714181583,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,47",
+                "0,65"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 375,
+      "height": 667,
+      "errors": [],
+      "cold": {
+        "inner": 375,
+        "client": 375,
+        "scroll": 375,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 343,
+        "height": 464.84375,
+        "bottom": 540.84375
+      },
+      "initialControls": 0,
+      "initialNetwork": null,
+      "coverActionOpenedSettings": true,
+      "coverActionScrollY": 0,
+      "settings": {
+        "x": 0,
+        "y": 73.125,
+        "width": 375,
+        "height": 593.875,
+        "bottom": 667
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 441.15625,
+        "width": 341,
+        "height": 386.859375,
+        "bottom": 828.015625
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 89.9375,
+        "width": 341,
+        "height": 120.1875,
+        "bottom": 210.125
+      },
+      "statusText": "OpenStreetMap · 30.11.2026",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети",
+      "popup": {
+        "x": 32,
+        "y": 88.15625,
+        "width": 311,
+        "height": 150.984375,
+        "bottom": 239.140625
+      },
+      "popupFraction": 0.39,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 32,
+        "y": 191.140625,
+        "width": 151.5,
+        "height": 44,
+        "bottom": 235.140625
+      },
+      "popupClose": {
+        "x": 299,
+        "y": 88.15625,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.15625
+      },
+      "collapsedSummary": "3 места для проверки\nПоказать места \nМесто 1\nЗапасной вариант 2\nЗапасной вариант 3",
+      "list": {
+        "x": 0,
+        "y": 80.046875,
+        "width": 375,
+        "height": 586.953125,
+        "bottom": 667
+      },
+      "listNumbers": [],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "explorer": {
+        "eleytsky": {
+          "metadata": {
+            "estimated_residents": 12347,
+            "key": "eleytsky",
+            "label": "мкр. Елецкий",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 375,
+            "client": 375,
+            "scroll": 375,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 1,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.08099133392726979,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "few_area_objects",
+                "level": "medium",
+                "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+              },
+              "values": [
+                "0,08",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 8,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.6479306714181583,
+              "reference_areas": 9,
+              "reference_per_1000": 0.5571030640668524,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,65",
+                "0,56"
+              ]
+            },
+            "bakery": {
+              "count": 0,
+              "key": "bakery",
+              "label": "Пекарня",
+              "per_1000": 0,
+              "reference_areas": 9,
+              "reference_per_1000": 0,
+              "reliability": {
+                "code": "no_area_objects",
+                "level": "low",
+                "reason": "В OSM в круге поиска нет объектов этой категории."
+              },
+              "values": [
+                "0",
+                "0"
+              ]
+            }
+          }
+        },
+        "center": {
+          "metadata": {
+            "estimated_residents": 53659,
+            "key": "center",
+            "label": "Центр (Быханов сад)",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 375,
+            "client": 375,
+            "scroll": 375,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 32,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.5963584859948937,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,6",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 25,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.46590506718351066,
+              "reference_areas": 9,
+              "reference_per_1000": 0.6479306714181583,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,47",
+                "0,65"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "height": 844,
+      "errors": [],
+      "cold": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "hero": {
+        "x": 16,
+        "y": 76,
+        "width": 358,
+        "height": 469.140625,
+        "bottom": 545.140625
+      },
+      "initialControls": 0,
+      "initialNetwork": null,
+      "coverActionOpenedSettings": true,
+      "coverActionScrollY": 0,
+      "settings": {
+        "x": 0,
+        "y": 250.125,
+        "width": 390,
+        "height": 593.875,
+        "bottom": 844
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 17,
+        "y": 441.453125,
+        "width": 356,
+        "height": 489.515625,
+        "bottom": 930.96875
+      },
+      "mapHeading": {
+        "x": 17,
+        "y": 90.234375,
+        "width": 356,
+        "height": 120.1875,
+        "bottom": 210.421875
+      },
+      "statusText": "OpenStreetMap · 30.11.2026",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети",
+      "popup": {
+        "x": 39,
+        "y": 88.453125,
+        "width": 312,
+        "height": 150.984375,
+        "bottom": 239.4375
+      },
+      "popupFraction": 0.31,
+      "popupText": "Запасной вариант 2\n\n93 из 100\ni\n\nВ 400 м: ≈ 8 261 житель · 1 конкурент по данным карты\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 39,
+        "y": 191.4375,
+        "width": 152,
+        "height": 44,
+        "bottom": 235.4375
+      },
+      "popupClose": {
+        "x": 307,
+        "y": 88.453125,
+        "width": 44,
+        "height": 44,
+        "bottom": 132.453125
+      },
+      "collapsedSummary": "3 места для проверки\nПоказать места \nМесто 1\nЗапасной вариант 2\nЗапасной вариант 3",
+      "list": {
+        "x": 0,
+        "y": 101.28125,
+        "width": 390,
+        "height": 742.71875,
+        "bottom": 844
+      },
+      "listNumbers": [],
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "landscape": {
+        "inner": 844,
+        "client": 844,
+        "scroll": 844,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "portraitAgain": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "explorer": {
+        "eleytsky": {
+          "metadata": {
+            "estimated_residents": 12347,
+            "key": "eleytsky",
+            "label": "мкр. Елецкий",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 390,
+            "client": 390,
+            "scroll": 390,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 1,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.08099133392726979,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "few_area_objects",
+                "level": "medium",
+                "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+              },
+              "values": [
+                "0,08",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 8,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.6479306714181583,
+              "reference_areas": 9,
+              "reference_per_1000": 0.5571030640668524,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,65",
+                "0,56"
+              ]
+            },
+            "bakery": {
+              "count": 0,
+              "key": "bakery",
+              "label": "Пекарня",
+              "per_1000": 0,
+              "reference_areas": 9,
+              "reference_per_1000": 0,
+              "reliability": {
+                "code": "no_area_objects",
+                "level": "low",
+                "reason": "В OSM в круге поиска нет объектов этой категории."
+              },
+              "values": [
+                "0",
+                "0"
+              ]
+            }
+          }
+        },
+        "center": {
+          "metadata": {
+            "estimated_residents": 53659,
+            "key": "center",
+            "label": "Центр (Быханов сад)",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 390,
+            "client": 390,
+            "scroll": 390,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "",
+              "right": 0
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 32,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.5963584859948937,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,6",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 25,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.46590506718351066,
+              "reference_areas": 9,
+              "reference_per_1000": 0.6479306714181583,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,47",
+                "0,65"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "engine": "webkit",
+      "width": 1440,
+      "height": 1000,
+      "errors": [],
+      "cold": {
+        "inner": 1440,
+        "client": 1440,
+        "scroll": 1440,
+        "light": {
+          "opacity": "0",
+          "display": "block",
+          "transform": "",
+          "right": 252
+        }
+      },
+      "hero": {
+        "x": 32,
+        "y": 80,
+        "width": 1376,
+        "height": 529.953125,
+        "bottom": 609.953125
+      },
+      "initialControls": 0,
+      "initialNetwork": null,
+      "beforeNarrowing": {
+        "inner": 1440,
+        "client": 1440,
+        "scroll": 1440,
+        "light": {
+          "opacity": "0.35",
+          "display": "block",
+          "transform": "translate(1178px, 80px)",
+          "right": 1430
+        }
+      },
+      "afterNarrowing": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0.35",
+          "display": "block",
+          "transform": "translate(1178px, 80px)",
+          "right": 0
+        }
+      },
+      "withoutLightTransform": {
+        "inner": 390,
+        "client": 390,
+        "scroll": 390,
+        "light": {
+          "opacity": "0.35",
+          "display": "block",
+          "transform": "",
+          "right": 0
+        }
+      },
+      "coverActionOpenedSettings": false,
+      "coverActionScrollY": 962,
+      "settings": {
+        "x": 32,
+        "y": 124,
+        "width": 260,
+        "height": 700.140625,
+        "bottom": 824.140625
+      },
+      "dataVersion": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+      "recommendations": [
+        {
+          "rank": 1,
+          "score": 1,
+          "residents_in_radius": 6681,
+          "competitors_in_radius": 0
+        },
+        {
+          "rank": 2,
+          "role": "alternative",
+          "score": 0.9287716396040454,
+          "residents_in_radius": 8261,
+          "competitors_in_radius": 1
+        },
+        {
+          "rank": 3,
+          "role": "alternative",
+          "score": 0.6558754633939995,
+          "residents_in_radius": 6245,
+          "competitors_in_radius": 0
+        }
+      ],
+      "map": {
+        "x": 309,
+        "y": 277.15625,
+        "width": 1098,
+        "height": 510,
+        "bottom": 787.15625
+      },
+      "mapHeading": {
+        "x": 309,
+        "y": 75.546875,
+        "width": 1098,
+        "height": 88.609375,
+        "bottom": 164.15625
+      },
+      "statusText": "OpenStreetMap · 30.11.2026",
+      "networkText": "Сетевых 36 из 68\n\nВ выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.\n\nУчитывать сети",
+      "popup": {
+        "x": 773,
+        "y": 106.125,
+        "width": 268,
+        "height": 286.03125,
+        "bottom": 392.15625
+      },
+      "popupFraction": 0.56,
+      "popupText": "Запасной вариант 2 · оценка\n\n93 из 100\ni\n\n≈ 8 261 житель в 400 м · 1 конкурент\n\nБлижайший конкурент: 306 м\n\nНадёжность данных: средняя.\n\nСохранить\nО месте",
+      "popupSave": {
+        "x": 773,
+        "y": 296.15625,
+        "width": 268,
+        "height": 44,
+        "bottom": 340.15625
+      },
+      "popupClose": {
+        "x": 997,
+        "y": 106.125,
+        "width": 44,
+        "height": 44,
+        "bottom": 150.125
+      },
+      "list": {
+        "x": 308,
+        "y": 49.15625,
+        "width": 1100,
+        "height": 1664.703125,
+        "bottom": 1713.859375
+      },
+      "selectedBeforeReturn": "2",
+      "selectedAfterReturn": "2",
+      "zoomed": true,
+      "explorer": {
+        "eleytsky": {
+          "metadata": {
+            "estimated_residents": 12347,
+            "key": "eleytsky",
+            "label": "мкр. Елецкий",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 1440,
+            "client": 1440,
+            "scroll": 1440,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "translate(1037px, 306px)",
+              "right": 1289
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 1,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.08099133392726979,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "few_area_objects",
+                "level": "medium",
+                "reason": "В круге поиска отмечено меньше 5 объектов этой категории."
+              },
+              "values": [
+                "0,08",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 8,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.6479306714181583,
+              "reference_areas": 9,
+              "reference_per_1000": 0.5571030640668524,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,65",
+                "0,56"
+              ]
+            },
+            "bakery": {
+              "count": 0,
+              "key": "bakery",
+              "label": "Пекарня",
+              "per_1000": 0,
+              "reference_areas": 9,
+              "reference_per_1000": 0,
+              "reliability": {
+                "code": "no_area_objects",
+                "level": "low",
+                "reason": "В OSM в круге поиска нет объектов этой категории."
+              },
+              "values": [
+                "0",
+                "0"
+              ]
+            }
+          }
+        },
+        "center": {
+          "metadata": {
+            "estimated_residents": 53659,
+            "key": "center",
+            "label": "Центр (Быханов сад)",
+            "radius_m": 1000
+          },
+          "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+          "overflow": {
+            "inner": 1440,
+            "client": 1440,
+            "scroll": 1440,
+            "light": {
+              "opacity": "0",
+              "display": "block",
+              "transform": "translate(1037px, 306px)",
+              "right": 1289
+            }
+          },
+          "rows": {
+            "cafe": {
+              "count": 32,
+              "key": "cafe",
+              "label": "Кофейня",
+              "per_1000": 0.5963584859948937,
+              "reference_areas": 9,
+              "reference_per_1000": 0.06413545407901487,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,6",
+                "0,06"
+              ]
+            },
+            "grocery": {
+              "count": 25,
+              "key": "grocery",
+              "label": "Продуктовый магазин",
+              "per_1000": 0.46590506718351066,
+              "reference_areas": 9,
+              "reference_per_1000": 0.6479306714181583,
+              "reliability": {
+                "code": "missing_addresses",
+                "level": "medium",
+                "reason": "Не менее чем у 50 % объектов нет полного адреса."
+              },
+              "values": [
+                "0,47",
+                "0,65"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

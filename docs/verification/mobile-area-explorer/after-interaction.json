@@ -1,0 +1,30 @@
+[
+  {
+    "engine": "chromium",
+    "secondPinClosedAndFirstSelected": true,
+    "rapidDoubleClickRetainsState": true,
+    "exactValues": {
+      "summary": "≈ 8 261 житель · 1 конкурент",
+      "score": "93 из 100",
+      "metrics": [
+        "≈ 8 261",
+        "1"
+      ],
+      "counters": 0
+    }
+  },
+  {
+    "engine": "webkit",
+    "secondPinClosedAndFirstSelected": true,
+    "rapidDoubleClickRetainsState": true,
+    "exactValues": {
+      "summary": "≈ 8 261 житель · 1 конкурент",
+      "score": "93 из 100",
+      "metrics": [
+        "≈ 8 261",
+        "1"
+      ],
+      "counters": 0
+    }
+  }
+]
