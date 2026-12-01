@@ -284,11 +284,11 @@ export function drawMap(data, { preserveViewport = false } = {}) {
       offset: [0,
       -12]
     }).addTo(layers.recommendations);
-    marker.on('click', () => {
+    marker.on('click', event => {
       marker.closeTooltip();
       selectPlace(r.rank, false);
       document.dispatchEvent(new CustomEvent('gm:pin-selected',{detail:{rank:r.rank}}));
-      inspector.openPlace(r);
+      inspector.openPlace(r,{trigger:marker.getElement(),fromKeyboard:!event.originalEvent});
     });
     markers.set(r.rank, marker);
     const element = marker.getElement();
@@ -383,7 +383,7 @@ function drawCompetitors(data) {
   layers.competitors.clearLayers();
   layers.corrections.clearLayers();
   layers.corrections.addTo(map);
-  const context = data.correction_context;
+  const context = mode ? correctionView.context ?? data.correction_context : data.correction_context;
   const editPoints = Boolean(context && mode);
   const removed = new Set(editPoints ? draft.removed : []);
   const points = editPoints ? context.base_competitors : data.competitors;

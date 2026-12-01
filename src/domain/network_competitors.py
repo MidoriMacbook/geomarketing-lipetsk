@@ -3,6 +3,8 @@ from collections import defaultdict
 import re
 from unicodedata import normalize
 
+from src.utils.geo import in_lipetsk_bounds
+
 
 WIKIDATA_ID = re.compile(r'Q[1-9][0-9]*')
 MIN_BRAND_COVERAGE_PERCENT = 20
@@ -14,19 +16,25 @@ def city_networks(bundle):
     coverage, ids = {}, set()
     brands = defaultdict(set)
     for business, rows in bundle['competitors'].items():
-        tagged = 0
-        for record in (groups.get(business) or {}).get('records', []):
+        records = (groups.get(business) or {}).get('records')
+        total = tagged = 0
+        for index, (lat, lng) in enumerate(rows):
+            in_city = in_lipetsk_bounds(lat, lng)
+            total += in_city
+            if records is None:
+                continue
+            record = records[index]
             brand = ' '.join(normalize('NFKC', record.get('brand', '')).casefold().split())
             wikidata = record.get('brand:wikidata', '')
-            tagged += bool(brand or wikidata)
-            if record['osm_id'] is None:
+            tagged += in_city and bool(brand or wikidata)
+            if record.get('osm_id') is None:
                 continue
             identity = f"{record['osm_type']}:{record['osm_id']}"
             if WIKIDATA_ID.fullmatch(wikidata):
                 ids.add(identity)
-            if brand:
+            if in_city and brand:
                 brands[brand].add(identity)
-        coverage[business] = {'total': len(rows), 'tagged': tagged}
+        coverage[business] = {'total': total, 'tagged': tagged}
     for members in brands.values():
         if len(members) >= 2:
             ids.update(members)

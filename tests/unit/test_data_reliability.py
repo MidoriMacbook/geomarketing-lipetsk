@@ -53,6 +53,18 @@ class DataReliabilityTests(unittest.TestCase):
         self.assertEqual(at_30['metrics']['estimated_residents'], 1000)
         self.assertEqual(at_30['metrics']['grocery_per_1000'], 1)
 
+    def test_outside_city_row_does_not_make_the_30_object_cutoff(self):
+        bundle = fixture([COMPLETE] * 5, city_count=30)
+        rows = bundle['competitors']['cafe']
+        rows[-1][:] = [52.499, 39.50]
+        outside_city = assess_data_reliability(bundle, AREA, 'cafe')
+        self.assertEqual(outside_city['metrics']['city_objects'], 29)
+        self.assertEqual(outside_city['code'], 'few_city_objects')
+        rows[-1][:] = [52.50, 39.50]
+        at_boundary = assess_data_reliability(bundle, AREA, 'cafe')
+        self.assertEqual(at_boundary['metrics']['city_objects'], 30)
+        self.assertEqual(at_boundary['code'], 'sufficient_coverage')
+
     def test_missing_fields_use_the_stage_one_tag_rules(self):
         result = assess_data_reliability(fixture([
             COMPLETE, {'name': 'Зёрна', 'addr:street': 'Космонавтов'},

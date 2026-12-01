@@ -47,3 +47,20 @@ test('удаление ручного конкурента отменяет до
   draft.undo();
   assert.deepEqual(draft.value, { added: [point], removed: ['node:7'] });
 });
+
+test('после обновления отмена не восстанавливает исключённый объект, которого больше нет', () => {
+  const draft = createCorrectionDraft();
+  const extra = { id: 'local', lat: 52.6, lng: 39.6 };
+  draft.remove('node:7');
+  draft.remove('way:8');
+  draft.add(extra);
+  draft.restrictRemovals(new Set(['way:8']));
+  draft.apply({ added: [extra], removed: ['way:8'] });
+  assert.deepEqual(draft.value, { added: [extra], removed: ['way:8'] });
+  assert.equal(draft.pending, false);
+  assert.ok(draft.undo());
+  assert.deepEqual(draft.value, { added: [], removed: ['way:8'] });
+  assert.ok(draft.undo());
+  assert.deepEqual(draft.value, { added: [], removed: [] });
+  assert.equal(draft.canUndo, false);
+});

@@ -9,6 +9,7 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
   const toggle = $('corrections-toggle');
   const dialog = $('correction-remove-dialog');
   let data = null;
+  let context = null;
   let draft = createCorrectionDraft();
   let mode = null;
   let removal = null;
@@ -18,7 +19,6 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
   let message = '';
 
   function render({ redraw = false } = {}) {
-    const context = data?.correction_context;
     const canRemoveOsm = Boolean(context?.base_competitors.some(point => point.id && !draft.value.removed.includes(point.id)));
     const busy = phase === 'loading';
     const available = Boolean(data && isAvailable() && data.source !== 'demo');
@@ -46,7 +46,7 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
     $('correction-count').textContent = `Добавлено вручную: ${draft.value.added.length} · убрано: ${draft.value.removed.length}`;
     $('correction-status').textContent = message;
     $('correction-status').dataset.error = String(phase === 'error');
-    if (redraw) onMap({ mode, draft: draft.value, pending: draft.pending });
+    if (redraw) onMap({ mode, draft: draft.value, pending: draft.pending, context });
   }
 
   function cancel() {
@@ -65,17 +65,17 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
     request = controller;
     const timeout = setTimeout(() => controller.abort(), 100000);
     phase = 'loading';
-    message = data.correction_context ? 'Пересчитываем с поправками…' : 'Загружаем список конкурентов…';
+    const preparing = !context;
+    message = preparing ? 'Загружаем список конкурентов…' : 'Пересчитываем с поправками…';
     render();
     try {
-      const response = await fetchResult(draft.value, controller.signal);
+      const response = await fetchResult(draft.value, controller.signal, { preparing });
       if (currentRevision !== revision) return;
       if (response.status !== 'success' || !response.analysis_id || !response.correction_context?.applied) {
         throw new Error('Ответ не содержит применённых поправок');
       }
-      const wasEditing = Boolean(data.correction_context);
       const version = data.data_delivery?.version;
-      const matchesOriginal = version || wasEditing || (
+      const matchesOriginal = version || !preparing || (
         response.recommendations.length === data.recommendations.length
         && data.recommendations.every(({ lat, lng, score }, index) => {
           const result = response.recommendations[index];
@@ -87,23 +87,24 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
         error.user = true;
         throw error;
       }
+      context = response.correction_context;
+      draft.apply(context.applied);
+      phase = 'idle';
+      message = preparing ? '' : 'Расчёт обновлён.';
+      if (preparing) {
+        // Для редактора нужны исходные метки. Открытый расчёт остаётся снимком.
+        render({ redraw: true });
+        return;
+      }
       // Поправки пересчитывают места, сохраняя оценку разметки открытого расчёта.
       if (Object.hasOwn(data, 'data_reliability')) response.data_reliability = data.data_reliability;
       else delete response.data_reliability;
-      if (!wasEditing) {
-        response.analysis_id = data.analysis_id;
-        if (Object.hasOwn(data, 'calculated_at')) response.calculated_at = data.calculated_at;
-        else delete response.calculated_at;
-      }
       data = response;
-      draft.apply(response.correction_context.applied);
-      phase = 'idle';
-      message = wasEditing ? 'Расчёт обновлён.' : '';
       if (mode === 'remove' && !draft.value.added.length
-        && !response.correction_context.base_competitors.some(p => p.id && !draft.value.removed.includes(p.id))) {
+        && !context.base_competitors.some(p => p.id && !draft.value.removed.includes(p.id))) {
         mode = 'add';
       }
-      onResult(response, { applyingCorrections: wasEditing });
+      onResult(response);
       render({ redraw: true });
     } catch (error) {
       if (currentRevision !== revision) return;
@@ -145,7 +146,7 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
       panel.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
     if (fromReliability) panel.focus({ preventScroll: true });
-    if (mode && !data.correction_context && phase !== 'loading') calculate();
+    if (mode && !context && phase !== 'loading') calculate();
   }
 
   function roomForCorrection() {
@@ -188,11 +189,13 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
   });
 
   return {
-    setAnalysis(next, { saved = false, keepMode = false } = {}) {
+    setAnalysis(next, { saved = false, keepMode = false, refreshed = false } = {}) {
       cancel();
       data = next;
-      const applied = next?.correction_context?.applied;
+      context = next?.correction_context ?? null;
+      const applied = context?.applied;
       if (keepMode && applied) {
+        if (refreshed) draft.restrictRemovals(new Set(context.base_competitors.map(point => point.id)));
         draft.apply(applied);
       } else {
         draft = createCorrectionDraft(applied, saved ? applied : { added: [], removed: [] });
@@ -205,13 +208,13 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
     render,
     markSaved(value) { if (value) draft.markSaved(value); },
     get hasUnsaved() { return draft.unsaved; },
-    get applied() { return data?.correction_context ? draft.applied : undefined; },
-    get value() { return data?.correction_context ? draft.value : undefined; },
+    get applied() { return context ? draft.applied : undefined; },
+    get value() { return context ? draft.value : undefined; },
     get editing() { return Boolean(mode); },
     suspend() { cancel(); phase = 'idle'; message = draft.pending ? 'Поправки ожидают пересчёта.' : ''; },
     mapTap(point) {
       if (!mode) return false;
-      if (mode !== 'add' || !data?.correction_context || !isAvailable()) return true;
+      if (mode !== 'add' || !context || !isAvailable()) return true;
       if (Math.hypot(...projectPoint(point, data.center)) > data.half_m) {
         message = 'Добавьте конкурента внутри области расчёта.';
         render();

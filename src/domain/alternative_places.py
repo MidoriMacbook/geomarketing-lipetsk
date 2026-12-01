@@ -28,13 +28,15 @@ def select_alternative_places(grid, scores, useful, house_xy, population, radius
     for index in candidates:
         point = grid[index]
         membership = np.linalg.norm(house_xy - point, axis=1) <= radius
+        if population[membership].sum() <= 0:
+            continue
         comparisons = []
         for rank, (earlier, earlier_membership) in enumerate(previous, 1):
             distance = float(np.linalg.norm(grid[earlier] - point))
             if distance < minimum_distance:
                 break
             shared, smaller = shared_resident_counts(population, membership, earlier_membership)
-            if shared > MAX_SHARED_RESIDENTS_FRACTION * smaller:
+            if smaller and shared > MAX_SHARED_RESIDENTS_FRACTION * smaller:
                 break
             comparisons.append({'rank': rank, 'distance_m': distance,
                                 'shared_residents_fraction': shared / smaller if smaller else None})

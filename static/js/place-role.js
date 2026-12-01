@@ -24,7 +24,7 @@ export function alternativeExplanation(rec, recommendations) {
   const distance = Math.round(comparison.distance_m).toLocaleString('ru-RU');
   const overlap = comparison.shared_residents_fraction;
   const residents = Number.isFinite(overlap)
-    ? `Общих жителей — ${(overlap * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} % от меньшего охвата.`
+    ? `Общих жителей — ${(overlap * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} % от числа жителей в меньшем охвате.`
     : 'Доля общих жителей не оценена.';
   return `До ${target} ${reference.rank} — ${distance} м. ${residents}`;
 }

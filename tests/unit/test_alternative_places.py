@@ -46,9 +46,14 @@ class AlternativeSelectionTests(unittest.TestCase):
         houses[-1] = (170, 0, 3.99999)
         self.assertEqual(self.select(grid, houses), [])
 
-    def test_zero_population_coverage_has_an_unavailable_fraction(self):
-        result = self.select([(0, 0), (200, 0)], [(0, 0, 10)])
+    def test_empty_main_coverage_has_an_unavailable_fraction(self):
+        result = self.select([(0, 0), (200, 0)], [(200, 0, 10)])
         self.assertIsNone(result[0][2]['shared_residents_fraction'])
+
+    def test_positive_score_from_distant_houses_does_not_fill_empty_coverage(self):
+        result = self.select([(0, 0), (200, 0), (400, 0)], [(0, 0, 10), (400, 0, 5)],
+                             scores=[1, 0.8, 0.7])
+        self.assertEqual([index for index, _, _ in result], [2])
 
     def test_valid_against_main_can_still_overlap_a_previously_selected_alternative(self):
         result = self.select(
@@ -111,7 +116,7 @@ class AlternativesCompatibilityTests(unittest.TestCase):
                          for (x, y, residents) in points])
 
     def test_get_post_default_and_opt_in_use_same_main_rows(self):
-        houses = self._houses([(0, 0, 1000)])
+        houses = self._houses([(-400, 0, 10), (0, 0, 1000), (400, 0, 10)])
         plain, included, plain_post, included_post, corrected, corrected_included = self._api(
             houses, with_correction=True)
         self.assertEqual(plain, plain_post)
@@ -126,6 +131,7 @@ class AlternativesCompatibilityTests(unittest.TestCase):
             self.assertEqual([row['role'] for row in new_rows[1:]], ['alternative', 'alternative'])
             self.assertEqual([row['rank'] for row in new_rows], [1, 2, 3])
             self.assertTrue(all(row['alternative_comparison']['distance_m'] >= 280 for row in new_rows[1:]))
+            self.assertTrue(all(row['residents_in_radius'] > 0 for row in new_rows[1:]))
             reference = new_rows[0]['explanation']['metrics']['model_demand']
             for row in new_rows[1:]:
                 explanation = row['explanation']
@@ -140,6 +146,11 @@ class AlternativesCompatibilityTests(unittest.TestCase):
             self.assertAlmostEqual(row['correction_delta']['baseline_score'], baseline, delta=0.0005)
             self.assertEqual(row['correction_delta']['score_delta'],
                              row['score'] - row['correction_delta']['baseline_score'])
+
+    def test_one_house_scores_cells_outside_coverage_but_leaves_slots_open(self):
+        plain, included, *_ = self._api(self._houses([(0, 0, 1000)]))
+        self.assertEqual(len(plain['recommendations']), 1)
+        self.assertEqual(plain, included)
 
     def test_opt_in_preserves_full_response_when_main_fills_all_places(self):
         houses = self._houses([(-700, 0, 900), (0, 0, 1000), (700, 0, 800)])
@@ -164,4 +175,5 @@ class AlternativesCompatibilityTests(unittest.TestCase):
                     self.assertEqual(plain.grid, included.grid)
                     self.assertEqual(plain.centroids, included.centroids)
                     np.testing.assert_array_equal(plain.scores, included.scores)
-                    self.assertEqual(len(included.recommendations) + len(included.alternatives), 3)
+                    self.assertLessEqual(len(included.recommendations) + len(included.alternatives), 3)
+                    self.assertTrue(all(place['residents_in_radius'] > 0 for place in included.alternatives))

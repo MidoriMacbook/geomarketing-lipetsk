@@ -57,7 +57,8 @@ def run_calculation():
         corrections = Corrections.parse(payload['corrections'], area['center'], area['radius'])
         return jsonify(analyze(area, business, refresh, corrections=corrections,
                                network_weight=network_weight, data_reliability=data_reliability,
-                               include_alternatives=include_alternatives))
+                               include_alternatives=include_alternatives,
+                               previous_data_version=params.get('previous_data_version') if refresh else None))
     return jsonify(analyze(area, business, refresh, competitor_details=params.get('competitor_details') == '1',
                            network_weight=network_weight, data_reliability=data_reliability,
                            include_alternatives=include_alternatives))

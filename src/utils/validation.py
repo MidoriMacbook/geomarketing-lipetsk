@@ -3,8 +3,9 @@ import math
 from collections.abc import Mapping
 import numpy as np
 
-from src.config import DISTRICTS, LIPETSK_BOUNDS, MIN_RADIUS, MAX_RADIUS
+from src.config import DISTRICTS, MIN_RADIUS, MAX_RADIUS
 from src.domain.models import Area
+from src.utils.geo import in_lipetsk_bounds
 
 
 class UserError(Exception):
@@ -55,8 +56,7 @@ def resolve_area(args: Mapping[str, str]) -> Area:
             raise UserError('Координаты и радиус должны быть конечными числами.')
         if not MIN_RADIUS <= radius <= MAX_RADIUS:
             raise UserError(f'Выберите радиус от {MIN_RADIUS} до {MAX_RADIUS} м.')
-        (lat_lo, lat_hi), (lng_lo, lng_hi) = LIPETSK_BOUNDS['lat'], LIPETSK_BOUNDS['lng']
-        if not (lat_lo <= lat <= lat_hi and lng_lo <= lng <= lng_hi):
+        if not in_lipetsk_bounds(lat, lng):
             raise UserError('Выберите точку в пределах Липецка.')
         return custom_area(lat, lng, radius)
     if district not in DISTRICTS:

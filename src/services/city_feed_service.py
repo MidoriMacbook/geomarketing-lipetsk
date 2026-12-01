@@ -133,7 +133,7 @@ def load(area, business, refresh=False, *, data_reliability=False):
         return CacheInfo(cached, saved, time.time() - saved > CACHE_TTL, warning, provenance_summary(rows))
     house_info, competitor_info = source_info(houses), source_info(competitors)
     coverage, network_ids = city_networks(bundle)
-    brand_data_available = any(category['tagged'] for category in coverage.values())
+    brand_data_available = bool(network_ids) or any(category['tagged'] for category in coverage.values())
     return LoadedData(house_rows, competitor_rows,
                       'cache' if cached else 'osm', warning, cache_metadata(house_info, competitor_info),
                       {'mode': 'daily', 'status': status, 'version': bundle['version'],

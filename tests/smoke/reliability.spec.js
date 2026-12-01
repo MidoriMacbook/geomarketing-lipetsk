@@ -6,7 +6,7 @@ const fewObjects = {
   reason: 'В OSM отмечено мало объектов.',
   metrics: null,
 };
-const fewObjectsText = 'Надёжность данных: низкая. В OSM отмечено мало объектов. Проверьте на месте или добавьте поправки';
+const fewObjectsText = 'Надёжность данных: низкая. В OSM отмечено мало объектов. Проверьте на месте или добавьте поправки.';
 const incomplete = {
   level: 'low',
   code: 'missing_both',
@@ -96,7 +96,10 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
     const pin = page.locator('#map .leaflet-marker-icon[aria-label^="Место 2, оценка"]');
     await pin.tap();
     const popup = page.getByRole('region', { name: 'Место 2 · оценка' });
-    await expect(popup.locator('.data-reliability > p')).toHaveText(expected);
+    await expect(popup.locator(':scope > .data-reliability > p')).toHaveText('Надёжность данных: низкая.');
+    const popupInfo = popup.getByRole('button', { name: 'Пояснение оценки и данных' });
+    const popupReason = popup.locator('.map-inspection-context .data-reliability > p');
+    await expect(popupReason).toBeHidden();
     await expect.poll(() => popup.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     if (width <= 600) {
       await expect(sheet).toHaveAttribute('data-snap', 'peek');
@@ -113,7 +116,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
     if (width === 390) {
       await popup.getByRole('button', { name: 'Закрыть выноску' }).tap();
       await expect(popup).toHaveCount(0);
-      await expect(page.locator('#map')).toBeFocused();
+      await expect(pin).toBeFocused();
       await page.evaluate(() => window.testMap.panBy([500, 0], { animate: false }));
       await sheet.locator('.sheet-handle').tap();
       before = await view(page);
@@ -121,6 +124,9 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
     } else {
       if (width <= 600) await expect(page.locator('.map-inspection-docked')).toBeVisible();
       else await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await popupInfo.tap();
+      await expect(popupReason).toBeVisible();
+      await expect(popupReason).toHaveText(expected);
       const popupAction = popup.getByRole('button', { name: 'Мои поправки' });
       await popupAction.scrollIntoViewIfNeeded();
       before = await view(page);

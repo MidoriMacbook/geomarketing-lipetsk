@@ -32,7 +32,9 @@ def controlled_load_data(area, business, refresh, *, data_reliability=False):
     metadata = {kind: {'cached': True, 'fetched_at': fetched_at,
                        'stale': False, 'warning': None}
                 for kind in ('houses', 'competitors')}
-    return LoadedData(houses, competitors, 'cache', None, metadata,
+    delivery = {'mode': 'daily', 'status': 'current', 'version': 'smoke-grocery',
+                'fetched_at': fetched_at} if business == 'grocery' else None
+    return LoadedData(houses, competitors, 'cache', None, metadata, delivery=delivery,
                       competitor_ids=('node:123', 'way:123'),
                       network_coverage={'total': 5, 'tagged': 1} if business == 'grocery' else None,
                       network_ids=frozenset({'node:123'}) if business == 'grocery' else frozenset())

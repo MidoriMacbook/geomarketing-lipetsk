@@ -36,6 +36,15 @@ export function createCorrectionDraft(applied = empty(), saved = applied) {
       return true;
     },
     apply(next) { applied = next; },
+    restrictRemovals(valid) {
+      const filter = entry => ({ ...entry, removed: entry.removed.filter(id => valid.has(id)) });
+      value = filter(value);
+      for (let index = history.length - 1, later = value; index >= 0; index--) {
+        const entry = filter(history[index]);
+        if (key(entry) === key(later)) history.splice(index, 1);
+        else history[index] = later = entry;
+      }
+    },
     markSaved(next) { saved = next; },
   };
 }

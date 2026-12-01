@@ -99,12 +99,23 @@ test.describe('мобильные карточки и карта', () => {
     await pin.tap();
     const popup = page.locator('.map-inspection');
     await expect(popup).toContainText('Запасной вариант 2');
+    await expect(popup.getByText('25\u00a0% от числа жителей в меньшем охвате', { exact: false })).toBeHidden();
+    const info = popup.getByRole('button', { name: 'Пояснение оценки и данных' });
+    await info.tap();
+    await expect(info).toHaveAttribute('aria-expanded', 'true');
+    await expect(popup.getByText('25\u00a0% от числа жителей в меньшем охвате', { exact: false })).toBeVisible();
+    await info.tap();
+    const zoom = page.locator('#map .leaflet-control-zoom-in');
     await expect.poll(async () => {
-      const box = await popup.boundingBox(), railBox = await rail.boundingBox();
-      return box.x >= 0 && box.x + box.width <= width && box.y + box.height <= railBox.y;
+      const box = await popup.boundingBox(), sheetBox = await sheet.boundingBox(), zoomBox = await zoom.boundingBox();
+      const actions = await popup.locator('.map-inspection-actions').boundingBox();
+      return box.x >= 0 && box.x + box.width <= width
+        && box.y + box.height <= zoomBox.y && zoomBox.y + zoomBox.height <= sheetBox.y
+        && actions.y + actions.height <= box.y + box.height;
     }).toBe(true);
     await popup.getByRole('button', { name: 'Закрыть выноску' }).tap();
     await expect(popup).toHaveCount(0);
+    await expect(pin).toBeFocused();
     await expect(sheet.locator('.recommendations-context-row')).toBeHidden();
     await sheet.locator('.sheet-handle').tap();
     await expect(sheet.getByRole('button', { name: 'Свернуть результаты' })).toBeVisible();
@@ -116,3 +127,38 @@ test.describe('мобильные карточки и карта', () => {
   });
   }
 });
+
+for (const width of [375, 1440]) {
+  test(`сравнение показывает одну роль места и сохранённый вес сетей · ${width}`, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await fixture(page, baseURL, 1, comparisons);
+    await page.evaluate(async () => {
+      const { state } = await import('/static/js/state.js');
+      const { savePlace } = await import('/static/js/saved-places.js');
+      const data = state.current;
+      for (let index = 0; index < data.recommendations.length; index++) {
+        if (index === 0) delete data.network_competition;
+        else data.network_competition = { eligible: true, weight: index === 1 ? .5 : 0 };
+        await savePlace(data.recommendations[index]);
+      }
+    });
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
+    const saved = page.locator('.mobile-secondary-details').filter({ has: page.locator('#saved-section') });
+    if (await saved.count() && await saved.getAttribute('open') === null) await saved.locator(':scope > summary').click();
+    for (const checkbox of await page.getByTestId('compare-place').all()) await checkbox.check();
+    const comparison = page.locator('#comparison');
+    await expect(comparison).toBeVisible();
+    await expect(comparison.getByText('Запасной вариант 2', { exact: width < 600 })).toBeVisible();
+    await expect(comparison.getByText('Вариант 2', { exact: true })).toHaveCount(0);
+    const weight = comparison.getByRole('row', { name: /^Вес сетей/ });
+    if (width < 600) {
+      await expect(weight.getByRole('cell')).toHaveText(['—', '0,5', '0']);
+    } else {
+      await expect(comparison.getByText('Вес сетей 0,5', { exact: true })).toBeVisible();
+      await expect(comparison.getByText('Вес сетей 0', { exact: true })).toBeVisible();
+    }
+    await expect(comparison).toContainText('Конкуренты — число меток в радиусе. Вес сетей меняет их вклад в балл.');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}

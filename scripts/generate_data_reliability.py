@@ -9,7 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.config import DISTRICTS, OSM_RELIABILITY_MIN_CITY_OBJECTS, OSM_RELIABILITY_THRESHOLDS
+from src.config import DISTRICTS, LIPETSK_BOUNDS, OSM_RELIABILITY_MIN_CITY_OBJECTS, OSM_RELIABILITY_THRESHOLDS
 from src.domain.businesses import BUSINESS_CATALOG
 from src.domain.city_data import validate_bundle
 from src.domain.data_reliability import assess_data_reliability
@@ -40,6 +40,8 @@ def count_with_share(metric):
 
 def source_description(bundle):
     coverage = bundle['coverage']
+    south, north = LIPETSK_BOUNDS['lat']
+    west, east = LIPETSK_BOUNDS['lng']
     moscow = timezone(timedelta(hours=3))
     source_time = datetime.fromtimestamp(bundle['fetched_at'], moscow).strftime('%d.%m.%Y %H:%M:%S')
     return f'''# Надёжность данных OpenStreetMap для ГеоМаркетинга
@@ -55,10 +57,13 @@ def source_description(bundle):
 - Полная ежедневная выгрузка с метаданными, принятая Render. [Сырой city.json на закреплённом коммите]({SOURCE_URL})
 - Версия выгрузки `{bundle['version']}`. Время получения **{source_time} МСК**.
 - SHA-256 файла `{SOURCE_SHA256}`.
-- Рабочая рамка города — прямоугольник `coverage` ежедневной выгрузки,
-  от {coverage['south']:.3f}° до {coverage['north']:.3f}° с. ш. и от
-  {coverage['west']:.3f}° до {coverage['east']:.3f}° в. д. включительно.
-  Рамка включает запас для допустимых центров и радиусов приложения.
+- Городское число объектов считается в рабочей рамке города `LIPETSK_BOUNDS`,
+  от {number(south, 2)}° до {number(north, 2)}° с. ш. и от
+  {number(west, 2)}° до {number(east, 2)}° в. д. включительно.
+- Ежедневная выгрузка собирается в рамке `coverage` с запасом,
+  от {number(coverage['south'], 3)}° до {number(coverage['north'], 3)}° с. ш. и от
+  {number(coverage['west'], 3)}° до {number(coverage['east'], 3)}° в. д.
+  Эта рамка покрывает допустимые центры и радиусы приложения и внешний запас.
 - Для каждой готовой области используется её центр из `DISTRICTS` и настроенный
   радиус. На момент расчёта у всех десяти радиус 1\u00a0000\u00a0м. Точка на границе
   входит в круг. Модель может учитывать конкурентов из внешнего запаса, а

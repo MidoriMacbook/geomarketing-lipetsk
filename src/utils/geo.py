@@ -2,6 +2,14 @@
 import math
 import numpy as np
 
+from src.config import LIPETSK_BOUNDS
+
+
+def in_lipetsk_bounds(lat, lng):
+    south, north = LIPETSK_BOUNDS['lat']
+    west, east = LIPETSK_BOUNDS['lng']
+    return south <= lat <= north and west <= lng <= east
+
 
 def to_meters(points, lat0, lng0):
     pts = np.asarray(points, dtype=float)

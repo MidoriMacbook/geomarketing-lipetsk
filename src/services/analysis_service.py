@@ -144,7 +144,8 @@ def _score_with_corrections(area, business, loaded, half, corrections, network_w
 
 def analyze(area: Area, business: str, refresh: bool = False, *, corrections: Corrections | None = None,
             competitor_details: bool = False, network_weight: float | None = None,
-            data_reliability: bool = False, include_alternatives: bool = False) -> dict:
+            data_reliability: bool = False, include_alternatives: bool = False,
+            previous_data_version: str | None = None) -> dict:
     if business not in BUSINESS_CATALOG:
         raise UserError('Неизвестный тип бизнеса. Выберите тип из списка.')
     parameters = BUSINESS_CATALOG[business]
@@ -167,8 +168,17 @@ def analyze(area: Area, business: str, refresh: bool = False, *, corrections: Co
     else:
         if loaded.source == 'demo':
             raise UserError('Поправки доступны для расчётов по данным OpenStreetMap.')
+        incoming_version = (loaded.delivery or {}).get('version')
+        unavailable = ()
+        if refresh and previous_data_version and incoming_version and incoming_version != previous_data_version:
+            available = set(loaded.competitor_ids)
+            unavailable = tuple(key for key in corrections.removed if key not in available)
+            if unavailable:
+                corrections = replace(corrections, removed=tuple(key for key in corrections.removed if key in available))
         loaded, scored, baseline, effective, context, weights = _score_with_corrections(
             area, business, loaded, half, corrections, applied_weight, include_alternatives=include_alternatives)
+        if unavailable:
+            context['unavailable_removed'] = list(unavailable)
     calculated_at = datetime.now(timezone.utc)
     explanations = explain_recommendations(loaded.houses, loaded.competitors, area['center'],
                                            half, parameters, scored.recommendations, scored.centroids,

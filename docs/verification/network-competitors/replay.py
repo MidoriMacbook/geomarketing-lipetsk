@@ -84,12 +84,16 @@ def main():
             report['example'] = example
     if args.baseline:
         from src.domain.network_competitors import city_networks, weight_available
+        from src.utils.geo import in_lipetsk_bounds
         coverage, ids = city_networks(bundle)
         for category, stat in coverage.items():
             stat['name'] = BUSINESS_CATALOG[category]['name']
             stat['eligible'] = weight_available(stat)
             metadata = bundle['provenance']['competitors'][category]
-            stat['marked'] = sum(f"{row['osm_type']}:{row['osm_id']}" in ids for row in metadata['records'])
+            stat['marked'] = sum(
+                in_lipetsk_bounds(*coordinates) and f"{record['osm_type']}:{record['osm_id']}" in ids
+                for coordinates, record in zip(bundle['competitors'][category], metadata['records'], strict=True)
+            )
         report['coverage'] = coverage
     print(json.dumps(report, ensure_ascii=False, indent=2))
 

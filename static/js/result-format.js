@@ -5,7 +5,7 @@ export function placeDifference(rec) {
  const distance=Math.round(value.distance_m).toLocaleString('ru-RU');
  const fraction=value.shared_residents_fraction;
  const overlap=Number.isFinite(fraction)&&fraction>=0&&fraction<=1
-  ?fraction===0?'Общих жителей в радиусах нет':`Общих жителей с лучшим местом — ${(fraction*100).toLocaleString('ru-RU',{maximumFractionDigits:1})} %`
+  ?fraction===0?'Общих жителей в радиусах нет':`Общих жителей с лучшим местом — ${(fraction*100).toLocaleString('ru-RU',{maximumFractionDigits:1})} % от числа жителей в радиусе этого места`
   :'Доля общих жителей не оценена';
  return `Расстояние до лучшего места — ${distance} м. ${overlap}.`;
 }

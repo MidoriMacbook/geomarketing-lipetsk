@@ -131,10 +131,11 @@
   <div class="network-description">
     <strong id="network-count" hidden><i class="network-symbol" aria-hidden="true"></i><span aria-live="polite"></span></strong>
     <p id="network-note"></p>
+    <p id="network-feedback" class="notice" role="status" hidden></p>
   </div>
   <div id="network-setting" hidden>
     <label for="network-weight">Учитывать сети</label>
-    <select id="network-weight" aria-describedby="network-note" disabled>
+    <select id="network-weight" aria-describedby="network-note network-feedback" disabled>
       <option value="1">Полностью</option>
       <option value="0.5">Вес 0,5</option>
       <option value="0">Не учитывать</option>

@@ -2,7 +2,7 @@ import { state } from './state.js';
 import { initMobileWorkspace } from './mobile-workspace.js';
 import { initComparisonGuide } from './comparison-guide.js';
 import { initWorkspaceReturn } from './workspace-return.js';
-import { refreshMessage } from './data-delivery.js';
+import { deliveryVersion, refreshMessage } from './data-delivery.js';
 import { clearKpiFocus } from './kpi-interactions.js';
 import { $, fmt, STORAGE_KEY, showError, storageStatus, initMotion, setAnalysisState, setRevealed, initDialogMotion, openDialog, closeDialog, cancelRevealsWithin, motionReduced } from './ui.js';
 import { configureSaved, loadSaved, renderSaved, updateSaveButtons } from './saved-places.js';
@@ -38,25 +38,25 @@ function bootstrap() {
     isAvailable: () => Boolean(state.current && !state.activeRequest && $('map').classList.contains('leaflet-container')
       && ($('district').value !== 'custom' || state.customPoint)
       && requestParams().toString() === state.currentRequestKey),
-    fetchResult: (value, signal) => {
+    fetchResult: (value, signal, { preparing }) => {
       const params = new URLSearchParams(state.currentRequestKey);
       params.set('network_weight', String(state.current.network_competition?.weight ?? 1));
       const visible = state.current;
       // Подготовка редактора сохраняет выдачу старого снимка до первой поправки.
-      const includeAlternatives = !state.openedScenarioId || Boolean(visible.correction_context)
+      const includeAlternatives = !preparing || !state.openedScenarioId
         || visible.alternatives_requested === true || visible.recommendations.some(isAlternative);
       return fetchCalculation(params, signal, value, { includeAlternatives });
     },
-    onEnter: beginMapCorrections,
+    onEnter: options => beginMapCorrections({ preserveViewport: options.preserveViewport || Boolean(state.openedScenarioId) }),
     onMap: updateCorrectionMap,
     onPending(pending) {
       correctionPending = pending;
       updateNetworkAvailability();
     },
-    onResult(data, { applyingCorrections }) {
+    onResult(data) {
       const previous = state.current.recommendations.find(item => item.rank === state.selectedRank);
       state.current = data;
-      if (applyingCorrections) state.openedScenarioId = null;
+      state.openedScenarioId = null;
       state.selectedRank = (previous && data.recommendations.find(item => item.lat === previous.lat && item.lng === previous.lng)?.rank)
         || data.recommendations[0]?.rank || 1;
       drawMap(data, { preserveViewport: true });
@@ -93,10 +93,15 @@ function bootstrap() {
     $('refresh-data').setAttribute('aria-busy', String(busy));
     $('refresh-label').textContent = busy ? 'Проверяем…' : 'Проверить обновления';
   }
+  function networkFeedback(message = '') {
+    $('network-feedback').textContent = message;
+    $('network-feedback').hidden = !message;
+  }
   function resetSelection({preserveResult=false}={}) {
     clearKpiFocus({immediate:true});
     cancelRequest();
     refreshFeedback();
+    networkFeedback();
     corrections.setAnalysis(null);
     if(preserveResult&&state.current){
       renderNetworks();
@@ -241,9 +246,14 @@ function bootstrap() {
     const requestKey = params.toString(), preserveResult = !!state.current;
     const sameAnalysis = requestKey === state.currentRequestKey;
     const currentCorrections = sameAnalysis ? corrections.value : undefined;
-    const previous = networkWeight !== null ? state.current?.recommendations.find(item => item.rank === state.selectedRank) : null;
+    const reweighting = networkWeight !== null;
+    const sourceVersion = sameAnalysis ? deliveryVersion(state.current) : null;
+    const previous = reweighting ? state.current?.recommendations.find(item => item.rank === state.selectedRank) : null;
     params.set('network_weight', networkWeight ?? String(sameAnalysis ? state.current?.network_competition?.weight ?? 1 : 1));
-    if (refresh) params.set('refresh', '1');
+    if (refresh) {
+      params.set('refresh', '1');
+      if (currentCorrections !== undefined && sourceVersion) params.set('previous_data_version', sourceVersion);
+    }
     if (preserveResult) {
       cancelRequest();
       $('error').hidden = true;
@@ -252,6 +262,7 @@ function bootstrap() {
     const version = state.requestVersion, request = beginCalculationRequest(), controller = request.controller;
     corrections.suspend();
     corrections.render();
+    networkFeedback();
     $('run').disabled = true;
     $('refresh-data').disabled = true;
     refreshFeedback(refresh ? (state.current?.data_delivery?.mode === 'daily'
@@ -269,26 +280,44 @@ function bootstrap() {
       const data = await fetchCalculation(params, controller.signal, currentCorrections);
       if (version !== state.requestVersion) return;
       if (data.status !== 'success'||!Array.isArray(data.recommendations)||!data.analysis_id) throw new Error('Invalid calculation response');
+      const incomingVersion = deliveryVersion(data);
+      if (reweighting && (!sourceVersion || incomingVersion !== sourceVersion)) {
+        const reason = sourceVersion && incomingVersion
+          ? 'Версия выгрузки изменилась.'
+          : 'Подтвердить прежнюю версию выгрузки не удалось.';
+        networkFeedback(`${reason} Сохранён прежний вес. Нажмите «Проверить обновления», затем измените вес.`);
+        setAnalysisState('success', 'Показан предыдущий расчёт');
+        return;
+      }
       state.current = data;
       state.openedScenarioId = null;
       state.currentRequestKey = requestKey;
       state.selectedRank = (previous && data.recommendations.find(item => item.lat === previous.lat && item.lng === previous.lng)?.rank)
         || data.recommendations[0]?.rank || 1;
       clearPreview();
-      const preserveViewport = networkWeight !== null;
+      const preserveViewport = reweighting;
       drawMap(data, { preserveViewport });
-      corrections.setAnalysis(data, { keepMode: currentCorrections !== undefined });
+      corrections.setAnalysis(data, { keepMode: currentCorrections !== undefined, refreshed: refresh });
       drawZones();
       showResult(data, { freshCalculation: !preserveViewport, preserveViewport });
       if (!preserveViewport) fitArea(data);
       setAnalysisState('success', data.recommendations.length ? 'Расчёт готов · выберите место на карте' : 'Расчёт готов · подходящих мест не найдено');
       if (refresh) {
-        refreshFeedback(refreshMessage(data));
+        const obsolete = data.correction_context?.unavailable_removed;
+        const note = obsolete?.length
+          ? ` Исключения больше не нужны, потому что этих объектов нет в выгрузке: ${obsolete.join(', ')}. Остальные поправки сохранены.`
+          : '';
+        refreshFeedback(refreshMessage(data, sourceVersion) + note);
       }
     }
     catch (err) {
       if (version !== state.requestVersion)return;
       const message = request.timedOut?'Загрузка заняла слишком много времени. Повторите попытку или выберите готовый район.': err.user?err.message: err instanceof TypeError?'Нет связи с сервером. Проверьте интернет и повторите попытку.': 'Не удалось выполнить расчёт. Повторите попытку позже.';
+      if (reweighting) {
+        networkFeedback(`Сохранён прежний вес. ${message} При изменении источника нажмите «Проверить обновления» и повторите.`);
+        setAnalysisState('success', 'Показан предыдущий расчёт');
+        return;
+      }
       showError((preserveResult?'Обновить расчёт не удалось. Показан предыдущий успешный результат. ': '')+message);
       if (refresh) refreshFeedback(`${message}${preserveResult ? ' Предыдущий успешный расчёт сохранён.' : ''}`);
       setAnalysisState('error', preserveResult ? 'Обновление не удалось · показан предыдущий расчёт' : 'Расчёт недоступен · повторите попытку');

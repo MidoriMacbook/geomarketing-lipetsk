@@ -56,7 +56,7 @@ html[data-source-open=true] body { position:fixed; top:var(--source-scroll-top);
 .map-legend [data-layer=houses] .layer-sample { background:var(--color-map-house); }
 .map-legend [data-layer=centroids] .layer-sample { background:transparent; border:2px dashed var(--palette-ink); }
 .map-inspection-popup .leaflet-popup-content-wrapper,.map-inspection-popup .leaflet-popup-tip { background:var(--panel-fill); }
-.map-inspection-info,.selection-note-icon,.score-info { background:var(--palette-sky-soft); }
+.selection-note-icon,.score-info { background:var(--palette-sky-soft); }
 :root[data-theme=B] {
  --panel-fill:var(--palette-cream); --panel-line:var(--palette-line);
  --palette-sky:var(--palette-ink); --palette-sky-soft:var(--palette-cream); --palette-sky-deep:var(--palette-ink);
@@ -207,24 +207,16 @@ html[data-source-open=true] body { position:fixed; top:var(--source-scroll-top);
 
 .coverage-actions { margin-block:12px; }
 .map-inspection-score { display:inline-flex; align-items:center; gap:4px; }
-.map-inspection .map-inspection-info { position:relative; flex:none; width:28px; height:28px; margin:0; font:500 12px/1 'Golos Text',sans-serif; }
-.map-inspection-info::after { content:''; position:absolute; inset:-8px; }
 .map-place-details { display:flex; justify-content:center; align-items:center; gap:8px; }
 .map-details-chevron { width:6px; height:6px; border-top:1.5px solid currentColor; border-right:1.5px solid currentColor; transform:rotate(45deg); }
 .map-inspection .map-inspection-note[hidden] { display:none; }
-@media (max-width:600px) {
- .map-inspection-compact { grid-template-columns:minmax(0,1fr) 44px; }
- .map-inspection-compact .map-inspection-close { grid-column:2; }
- .map-inspection-compact .map-inspection-score { white-space:nowrap; }
- .map-inspection-compact .map-inspection-info { margin:0; }
-}
 .coverage-pairs { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
 .coverage-pair { min-height:44px; padding:8px 16px; border:1px solid var(--palette-border); border-radius:20px; background:var(--color-page); color:var(--palette-ink); font:inherit; cursor:pointer; }
 @media (max-width:600px) {
  #comparison .table-scroll { overflow:visible; }
  #comparison .table-scroll::before { display:none; }
  #comparison table.comparison-transposed { width:100%; min-width:0; table-layout:fixed; font-size:12px; }
- #comparison .comparison-transposed :is(th,td) { position:static; width:auto; min-width:0; max-width:none; padding:8px 4px; white-space:normal; overflow-wrap:normal; word-break:normal; }
+ #comparison .comparison-transposed :is(th,td) { position:static; width:auto; min-width:0; max-width:none; padding:8px 4px; white-space:normal; overflow-wrap:anywhere; word-break:normal; }
  #comparison .comparison-transposed tr>:first-child { position:sticky; left:0; width:96px; min-width:96px; max-width:96px; background:var(--panel-fill); z-index:1; }
  #comparison .comparison-transposed th { font-size:12px; }
  #comparison .comparison-transposed th small { display:block; font-weight:400; font-size:11px; margin-top:4px; }

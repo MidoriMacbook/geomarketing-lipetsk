@@ -5,8 +5,21 @@ export function deliverySummary(data) {
     : '';
 }
 
-export function refreshMessage(data) {
+export function deliveryVersion(data) {
+  const version = data?.data_delivery?.version;
+  return typeof version === 'string' && version.trim() ? version : null;
+}
+
+export function refreshMessage(data, previousVersion = null) {
   if (data?.data_delivery?.mode === 'daily') {
+    const { fetched_at, status } = data.data_delivery;
+    const version = deliveryVersion(data);
+    if (version && version !== previousVersion && Number.isFinite(fetched_at) && fetched_at > 0) {
+      const date = new Date(fetched_at * 1000).toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' });
+      return status === 'unavailable'
+        ? `Не удалось проверить обновления. Расчёт использует доступную выгрузку от ${date}.`
+        : `Расчёт обновлён на выгрузке от ${date}.`;
+    }
     const messages = {
       updated: 'Новая версия данных получена. Расчёт обновлён; дата выгрузки указана выше.',
       unchanged: 'Новых данных пока нет. Используется последняя выгрузка; её исходная дата сохранена.',

@@ -2,7 +2,7 @@ import { $, button, node } from './ui.js';
 
 const levels = { low: 'низкая', medium: 'средняя', high: 'высокая' };
 
-export function dataReliabilityBlock(data) {
+export function dataReliabilityBlock(data, { compact = false } = {}) {
   const assessment = data?.data_reliability;
   const level = typeof assessment?.level === 'string' && Object.hasOwn(levels, assessment.level)
     ? assessment.level : null;
@@ -12,11 +12,12 @@ export function dataReliabilityBlock(data) {
   block.dataset.level = level || 'unknown';
   const text = node('p');
   text.append(node('strong', '', `Надёжность данных: ${levels[level] || 'нет сведений'}.`));
+  block.append(text);
+  if (compact) return block;
   if (reason) text.append(` ${reason}`);
   if (level === 'low' && assessment.code === 'few_city_objects') {
-    text.append(' Проверьте на месте или добавьте поправки');
+    text.append(' Проверьте на месте или добавьте поправки.');
   }
-  block.append(text);
 
   if (data.source !== 'demo') {
     const toggle = $('corrections-toggle');
