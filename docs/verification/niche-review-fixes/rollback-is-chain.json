@@ -21,7 +21,7 @@
   "checks": {
     "rollback": {
       "freshLoad": {
-        "checked_at": 1796129174.8061905,
+        "checked_at": 1796129986.9763887,
         "fetched_at": 1795783841.621912,
         "interval_hours": 24,
         "mode": "daily",
@@ -29,7 +29,7 @@
         "version": "a3721933db3fa195eb949e143a5da34a61eb303bc8cde149024836e0e8b090fe"
       },
       "coldRestart": {
-        "checked_at": 1796129177.194673,
+        "checked_at": 1796129989.3674076,
         "fetched_at": 1795783841.621912,
         "interval_hours": 24,
         "mode": "daily",
@@ -45,7 +45,7 @@
     },
     "candidate": {
       "freshLoad": {
-        "checked_at": 1796129180.1227012,
+        "checked_at": 1796129992.302851,
         "fetched_at": 1795783841.621912,
         "interval_hours": 24,
         "mode": "daily",
@@ -53,7 +53,7 @@
         "version": "a3721933db3fa195eb949e143a5da34a61eb303bc8cde149024836e0e8b090fe"
       },
       "coldRestart": {
-        "checked_at": 1796129182.5897238,
+        "checked_at": 1796129994.6350017,
         "fetched_at": 1795783841.621912,
         "interval_hours": 24,
         "mode": "daily",

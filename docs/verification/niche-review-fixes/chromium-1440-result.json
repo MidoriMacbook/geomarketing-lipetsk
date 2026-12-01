@@ -3,8 +3,8 @@
   "secureContext": true,
   "receipt": {
     "code": {
-      "sha": "0866795318c3052a1a8cf4a5a5beb6837f9593e6",
-      "tree": "1e6775e26f4f1bb689f89467975d24f20230bf07"
+      "sha": "0698f1889096afa25141237cc483be6ec6c604d3",
+      "tree": "8aa8518a5d3cfa32f6a6145ecb8e7c819d8dbc7d"
     },
     "data": {
       "cacheSha256": "2430b1ff043e15441559eb3b44ad0d987f7a9a61d7799d207b9824367f40b06a",
@@ -209,7 +209,7 @@
   "correction": {
     "added": [
       {
-        "id": "b9314c3a-3737-41ce-bb7d-bcaf02390aac",
+        "id": "9fcd2535-2e67-47cc-9e66-1cec95e99508",
         "lat": 52.61222514785806,
         "lng": 39.5859718322754
       }
@@ -389,5 +389,40 @@
     }
   ],
   "selectedRank": 3,
-  "note": "Проверить вход и вывеску рядом с запасной точкой."
+  "note": "Проверить вход и вывеску рядом с запасной точкой.",
+  "rollback": {
+    "oldProbe": {
+      "code": {
+        "sha": "48814bd5cad27a5362f7d674f11f8e7234ff1d77",
+        "tree": "bd8d6caa9ae9006bf004ae2cf5d4674dedd60865"
+      },
+      "data": {
+        "cacheSha256": "2430b1ff043e15441559eb3b44ad0d987f7a9a61d7799d207b9824367f40b06a",
+        "commit": "5ecd281b3f4211a9f118f39ee3f3838e5abad92c",
+        "coverage": {
+          "east": 39.839999999999996,
+          "north": 52.745,
+          "south": 52.475,
+          "west": 39.31
+        },
+        "fetchedAt": 1796047487.5447679,
+        "generatedAt": "2026-11-30T17:04:47.544768+03:00",
+        "sourceUrl": "https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/5ecd281b3f4211a9f118f39ee3f3838e5abad92c/city.json",
+        "version": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0"
+      },
+      "variant": "rollback"
+    },
+    "sameOrigin": true,
+    "unsupported": {
+      "networkControls": true,
+      "reliabilityBadge": true,
+      "alternativePinRole": true,
+      "alternativeArchiveLabel": true
+    },
+    "editedNote": "Заметка отредактирована в версии для отката.",
+    "oldResearchOpenedOnCandidate": true,
+    "oldResearchKeptPlacesEnteringCorrections": true,
+    "oldResearchLiveWouldHaveAlternatives": 1,
+    "newResearchRestored": true
+  }
 }
