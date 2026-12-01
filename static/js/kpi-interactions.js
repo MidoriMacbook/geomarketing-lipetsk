@@ -1,4 +1,3 @@
-import { replayCounter } from './counters.js';
 import { state } from './state.js';
 import { animateUI, cancelUI, motionReduced, node } from './ui.js';
 import { nextFocus, focusDescription, analysisContext } from './analysis-focus.js';
@@ -68,9 +67,9 @@ export function clearKpiFocus({immediate=false}={}) {
 function syncButtons() {
  const available=!!state.current&&!['calculating','refreshing'].includes(document.documentElement.dataset.analysisState);
  cards.forEach(({number,button,label},key)=>{
-  button.disabled=!available||!number.hasAttribute('data-counter-target');
+  button.disabled=!available||number.textContent.trim()==='—';
   const action=button.getAttribute('aria-pressed')==='true'?'Снять выделение':'Показать на карте';
-  button.setAttribute('aria-label',`${action}: ${label.toLocaleLowerCase('ru')}, ${number.textContent}. Повторить анимацию числа`);
+  button.setAttribute('aria-label',`${action}: ${label.toLocaleLowerCase('ru')}, ${number.textContent}`);
   if(button.disabled&&active===key)clearKpiFocus({immediate:true});
  });
 }
@@ -86,16 +85,15 @@ document.querySelectorAll('.kpis>div').forEach((card,index)=>{
  button.type='button';button.setAttribute('aria-pressed','false');button.setAttribute('aria-controls','analysis-status');button.setAttribute('aria-describedby',hint.id);
  card.dataset.kpi=key;card.dataset.active='false';card.append(hint,button);
  cards.set(key,{card,number,button,label});
- new MutationObserver(syncButtons).observe(number,{childList:true,attributes:true,attributeFilter:['data-counter-target']});
+ new MutationObserver(syncButtons).observe(number,{childList:true});
  button.addEventListener('click',event=>{
   const wanted=nextFocus(active,key,!button.disabled);
-  if(!wanted){clearKpiFocus();replayCounter(number);showWave(button,event);return;}
+  if(!wanted){clearKpiFocus();showWave(button,event);return;}
   if(!active)baseStatus=byId('analysis-status')?.textContent;
   active=wanted;
   cards.forEach(item=>{const selected=item.card===card;item.card.dataset.active=String(selected);item.button.setAttribute('aria-pressed',String(selected));item.button.querySelector('.kpi-action-label').firstChild.textContent=selected?'Снять выделение':'Показать на карте';});
   byId('map-card').dataset.kpiFocus=key;byId('recommendations').dataset.kpiFocus=key;
   setMapEmphasis(focusDescription(key,state.current).layers);updateKpiStatus();
-  replayCounter(number);
   showWave(button,event);
   syncButtons();
  });

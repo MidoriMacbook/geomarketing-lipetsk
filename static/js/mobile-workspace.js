@@ -1,6 +1,7 @@
 import { state } from './state.js';
 import { animateUI, cancelUI, motionReduced } from './ui.js';
 import { closeChoiceMenus } from './choices.js';
+import { focusWorkspaceMap } from './navigation.js';
 
 let initialized=false;
 export function initMobileWorkspace() {
@@ -9,6 +10,7 @@ export function initMobileWorkspace() {
  const settings=byId('settings'),map=byId('map-card'),workspace=byId('workspace'),dialog=byId('mobile-settings-dialog'),opener=byId('mobile-settings-open');
  const bar=byId('mobile-settings-bar');
  const trust=byId('trust-status'),trustHome=document.createComment('trust-home');trust.before(trustHome);
+ byId('trust-details-link').hidden=true;
  const legend=map.querySelector('.map-legend'),legendHome=document.createComment('legend-home');legend.before(legendHome);
  const layerDisclosure=document.createElement('details'),layerToggle=document.createElement('summary');
  layerDisclosure.className='mobile-map-layers';layerToggle.textContent='Слои карты';layerDisclosure.append(layerToggle);
@@ -29,7 +31,7 @@ export function initMobileWorkspace() {
   details.className='mobile-secondary-details';summary.textContent=title;details.append(summary);section.before(marker);
   return {section,marker,details,summary,title};
  });
- let revision=0,closing=false,collapseAfterRun=false,returnTo=null;
+ let revision=0,closing=false,collapseAfterRun=false,returnTo=null,closeOptions={};
  function selectionMatchesResult() {
   const data=state.current;
   if(!data)return false;
@@ -58,7 +60,7 @@ export function initMobileWorkspace() {
    item.details.hidden=item.section.hidden;
   }
  }
- function finishClose(token,restoreFocus=true) {
+ function finishClose(token) {
   if(token!==revision)return;
   cancelUI(dialog);closing=false;
   delete dialog.dataset.closing;dialog.style.removeProperty('transform');gesture=null;
@@ -66,16 +68,18 @@ export function initMobileWorkspace() {
   if(mobile.matches)byId('mobile-settings-content').append(settings);
   delete document.documentElement.dataset.mobileSheetOpen;
   opener.setAttribute('aria-expanded','false');
-  if(restoreFocus&&mobile.matches&&returnTo?.isConnected)returnTo.focus({preventScroll:true});
+  if(mobile.matches&&closeOptions.focusMap)focusWorkspaceMap();
+  else if(closeOptions.restoreFocus&&mobile.matches&&returnTo?.isConnected)returnTo.focus({preventScroll:true});
  }
- function closeSettings({immediate=false,restoreFocus=true}={}) {
+ function closeSettings({immediate=false,restoreFocus=true,focusMap=false}={}) {
   if(!dialog.open)return;
   closeChoiceMenus();collapseAfterRun=false;closing=true;
+  closeOptions={restoreFocus,focusMap};
   dialog.dataset.closing='true';
   const token=++revision;cancelUI(dialog);
-  if(immediate||motionReduced()){finishClose(token,restoreFocus);return;}
+  if(immediate||motionReduced()){finishClose(token);return;}
   const animation=animateUI(dialog,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(24px)'}],'mobile-settings-close',{duration:'fast',easing:'emphasized'});
-  if(animation)animation.finished.then(()=>finishClose(token,restoreFocus),()=>{});else finishClose(token,restoreFocus);
+  if(animation)animation.finished.then(()=>finishClose(token),()=>{});else finishClose(token);
  }
  function openSettings(trigger=opener) {
   if(!mobile.matches)return;
@@ -98,8 +102,8 @@ export function initMobileWorkspace() {
    layerDisclosure.append(legend);map.querySelector('.analysis-bar').after(layerDisclosure);
    map.querySelector('.map-heading').append(key);
    workspace.prepend(bar,map);byId('mobile-settings-content').append(settings);settings.classList.remove('inline-settings');
-   map.after(context,kpis,area);
-   secondary.append(cards.houses,cards.competitors);
+   map.after(context,area);
+   secondary.append(cards.residents,cards.houses,cards.competitors,cards.places);
    byId('display-options').after(byId('loading-hint'),byId('error'));footer.append(byId('run'));
    for(const item of sections){item.marker.after(item.details);item.details.append(item.section);}
   } else {
@@ -170,7 +174,7 @@ export function initMobileWorkspace() {
  document.addEventListener('gm:analysis-rendered',syncSummary);
  new MutationObserver(()=>{
   const phase=document.documentElement.dataset.analysisState;syncSummary();
-  if(collapseAfterRun&&phase==='success')closeSettings();
+  if(collapseAfterRun&&phase==='success')closeSettings({focusMap:true});
   else if(phase==='error')collapseAfterRun=false;
  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-analysis-state']});
  new MutationObserver(syncSummary).observe(byId('scenario-count'),{childList:true});

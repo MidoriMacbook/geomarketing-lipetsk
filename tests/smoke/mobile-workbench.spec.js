@@ -2,14 +2,52 @@ import {test,expect} from '@playwright/test';
 
 test.use({ viewport:{width:375,height:667},isMobile:true,hasTouch:true,reducedMotion:'reduce' });
 
+for(const [width,height] of [[320,568],[375,667],[390,844]]){
+ test(`обложка, выбор района, карта и сохранение · ${width} px`,async({page,baseURL})=>{
+  await page.setViewportSize({width,height});
+  await page.route('**/*',route=>new URL(route.request().url()).origin===baseURL?route.continue():route.abort());
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+  await page.locator('#hero-map-link').tap();
+  const settings=page.locator('#mobile-settings-dialog');
+  await expect(settings).toBeVisible();
+  await settings.locator('#district-trigger').tap();
+  await page.getByRole('option',{name:'мкр. Елецкий',exact:true}).tap();
+  await settings.locator('#business-trigger').tap();
+  await page.getByRole('option',{name:'Аптека',exact:true}).tap();
+  await settings.locator('#run').tap();
+  await expect(settings).toBeHidden();
+  await expect(page.locator('#map-title')).toBeFocused();
+  await expect(page.locator('#mobile-settings-selection')).toHaveText('мкр. Елецкий · Аптека');
+  const sheet=page.locator('#recommendations');
+  await expect(sheet).toHaveAttribute('data-sheet-active','true');
+  await expect(sheet.locator('.sheet-place')).toHaveCount(3);
+  expect(await sheet.locator('.sheet-rail').evaluate(rail=>
+    rail.scrollWidth<=rail.clientWidth&&[...rail.querySelectorAll('button')].every(button=>{
+      const {width,height}=button.getBoundingClientRect();
+      return width>=44&&height>=44;
+    }))).toBe(true);
+  await sheet.locator('.sheet-place').first().tap();
+  await page.locator('#map .recommendation-pin.is-selected').tap();
+  const popup=page.locator('.map-inspection');
+  await expect(popup).toBeVisible();
+  await popup.getByRole('button',{name:'Сохранить',exact:true}).tap();
+  await expect(popup.getByRole('button',{name:'Сохранено',exact:true})).toBeDisabled();
+  await popup.getByRole('button',{name:'Закрыть выноску'}).tap();
+  await expect(popup).toHaveCount(0);
+  await expect(page.locator('#scenario-save')).toBeEnabled();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+ });
+}
+
 test('три места сравниваются с возвратом к выбранному пину', async({page,baseURL})=>{
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());
  await page.goto('/');
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await page.locator('#hero-map-link').tap();
- const settings=await page.locator('#mobile-settings-open').boundingBox();
- const header=await page.locator('#site-header').boundingBox();
- expect(settings.y).toBeGreaterThan(header.y+header.height);
+ await expect(page.locator('#mobile-settings-dialog')).toBeVisible();
+ await page.locator('#run').tap();
+ await expect(page.locator('#map-title')).toBeFocused();
  const layers=page.locator('.mobile-map-layers');
  await layers.locator('summary').tap();
  await expect(layers.getByRole('button',{name:/Центры спроса/})).toBeVisible();

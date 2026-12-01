@@ -1,8 +1,10 @@
 /* Linen is the default. B and C are previews selected by the page URL. */
 html { scroll-padding-top:0; scroll-padding-bottom:var(--results-inset,0px); }
 :is(section[id],h2[id],h3[id],#workspace,#map,.mobile-map-layers) { scroll-margin-top:calc(var(--header-offset,80px) + 8px); }
-#trust-status { display:flex; align-items:flex-start; flex-direction:column; gap:0; padding:8px 12px; }
-#trust-summary { display:block; width:fit-content; max-width:100%; min-height:44px; padding:8px; border:1px solid var(--panel-line); border-radius:12px; background:var(--color-page); color:var(--palette-ink); font:500 12px/20px 'Golos Text',sans-serif; white-space:nowrap; cursor:pointer; }
+#map-card #trust-status { display:flex; align-items:center; gap:0; width:auto; min-width:0; padding:0; border:0; background:transparent; }
+#map-card:has(#trust-summary) .map-badge { display:none; }
+#trust-summary { display:inline-flex; align-items:center; gap:var(--space-2); max-width:100%; min-height:var(--size-target); padding:var(--space-2); border:var(--line) solid var(--panel-line); border-radius:var(--radius-control); background:var(--color-page); color:var(--palette-ink); font:500 .75rem/1.35 var(--font-body); text-align:start; cursor:pointer; }
+#trust-summary::after { content:""; flex:none; width:.4em; height:.4em; margin-inline-end:.15em; border-inline-end:var(--line) solid currentColor; border-block-end:var(--line) solid currentColor; transform:rotate(45deg); }
 #trust-details-link { align-self:flex-start; min-height:44px; padding:4px 8px; font-size:13px; }
 .source-dialog { width:min(540px,calc(100% - 24px)); padding:24px; }
 .source-dialog h2 { padding-right:44px; font-size:1.5rem; }

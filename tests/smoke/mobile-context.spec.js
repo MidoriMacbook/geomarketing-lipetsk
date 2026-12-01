@@ -29,7 +29,7 @@ test('Мобильная форма отличает применённый ра
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await expect(page.locator('#mobile-settings-dialog')).not.toBeVisible();
   await expect(page.locator('#mobile-settings-state')).toHaveText('Расчёт готов');
-  await expect(page.locator('#mobile-settings-open')).toBeFocused();
+  await expect(page.locator('#map-title')).toBeFocused();
   expect(await page.evaluate(async () => (await import('/static/js/state.js')).state.current.business)).toBe('pharmacy');
   await page.locator('#scenario-save').click();
   await page.locator('#scenario-submit').click();

@@ -12,10 +12,10 @@ const handle=controls.querySelector('.sheet-handle'),rail=controls.querySelector
 const scrim=node('button','sheet-scrim');scrim.type='button';scrim.tabIndex=-1;scrim.setAttribute('aria-label','Закрыть результаты');document.body.append(scrim);
 const home=node('div','sheet-home');sheet.before(home);home.append(sheet);
 const notes=[...sheet.querySelectorAll(':scope>.section-note,:scope>.recommendation-data-note')];
-const details=node('details','result-data-details'),summary=node('summary','','Оценка и данные');details.append(summary,...notes);
+const details=node('details','result-data-details'),summary=node('summary','','Как считаем');details.append(summary,...notes);
 let snap='peek',layout=false,active=false,ready=false,mapVisible=false,drag=null,skipClick=false,lastTapped=null;
 let savedScroll=null,isolation=[],key='',settleTimer=0,readyTimer=0,pending=false;
-const peekHeight=()=>128+Math.max(0,parseFloat(getComputedStyle(sheet).paddingBottom)-16);
+const peekHeight=()=>116+Math.max(0,parseFloat(getComputedStyle(sheet).paddingBottom)-16);
 const offset=()=>Math.max(0,sheet.getBoundingClientRect().height-peekHeight());
 function syncReserve(){
  // Резерв нужен для прокрутки к последнему действию, а не как пустой блок под картой.
@@ -71,7 +71,7 @@ function setSnap(next){
  }
 }
 function sync(){
- if(!details.isConnected)document.getElementById('recommendation-list').before(details);
+ if(!details.isConnected)document.getElementById('recommendation-list').after(details);
  const large=parseFloat(getComputedStyle(root).fontSize)>22;root.dataset.largeText=String(large);
  const next=mobile.matches&&!large;if(layout!==next)snap='peek';layout=next;setSnap(snap);
 }
@@ -91,19 +91,13 @@ function syncRail(){
 function renderRail(data){
  const places=data.recommendations||[];rail.replaceChildren();lastTapped=null;
  const summary = controls.querySelector('.sheet-summary');
- const alternativeCount = places.filter(isAlternative).length;
- summary.classList.toggle('sheet-summary-counts', alternativeCount > 0);
- if (alternativeCount) {
-  summary.replaceChildren(node('span', '', `Основных: ${places.length - alternativeCount}`), node('span', '', `Запасных: ${alternativeCount}`));
- } else {
-  summary.textContent = places.length ? `${places.length} ${places.length === 1 ? 'место' : 'места'} для проверки` : 'Мест нет';
- }
+ summary.textContent = places.length ? `${places.length} ${places.length === 1 ? 'место' : 'места'} для проверки` : 'Мест нет';
  for(const rec of places){
   const card=node('button','sheet-place');card.type='button';card.dataset.rank=rec.rank;
   const alternative = isAlternative(rec), label = recommendationLabel(rec);
   if (alternative) card.dataset.placeRole = 'alternative';
   card.setAttribute('aria-label',`${label}, оценка ${scoreText(rec.score)}`);
-  card.append(node('strong', '', alternative ? `Запасной ${rec.rank}` : label), node('span', '', scoreText(rec.score)));
+  card.textContent = alternative ? `Запасной вариант ${rec.rank}` : label;
   card.addEventListener('click',()=>{
    const repeat=lastTapped===rec.rank&&state.selectedRank===rec.rank;lastTapped=rec.rank;selectPlace(rec.rank,false,true);
    if(repeat)expand(rec.rank);else document.dispatchEvent(new CustomEvent('gm:show-place',{detail:{rank:rec.rank}}));

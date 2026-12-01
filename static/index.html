@@ -33,6 +33,7 @@
 <script src="/static/js/palette-preview.js" defer></script>
 <link rel="stylesheet" href="/static/css/palette.css">
 <link rel="stylesheet" href="/static/css/icons.css">
+<link rel="stylesheet" href="/static/css/area-explorer.css">
 <script src="/static/js/navigation.js" type="module"></script>
 <script src="/static/js/icons-ui.js" type="module"></script>
 <script src="/static/vendor/leaflet/leaflet.js" defer></script>
@@ -50,7 +51,7 @@
 <div class="header-reserve"><header id="site-header" class="site-header">
   <a class="brand" href="/"><span class="brand-icon" aria-hidden="true"><img src="/static/assets/favicon.svg" alt="" width="32" height="32"></span><span>Гео<wbr>Маркетинг Липецк<small>Городская аналитика</small></span></a>
   <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Меню" aria-expanded="false" aria-controls="mobile-navigation" aria-haspopup="dialog"><span>Меню</span><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></button>
-  <nav id="nav-menu" aria-label="Основная навигация"><div class="nav-clip"><div class="nav-items"><span class="nav-indicator" aria-hidden="true"></span><a class="active" href="#workspace">Карта и анализ</a><a href="#scenarios-section" hidden>Исследования</a><a href="#saved-section">Сохранённые <span id="nav-saved-count">0</span></a><a href="#how-it-works">Как это работает</a></div></div></nav>
+  <nav id="nav-menu" aria-label="Основная навигация"><div class="nav-clip"><div class="nav-items"><span class="nav-indicator" aria-hidden="true"></span><a class="active" href="#workspace">Карта и анализ</a><a href="#area-explorer">Изучить район</a><a href="#scenarios-section" hidden>Исследования</a><a href="#saved-section">Сохранённые <span id="nav-saved-count">0</span></a><a href="#how-it-works">Как это работает</a></div></div></nav>
 </header></div>
 <dialog id="mobile-navigation" aria-labelledby="mobile-navigation-title"><div class="mobile-navigation-heading"><h2 id="mobile-navigation-title">Разделы сайта</h2><button id="nav-close" type="button" aria-label="Закрыть меню" autofocus>×</button></div></dialog>
 <main class="page">
@@ -60,11 +61,11 @@
     <h1 id="page-title" class="hero-title"><span class="hero-title-word">Гео</span><wbr><em class="hero-title-word">Маркетинг</em></h1>
     <div class="hero-editorial-row"><p class="hero-statement">У каждого бизнеса <br>есть <em>своё место.</em></p>
       <div class="hero-intent"><p id="hero-description" class="hero-description">Изучите спрос и конкуренцию. Найдите места для своего бизнеса.</p>
-      <div class="hero-links"><span class="hero-magnet"><a id="hero-map-link" class="button primary" href="#workspace"><span>Найти места</span></a></span><a class="hero-text-action" href="#how-it-works">Как это работает <span class="directional-icon icon-forward" aria-hidden="true"></span></a></div></div>
+      <div class="hero-links"><span class="hero-magnet"><a id="hero-map-link" class="button primary" href="#settings"><span>Найти места</span></a></span><a class="hero-text-action" href="#area-explorer">Изучить район <span class="directional-icon icon-forward" aria-hidden="true"></span></a></div></div>
     </div>
     <div class="hero-return-slot"><p id="hero-return-context" hidden></p></div>
   </div>
-  <span class="hero-pointer-light" aria-hidden="true"></span><div id="hero-art" class="hero-art" aria-hidden="true"><svg class="atlas-city" data-hero-drift="5" focusable="false" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 530" fill="none">
+  <div class="hero-pointer-overlay" aria-hidden="true"><span class="hero-pointer-light"></span></div><div id="hero-art" class="hero-art" aria-hidden="true"><svg class="atlas-city" data-hero-drift="5" focusable="false" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 530" fill="none">
  <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="var(--palette-ink)" opacity=".16"/></pattern><clipPath id="hero-route-clip"><rect class="hero-route-mask" x="320" y="170" width="420" height="210"/></clipPath></defs>
  <path fill="url(#grid)" d="M0 0h1100v530H0z"/>
  <g stroke="var(--palette-sage)" stroke-width="1.2" opacity=".7">
@@ -102,14 +103,39 @@
   <circle cx="545" cy="250" r="4" fill="var(--palette-cream)"/>
  </g>
 </svg></div>
-  <div class="atlas-coordinates"><span>52.61° с. ш. / 39.58° в. д.</span><span>Липецкая область</span><a href="#workspace">К исследованию ↓</a></div>
-  <div class="hero-steps" aria-label="Как устроен поиск">
-    <article><span class="atlas-step">01 / Данные</span><h2>Город в деталях</h2><p>Дома и бизнес из OpenStreetMap</p></article>
-    <article><span class="atlas-step">02 / Анализ</span><h2>Спрос и окружение</h2><p>Оценка жителей и близости конкурентов</p></article>
-    <article><span class="atlas-step">03 / Решение</span><h2>Ваш следующий шаг</h2><p>Лучшее место в каждой независимой зоне спроса</p></article>
-  </div>
+  <div class="atlas-coordinates"><span>52.61° с. ш. / 39.58° в. д.</span><span>Липецкая область</span></div>
   <div id="hero-motion-root" aria-hidden="true"></div>
 </section>
+  <section id="area-explorer" class="area-explorer" aria-labelledby="explorer-title" hidden>
+    <header class="explorer-header">
+      <div>
+        <h2 id="explorer-title" tabindex="-1">Изучить район</h2>
+        <p>Сравните, какие заведения нанесены на карту в разных районах.</p>
+      </div>
+      <label class="explorer-field" for="explorer-district">Район
+        <select id="explorer-district" disabled><option value="">Загружаем районы…</option></select>
+      </label>
+    </header>
+    <p id="explorer-status" class="explorer-status" role="status">Загружаем районы…</p>
+    <button id="explorer-retry" type="button" class="button secondary" hidden>Повторить загрузку</button>
+    <div id="explorer-results" hidden>
+      <p id="explorer-snapshot" class="explorer-snapshot"></p>
+      <section class="explorer-next" aria-labelledby="explorer-next-title" hidden>
+        <h3 id="explorer-next-title">Что проверить дальше</h3>
+        <ul id="explorer-next-list" class="explorer-next-list"></ul>
+      </section>
+      <div class="explorer-list-heading">
+        <h3>Все категории</h3>
+        <p>Ориентир — медиана для этой же категории в остальных готовых районах проекта.</p>
+      </div>
+      <ul id="explorer-rows" class="explorer-rows" aria-label="Категории в выбранном районе"></ul>
+      <details class="explorer-method">
+        <summary>Как считаем</summary>
+        <p>Считаем объекты OpenStreetMap внутри круга района. Делим это число на оценку жителей по жилым домам и пересчитываем на 1 000 жителей.</p>
+        <p>Ноль означает, что в OSM не отмечены точки. Полнота разметки помогает понять, насколько полезно сравнение. Реальное число заведений и спрос нужно проверять отдельно.</p>
+      </details>
+    </div>
+  </section>
   <div class="analysis-context-row"><span class="eyebrow">Область в цифрах</span><p id="analysis-context">Выберите район и категорию бизнеса</p></div>
   <section class="kpis" aria-label="Данные выбранной области"><div class="kpi-card"><span>Жителей в области</span><strong id="kpi-residents">—</strong><small>Оценка по жилым домам</small></div><div class="kpi-card"><span>Учтено домов</span><strong id="kpi-houses">—</strong><small>Объекты OpenStreetMap</small></div><div class="kpi-card"><span>Конкурентов в области</span><strong id="kpi-competitors">—</strong><small id="kpi-business">Для выбранной категории</small></div><div class="kpi-card"><span>Мест для проверки</span><strong id="kpi-places">—</strong><small>До трёх рекомендаций</small></div></section>
   <details id="area-details" class="mobile-only"><summary>Детали области</summary><div class="area-details-grid"></div></details>

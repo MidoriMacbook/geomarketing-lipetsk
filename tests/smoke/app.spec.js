@@ -81,8 +81,8 @@ test('Мобильное меню, настройки и повторный ра
   expect((await response).ok()).toBeTruthy();
   await waitForAnalysis(page);
   await expect(page.locator('#mobile-settings-dialog')).not.toBeVisible();
-  await expect(page.locator('#mobile-settings-open')).toBeFocused();
-  await page.locator('#map-card').scrollIntoViewIfNeeded();
+  await expect(page.locator('#map-title')).toBeFocused();
+  await expect(page.locator('#map')).toBeInViewport();
   await page.locator('.sheet-handle').click();
   await page.getByTestId('recommendation-card').nth(1).locator('.mobile-rec-toggle').click();
   await expect(page.getByTestId('recommendation-card').nth(1)).toHaveAttribute('data-mobile-expanded', 'true');

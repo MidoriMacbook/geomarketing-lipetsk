@@ -2,7 +2,7 @@ import {createMapAnalysis} from './map-analysis.js';
 import {state} from './state.js';
 import {node,button,fmt,distance,motionReduced} from './ui.js';
 import {savePlace} from './saved-places.js';
-import {scoreText} from './result-format.js';
+import {scoreText,placeCounts} from './result-format.js';
 import {dataReliabilityBlock} from './data-reliability.js';
 import {isAlternative,recommendationLabel,alternativeExplanation} from './place-role.js';
 
@@ -10,8 +10,6 @@ import {isAlternative,recommendationLabel,alternativeExplanation} from './place-
 export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=()=>{}}={}){
  let analysis=null,popup=null,data=null,anchor=null,opener=null;
  const mobile=matchMedia('(max-width:600px)');
- const plural=new Intl.PluralRules('ru');
- const count=(n,forms)=>fmt(n)+' '+forms[plural.select(n)];
  const signed=n=>(n<0?'−':n>0?'+':'')+fmt(Math.abs(n));
  let docked=false;
 
@@ -109,17 +107,16 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
   const reading=node('div','map-inspection-reading');
   reading.append(node('span','map-inspection-place-label',rec.origin==='manual'?'Ваша точка':recommendationLabel(rec)),score);box.append(reading);
   const summary=node('p','map-inspection-mobile-summary');
-  const residents=count(rec.residents_in_radius,{one:'житель',few:'жителя',many:'жителей',other:'жителей'});
-  const rivals=count(rec.competitors_in_radius,{one:'конкурент',few:'конкурента',many:'конкурентов',other:'конкурентов'});
-  summary.textContent=`В ${fmt(rec.radius_m)} м: ≈ ${residents} · ${rivals} по данным карты`;
-  box.append(summary,node('p','map-inspection-desktop-facts',`≈ ${residents} в ${fmt(rec.radius_m)} м · ${rivals}`),
+  const {residents,competitors}=placeCounts(rec);
+  summary.textContent=`В ${fmt(rec.radius_m)} м: ≈ ${residents} · ${competitors} по данным карты`;
+  box.append(summary,node('p','map-inspection-desktop-facts',`≈ ${residents} в ${fmt(rec.radius_m)} м · ${competitors}`),
    node('p','map-inspection-desktop-facts',`Ближайший конкурент: ${distance(rec.nearest_competitor_m)}`));
   if(!isAlternative(rec)&&Math.round(rec.score*100)<40)reading.append(node('span','map-inspection-weak','слабое место'));
  }
  function saveAction(box,rec,label,showDetails){
   const actions=node('div','map-inspection-actions');
   const feedback=node('p','map-inspection-feedback');feedback.setAttribute('role','status');
-  const save=button(label,'button secondary map-inspection-save',async()=>{
+  const save=button(label,'button primary map-inspection-save',async()=>{
    save.disabled=true;
    const result=await savePlace(rec,{compare:true});
    if(!box.isConnected)return;

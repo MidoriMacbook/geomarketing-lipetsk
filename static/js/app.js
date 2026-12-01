@@ -9,12 +9,12 @@ import { configureSaved, loadSaved, renderSaved, updateSaveButtons } from './sav
 import { exportCSV, printReport, updateReportAvailability, initCorrectionReportActions } from './report.js';
 import { configureMap, initMap, clearAnalysisMap, clearPreview, updateCustomUI, drawPreview, drawMap, drawZones, fitArea, toggleLayer, updateCorrectionMap, beginMapCorrections } from './map.js';
 import { selectPlace, showResult } from './recommendations.js';
-import { resetCounters, finishCounters } from './counters.js';
 import { configureScenarios, initScenarios, updateScenarioAvailability } from './scenarios.js';
 import { validateScenario } from './scenario-storage.js';
 import { cancelRequest, fetchCatalog, fetchCalculation, beginCatalogRequest, beginCalculationRequest, finishCatalogRequest, finishCalculationRequest } from './api.js';
 import { initCorrections } from './corrections.js';
 import { isAlternative } from './place-role.js';
+import { initAreaExplorer } from './area-explorer.js';
 
 
 function bootstrap() {
@@ -67,6 +67,31 @@ function bootstrap() {
       updateScenarioAvailability();
     },
   });
+  const explorer = initAreaExplorer({
+    activeDistrict: () => $('district').value,
+    retryCatalog: loadCatalog,
+    calculate(district, business) {
+      if (!approveLeaveCorrections()) return false;
+      resetSelection({ preserveResult: true });
+      $('district').value = district;
+      $('business').value = business;
+      state.customPoint = null;
+      for (const id of ['district', 'business']) $(id).dispatchEvent(new Event('input', { bubbles: true }));
+      rememberForm();
+      updateParams();
+      updateCustomUI();
+      clearPreview();
+      history.pushState(null, '', '#map-title');
+      requestAnimationFrame(() => {
+        const heading = $('map-title');
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+        $('map-card').scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' });
+      });
+      run(false);
+      return true;
+    },
+  });
   function updateNetworkAvailability() {
     $('network-weight').disabled = $('network-setting').hidden || Boolean(state.activeRequest) || correctionPending;
   }
@@ -75,8 +100,9 @@ function bootstrap() {
     const active = data && ($('district').value !== 'custom' || state.customPoint) &&
       requestParams().toString() === state.currentRequestKey;
     const network = active ? data.network_competition : null;
-    $('network-panel').hidden = !active;
-    $('network-count').hidden = !network?.coverage;
+    const hasNetworkCount = Boolean(network?.coverage && (network.eligible || network.marked > 0));
+    $('network-panel').hidden = !active || Boolean(network?.coverage && !hasNetworkCount);
+    $('network-count').hidden = !hasNetworkCount;
     $('network-setting').hidden = !network?.eligible;
     updateNetworkAvailability();
     $('network-weight').value = String(network?.weight ?? 1);
@@ -105,7 +131,7 @@ function bootstrap() {
     corrections.setAnalysis(null);
     if(preserveResult&&state.current){
       renderNetworks();
-      document.querySelectorAll('.kpis,.area-details-grid,#recommendation-list').forEach(container=>{finishCounters(container);cancelRevealsWithin(container);});
+      document.querySelectorAll('.kpis,.area-details-grid,#recommendation-list').forEach(cancelRevealsWithin);
       $('error').hidden=true;$('loading-hint').hidden=true;
       $('run').disabled=!state.catalog;$('refresh-data').disabled=false;$('run').textContent='Найти места';
       $('map-context').textContent=`Предыдущий расчёт · ${state.current.district_name} · ${state.current.business_name}`;
@@ -118,8 +144,6 @@ function bootstrap() {
     renderNetworks();
     clearAnalysisMap();
     cancelRevealsWithin($('result'));
-    resetCounters($('recommendation-list'));
-    document.querySelectorAll('.kpis,.area-details-grid').forEach(resetCounters);
     $('result').hidden = true;
     setRevealed($('result-empty'), true, 'empty');
     $('data-section').hidden = false;
@@ -213,6 +237,7 @@ function bootstrap() {
       state.catalog = data;
       $('district').replaceChildren(...data.districts.map(d => new Option(d.name, d.key)), new Option('Своя область на карте', 'custom'));
       $('business').replaceChildren(...data.businesses.map(b => new Option(b.name, b.key)));
+      explorer.setDistricts(data.districts);
       $('district').disabled = false;
       $('business').disabled = false;
       $('run').disabled = false;
@@ -225,6 +250,7 @@ function bootstrap() {
     catch {
       $('catalog-status').firstChild.textContent = 'Не удалось загрузить настройки. Проверьте соединение и повторите попытку. ';
       $('retry-catalog').hidden = false;
+      explorer.catalogUnavailable();
       setAnalysisState('error', 'Настройки недоступны · повторите загрузку');
     }
     finally {
@@ -350,8 +376,8 @@ function bootstrap() {
     if (!acceptParameterChange('district')) return;
     resetSelection({preserveResult:true});
     updateCustomUI({ chooseCenter: true });
-    if ($('district').value !== 'custom') run(false);
-    else $('map-context').textContent = 'Выберите центр своей области на карте';
+    if ($('district').value === 'custom') $('map-context').textContent = 'Выберите центр своей области на карте';
+    else if (!$('mobile-settings-dialog').open) run(false);
   });
   $('business').addEventListener('change', () => {
     if (!acceptParameterChange('business')) return;

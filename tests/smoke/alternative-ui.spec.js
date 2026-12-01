@@ -1,12 +1,13 @@
 import { test, expect } from '@playwright/test';
 
-async function fixture(page, baseURL, mainCount, alternatives) {
+async function fixture(page, baseURL, mainCount, alternatives, alternativeScore) {
   await page.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
   await page.route('**/api/calculate?**', async route => {
     const response = await route.fetch();
     const data = await response.json();
     data.recommendations = data.recommendations.slice(0, mainCount).concat(alternatives.map((comparison, index) => ({
       ...data.recommendations[mainCount + index],
+      score: alternativeScore ?? data.recommendations[mainCount + index].score,
       role: 'alternative',
       alternative_comparison: comparison,
     })));
@@ -59,6 +60,17 @@ test('ноль запасных мест показан без пустой гр
   await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();
   await expect(page.locator('#place-count-summary')).toBeVisible();
   await expect(page.locator('#place-count-summary')).toHaveText('Основных мест: 3. Запасных вариантов: 0.');
+});
+
+test('запасная роль объясняется отбором при балле выше основного места', async ({ page, baseURL }) => {
+  await fixture(page, baseURL, 2, comparisons.slice(0, 1), 1);
+  const cards = page.getByTestId('recommendation-card');
+  const alternative = cards.filter({ has: page.getByText('Запасной вариант 3', { exact: true }) });
+  await expect(alternative.locator('.score')).toHaveText('100 из 100');
+  await expect(cards.nth(1).locator('.score')).not.toHaveText('100 из 100');
+  await expect(alternative.locator('.place-difference')).toContainText('Добавлен после основного отбора по расстоянию и охвату.');
+  await expect(alternative.locator('.place-difference')).toContainText('640 м.');
+  await expect(alternative.locator('.place-difference')).toContainText('25 % от числа жителей в меньшем охвате');
 });
 
 test('пересчёт с поправками запрашивает запасные места тем же флагом', async ({ page, baseURL }) => {

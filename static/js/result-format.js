@@ -1,4 +1,17 @@
 export const SCORE_NOTE = 'Баллы сравнивают точки только внутри этого расчёта.';
+const countPlural = new Intl.PluralRules('ru-RU');
+const countLabel = (value, units) => {
+  const count = Math.round(value);
+  return `${count.toLocaleString('ru-RU')} ${units[countPlural.select(count)] || units.many}`;
+};
+
+export function placeCounts(rec) {
+  return {
+    residents: countLabel(rec.residents_in_radius, { one: 'житель', few: 'жителя', many: 'жителей' }),
+    competitors: countLabel(rec.competitors_in_radius, { one: 'конкурент', few: 'конкурента', many: 'конкурентов' }),
+  };
+}
+
 export function placeDifference(rec) {
  const value=rec?.comparison_to_best;
  if(rec?.selection_method!=='cluster_maxima_v1'||!value||!Number.isFinite(value.distance_m)||!Number.isInteger(value.shared_houses))return '';
