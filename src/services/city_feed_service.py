@@ -114,6 +114,12 @@ def _get_bundle(refresh):
         _lock.release()
 
 
+def load_bundle():
+    """Одна проверенная городская копия и сведения о её доставке."""
+    bundle, status, _, _ = _get_bundle(refresh=False)
+    return bundle, {'version': bundle['version'], 'fetched_at': bundle['fetched_at'], 'status': status}
+
+
 def load(area, business, refresh=False, *, data_reliability=False):
     bundle, status, cached, warning = _get_bundle(refresh)
     houses, competitors = select_area(bundle, area, business)

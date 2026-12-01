@@ -103,6 +103,10 @@ def in_circle(row, area):
     return math.hypot(dx, dy) <= area['radius']
 
 
+def estimate_area_residents(houses, area):
+    return math.fsum(row[2] for row in houses if in_circle(row, area))
+
+
 def select_area(bundle, area, business):
     provenance = bundle.get('provenance', {})
     house_rows = ProvenancedRows(bundle['houses'], provenance.get('houses'))
