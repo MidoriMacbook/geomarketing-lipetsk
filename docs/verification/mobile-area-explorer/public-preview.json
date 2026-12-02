@@ -1,0 +1,17 @@
+{
+  "origin": "https://1382b3063dbfee.app.lhr.life",
+  "sha": "9e31445726540e0d53afc50ed5b1c667f166fc9a",
+  "data": "d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0",
+  "secure": true,
+  "tenCategories": true,
+  "area": "center",
+  "business": "grocery",
+  "handoff": true,
+  "savedPlaces": 2,
+  "comparison": true,
+  "returnedToPin": "2",
+  "alternativeMarkerClass": true,
+  "pageWidth": 390,
+  "dataCommit": "5ecd281b3f4211a9f118f39ee3f3838e5abad92c",
+  "dataGeneratedAt": "2026-11-30T17:04:47.544768+03:00"
+}

@@ -1,0 +1,13 @@
+{
+  "before": {
+    "sha": "4a61dbbc3c00968e848472b853ce85bf518803d7",
+    "chromiumSummaryDrag": {"passed": 0, "total": 3},
+    "cause": "lostpointercapture from the child label bubbled to the button when explicit pointer capture moved to the handle"
+  },
+  "after": {
+    "sha": "9e31445726540e0d53afc50ed5b1c667f166fc9a",
+    "chromiumSummaryDrag": {"passed": 3, "total": 3},
+    "focusedChromium": {"passed": 7, "total": 7},
+    "focusedWebKit": {"passed": 7, "total": 7}
+  }
+}

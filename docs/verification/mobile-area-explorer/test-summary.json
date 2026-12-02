@@ -1,0 +1,44 @@
+{
+  "sha": "9e31445726540e0d53afc50ed5b1c667f166fc9a",
+  "tree": "70371943511123067c71801fa22155af3f2c994c",
+  "python": {
+    "failed": 0,
+    "passed": 207
+  },
+  "javascript": {
+    "failed": 0,
+    "passed": 129
+  },
+  "chromium": {
+    "startTime": "2026-12-02T18:01:01.38Z",
+    "duration": 294327.09199999995,
+    "expected": 112,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "webkitFirst": {
+    "startTime": "2026-12-02T18:01:01.223Z",
+    "duration": 382457.152,
+    "expected": 111,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  },
+  "webkitFocusedRetry": {
+    "startTime": "2026-12-02T18:05:30.399Z",
+    "duration": 24350.856,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "webkit": {
+    "startTime": "2026-12-02T18:09:20.906Z",
+    "duration": 322892.382,
+    "expected": 112,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

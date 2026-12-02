@@ -1,6 +1,6 @@
 # Приёмка мобильного пути и обзора района
 
-Итоговый кандидат `4a61dbbc3c00968e848472b853ce85bf518803d7`. Кадры сняты на `dd4cb3f94a4e8bcf87111b8bffa63b00f5f110b1`, в следующем коммите изменились только настройки двух тестов. Исходное дерево `781ea6d3cd0e1f4e126f6c184c2a9a537b4134df`. Реальные снимки сделаны на полной выгрузке `5ecd281` от 30 ноября 2026 года, 17:04:47 МСК. [PR № 8](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/8) · [CI итогового SHA](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/46712941994) · [Методика и контрольные числа](../../research/area-explorer.md) · [Выгрузка — raw](https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/5ecd281b3f4211a9f118f39ee3f3838e5abad92c/city.json)
+Итоговый кандидат `9e31445726540e0d53afc50ed5b1c667f166fc9a`, дерево `70371943511123067c71801fa22155af3f2c994c`. База `781ea6d3cd0e1f4e126f6c184c2a9a537b4134df`. Реальные снимки сделаны на полной выгрузке `5ecd281` от 30 ноября 2026 года, 17:04:47 МСК, на коммите `dd4cb3f`. После съёмки уточнены тесты и исправлена обработка захвата касания ручкой. Вёрстка кадров соответствует итоговому кандидату. [PR № 8](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/8) · [Проверки на GitHub](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/8/checks) · [Методика](https://github.com/MidoriMacbook/geomarketing-lipetsk/blob/9e31445726540e0d53afc50ed5b1c667f166fc9a/docs/research/area-explorer.md) · [Выгрузка — raw](https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/5ecd281b3f4211a9f118f39ee3f3838e5abad92c/city.json)
 
 | Препятствие до | Что видно после |
 | --- | --- |
@@ -27,6 +27,11 @@
 - Для обзора реальные числа сверены с независимым подсчётом по кругам на 20 строках Центра и Елецкого. Ноль проверен на пекарнях и салонах красоты в Елецком. Недоступный ориентир, неизвестная полнота и отказ выгрузки проверены отдельно на тестовых данных. [Центр](area-center.json) · [Елецкий](area-eleytsky.json) · [Переключение районов в обоих движках](explorer-visual.json)
 - На эталонной полной выгрузке `f0ca354` совпали сетка, координаты, порядок и неокруглённые баллы основных мест для Центра и Елецкого × Кофейня. [Сверка с эталоном](model-reference.json)
 - Применены codebase-memory с чтением точных файлов для пробелов индекса, Impeccable, UI UX Pro Max, Modern Web Guidance, Review Animations, Remove Animations, No AI Slop и Ponytail. Существующую схему панели и жестов сохранили. Context7 использован для API Playwright. Физический iPhone остаётся открытой проверкой, автоматический WebKit — эмуляция.
+
+- На итоговом SHA прошли 207 Python-тестов, 129 JavaScript-тестов, 112 тестов Chromium и 112 тестов WebKit. В первом полном прогоне WebKit проверка своей области упёрлась в лимит времени. Затем она дважды прошла отдельно и ещё раз в полном прогоне, в котором ни одному тесту не понадобился повтор. [Сводка прогонов](test-summary.json)
+- В предыдущем CI выявились неоднозначный селектор кнопки повтора и сбой начала свайпа на подписи панели. Обе проверки прошли на исправлении в Chromium и WebKit. [Предыдущий CI](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/46712941994) · [Сводка проверки жеста](gesture-check.json)
+- На публичном HTTPS-preview при 390 px пройден путь «Центр → Продуктовый магазин → карта → сохранить два места → сравнить → вернуться». Выбранным остался квадратный запасной пин № 2. Обзор вернул десять категорий на закреплённой полной выгрузке. Адрес временный. [Публичный preview](https://1382b3063dbfee.app.lhr.life/#area-explorer) · [Запись проверки](public-preview.json)
+- Следующий шаг оценён по автоматическому проходу и разбору решений на двух районах. Исследование с участниками пока не проводилось.
 
 ## Отдельные предложения
 
