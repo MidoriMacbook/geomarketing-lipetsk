@@ -60,7 +60,7 @@ test('без полной выгрузки обзор сообщает об эт
   await page.route('**/api/area-explorer?*', route => route.fulfill({ status:503, json:{message:'Полная городская выгрузка OSM недоступна.'} }));
   await page.goto('/#area-explorer', {waitUntil:'domcontentloaded'});
   await expect(page.locator('#explorer-status')).toContainText('Полная городская выгрузка OSM недоступна');
-  await expect(page.getByRole('button', {name:'Повторить загрузку'})).toBeVisible();
+  await expect(page.locator('#area-explorer').getByRole('button', {name:'Повторить загрузку', exact:true})).toBeVisible();
   await expect(page.locator('#explorer-rows > li')).toHaveCount(0);
 });
 

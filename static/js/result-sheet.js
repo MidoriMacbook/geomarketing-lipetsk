@@ -138,7 +138,8 @@ function endDrag(event){
  key='';setSnap(event.type==='pointerup'&&Math.abs(previous.delta||0)>60?(previous.delta<0?'expanded':'peek'):previous.snap);
 }
 window.addEventListener('pointerup',endDrag);window.addEventListener('pointercancel',endDrag);
-handle.addEventListener('lostpointercapture',endDrag);
+// Transferring implicit touch capture from the summary to its button does not end the drag.
+handle.addEventListener('lostpointercapture',event=>{if(event.target===handle)endDrag(event);});
 window.addEventListener('touchmove',event=>{if(drag?.moved&&event.cancelable)event.preventDefault();},{passive:false});
 window.addEventListener('wheel',event=>{if(drag?.moved&&event.cancelable)event.preventDefault();},{passive:false});
 sheet.addEventListener('transitionend',event=>{if(event.target===sheet&&event.propertyName===(motionReduced()?'opacity':'transform'))settle();});

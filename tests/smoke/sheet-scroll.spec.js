@@ -46,7 +46,9 @@ test('тап, жест, клавиши и пин: фон неподвижен, �
  await page.waitForTimeout(400);
  expect((await page.locator('#map').boundingBox()).y).toBeCloseTo(before.y,0);
  await page.keyboard.press('Escape');await page.waitForTimeout(550);
- const cdp=await gestureDriver(page),box=await handle.boundingBox(),point={x:box.x+80,y:box.y+24};
+ // Start on a child of the handle, where Chromium captures the pointer implicitly.
+ const cdp=await gestureDriver(page),box=await handle.locator('.sheet-summary').boundingBox();
+ const point={x:box.x+box.width/2,y:box.y+box.height/2};
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
  for(let i=1;i<=6;i++){
   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:point.x,y:point.y-i*30}]});
