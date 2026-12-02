@@ -43,6 +43,13 @@ test('из района к сравнению категорий и к расч�
   const uncertain = panel.locator('.explorer-next-item').filter({ hasText: 'Фитнес' });
   await expect(uncertain).toContainText('0 отметок');
   const verify = uncertain.getByText('Сверить заведения', {exact:true});
+  await expect.poll(() => verify.evaluate(summary => {
+    const icon = summary.querySelector('.ui-icon');
+    if (!icon) return 0;
+    const label = document.createRange();
+    label.selectNodeContents(summary.firstChild);
+    return icon.getBoundingClientRect().left - label.getBoundingClientRect().right;
+  })).toBeGreaterThanOrEqual(6);
   await verify.click();
   await expect(uncertain.locator('details')).toHaveAttribute('open', '');
   await expect(uncertain).toContainText('могли остаться без отметок');

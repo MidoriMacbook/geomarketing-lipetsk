@@ -72,7 +72,8 @@
   border-block-start:1px solid var(--palette-linen-line);
 }
 .explorer-verify > summary { display:inline-flex; gap:var(--space-2); cursor:pointer; }
-.explorer-verify > summary::after { position:static; }
+.explorer-verify > summary::after,
+.explorer-verify > summary > .ui-icon { position:static; }
 .explorer-verify p { margin-block-start:var(--space-2); }
 .explorer-secondary-action {
   padding:0;
