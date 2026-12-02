@@ -1,6 +1,6 @@
 # Приёмка PR № 8
 
-Кандидат `c870673244a55d45587e375def60c644f5315a86`, дерево `e8414e335e5378bd66f92acc0d19ca89e209ab6f`. Снимки сделаны в WebKit при 375 × 667 на полной выгрузке от 30 ноября 2026 года, 17:04:47 МСК, версия `d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0`. [PR № 8](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/8) · [CI кандидата](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/46956304077) · [Выгрузка](https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/5ecd281b3f4211a9f118f39ee3f3838e5abad92c/city.json)
+Кандидат `c870673244a55d45587e375def60c644f5315a86`, дерево `e8414e335e5378bd66f92acc0d19ca89e209ab6f`. Снимки сделаны в WebKit при 375 × 667 на полной выгрузке от 30 ноября 2026 года, 17:04:47 МСК, версия `d786ff74c03e95e13da12f4250d520cd203af8068124261ad578d5aff2b202f0`. [PR № 8](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/8) · [CI кандидата](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/46963221005) · [Выгрузка](https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/5ecd281b3f4211a9f118f39ee3f3838e5abad92c/city.json)
 
 | Состояние | Что проверено |
 | --- | --- |
@@ -8,6 +8,8 @@
 | Зоомагазины в Елецком, 0 отметок | «Сверить заведения» раскрывает шаги сверки. «Открыть расчёт» доступно отдельно и переносит на карту с зоомагазинами. [Снимок](release-overview-verify.png) |
 
 На итоговом SHA локально прошли все 112 тестов Chromium и все 112 тестов WebKit. [Сводка прогонов](release-test-summary.json). На публичном HTTPS-preview в Chromium при 390 px кнопка обзора открыла карту для Центра и продуктовых магазинов. Два места сохранились, сравнение открылось, а после возврата квадратный запасной пин № 2 остался выбранным. [Запись WebKit](release-screens.json) · [Запись публичного прохода](release-https.json) · [Актуальный адрес preview в PR № 8](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/8)
+
+В предыдущем CI таймер проверки меню завершал замер до начала перехода. Ошибку удалось повторить в WebKit, задержав кадр на 450 мс. Теперь тест ждёт открытия и замеряет ту же промежуточную прозрачность. Обычный и задержанный сценарии прошли по три раза в каждом движке. Изменён только файл теста. [Предыдущий CI](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/46956304077/attempts/2)
 
 ## Ручная проверка с тремя участниками
 
