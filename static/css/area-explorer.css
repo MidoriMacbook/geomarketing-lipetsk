@@ -72,16 +72,7 @@
   border-block-start:1px solid var(--palette-linen-line);
 }
 .explorer-verify > summary { display:inline-flex; gap:var(--space-2); cursor:pointer; }
-.explorer-verify > summary::-webkit-details-marker { display:none; }
-.explorer-verify > summary::after {
-  content:'';
-  inline-size:7px;
-  block-size:7px;
-  border-inline-end:1.5px solid;
-  border-block-end:1.5px solid;
-  transform:rotate(45deg);
-}
-.explorer-verify[open] > summary::after { transform:rotate(225deg); }
+.explorer-verify > summary::after { position:static; }
 .explorer-verify p { margin-block-start:var(--space-2); }
 .explorer-secondary-action {
   padding:0;
