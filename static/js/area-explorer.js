@@ -20,24 +20,45 @@ function nextChecks(rows) {
     && ['high', 'medium'].includes(row.reliability.level));
   const comparable = withComparison.find(row => row.per_1000 < row.reference_per_1000
     && density(row.per_1000) !== density(row.reference_per_1000)) || withComparison[0];
-  const incomplete = rows.filter(row => !['high', 'medium'].includes(row.reliability.level));
+  const incomplete = rows.filter(row => row.count === 0 || !['high', 'medium'].includes(row.reliability.level));
   const uncertain = incomplete.find(row => row.count === 0) || incomplete[0];
   const next = comparable || uncertain;
   const second = next === comparable
     ? uncertain || withComparison.find(row => row !== next)
     : incomplete.find(row => row !== next);
-  const checks = [next, second].filter(Boolean).map(row => {
-    if (withComparison.includes(row)) {
-      const { per_1000: here, reference_per_1000: usual } = row;
-      const relation = density(here) === density(usual) ? 'на уровне' : here < usual ? 'ниже' : 'выше';
-      return { row, reason: `${density(here)} на 1 000 жителей, ${relation} ориентира (${density(usual)}). Посмотрите, где отмечены заведения.` };
-    }
-    const reason = row.count === 0
-      ? 'В OSM не отмечены точки. Сверьте, есть ли заведения в районе.'
-      : 'Разметка неполная или её трудно оценить. Сверьте список заведений.';
-    return { row, reason };
-  });
-  return checks;
+  return [next, second].filter(Boolean).map(row => ({ row, canCompare: withComparison.includes(row) }));
+}
+
+function buildCheck({ row, canCompare }, onCalculate) {
+  const item = node('li', 'explorer-next-item');
+  item.append(node('h4', 'explorer-check-category', row.label));
+
+  const openLabel = canCompare ? 'Открыть карту' : 'Открыть расчёт';
+  const open = button(openLabel, canCompare ? 'button secondary' : 'explorer-secondary-action', onCalculate);
+  open.setAttribute('aria-label', openLabel + ' · ' + row.label);
+
+  if (canCompare) {
+    const here = density(row.per_1000), reference = density(row.reference_per_1000);
+    const label = row.per_1000 < row.reference_per_1000 && here !== reference
+      ? 'Ниже ориентира по отметкам OSM' : 'Сравнение отметок OSM';
+    item.append(
+      node('p', 'explorer-check-label', label),
+      node('p', '', `${here} на 1 000 жителей. В других готовых районах ориентир — ${reference}.`),
+      open,
+    );
+    return item;
+  }
+
+  const reason = row.count === 0
+    ? '0 отметок в поисковом круге. Заведения могли остаться без отметок в OSM.'
+    : row.reliability.reason || 'Для этой категории не удалось оценить полноту разметки OSM.';
+  const verify = node('details', 'explorer-verify');
+  verify.append(
+    node('summary', 'button secondary', 'Сверить заведения'),
+    node('p', '', 'Сопоставьте названия и адреса в местном справочнике с отметками OSM. Спорные адреса проверьте на месте.'),
+  );
+  item.append(node('p', '', reason), verify, open);
+  return item;
 }
 
 function metric(label, value) {
@@ -93,23 +114,12 @@ export function initAreaExplorer({ calculate, retryCatalog, activeDistrict }) {
       `${district.label} · круг ${fmt(district.radius_m)} м · ${population} · ${source}`;
     const categories = [...data.categories].sort((a, b) => a.label.localeCompare(b.label, 'ru'));
     const checks = nextChecks(categories);
-    sample.replaceChildren(...checks.map(({ row, reason }) => {
-      const item = node('li', 'explorer-next-item');
-      const link = node('a', '', row.label);
-      link.href = '#explorer-category-' + row.key;
-      link.addEventListener('click', event => {
-        event.preventDefault();
-        const target = document.querySelector(link.hash);
-        target?.focus({ preventScroll: true });
-        target?.scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' });
-      });
-      item.append(link, node('p', '', reason));
-      return item;
-    }));
+    const openCalculation = key => {
+      if (calculate(district.key, key)) panel.hidden = true;
+    };
+    sample.replaceChildren(...checks.map(check => buildCheck(check, () => openCalculation(check.row.key))));
     sample.parentElement.hidden = !checks.length;
-    rows.replaceChildren(...categories.map(row => buildRow(row, () => {
-      if (calculate(district.key, row.key)) panel.hidden = true;
-    })));
+    rows.replaceChildren(...categories.map(row => buildRow(row, () => openCalculation(row.key))));
     result.hidden = false;
     status.textContent = delivery.status === 'unavailable'
       ? 'Не удалось проверить обновление. Показана последняя полная выгрузка.' : '';
@@ -183,4 +193,3 @@ export function initAreaExplorer({ calculate, retryCatalog, activeDistrict }) {
     },
   };
 }
-

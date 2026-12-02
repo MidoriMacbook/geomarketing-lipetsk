@@ -122,16 +122,18 @@
       <p id="explorer-snapshot" class="explorer-snapshot"></p>
       <section class="explorer-next" aria-labelledby="explorer-next-title" hidden>
         <h3 id="explorer-next-title">Что проверить дальше</h3>
+        <p class="explorer-next-intro">Примеры подсказывают, как проверить данные о заведениях.</p>
         <ul id="explorer-next-list" class="explorer-next-list"></ul>
       </section>
       <div class="explorer-list-heading">
         <h3>Все категории</h3>
-        <p>Ориентир — медиана для этой же категории в остальных готовых районах проекта.</p>
+        <p>Ориентир рассчитан по другим готовым районам проекта.</p>
       </div>
       <ul id="explorer-rows" class="explorer-rows" aria-label="Категории в выбранном районе"></ul>
       <details class="explorer-method">
         <summary>Как считаем</summary>
         <p>Считаем объекты OpenStreetMap внутри круга района. Делим это число на оценку жителей по жилым домам и пересчитываем на 1 000 жителей.</p>
+        <p>Ориентир — медиана плотности отметок той же категории в остальных готовых районах проекта. Учитываем районы, где есть оценка жителей, включая круги с нулём отметок.</p>
         <p>Ноль означает, что в OSM не отмечены точки. Полнота разметки помогает понять, насколько полезно сравнение. Реальное число заведений и спрос нужно проверять отдельно.</p>
       </details>
     </div>
