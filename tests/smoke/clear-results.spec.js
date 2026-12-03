@@ -104,6 +104,7 @@ test('настройки карты раскрывают параметры и �
   await page.locator('#scenario-save').tap();
   await page.locator('#scenario-name').fill('Настройки карты');
   await page.locator('#scenario-submit').tap();
+  await expect(page.getByTestId('scenario-card')).toHaveCount(1);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
   await page.getByText(/Архив исследований · 1/).tap();
