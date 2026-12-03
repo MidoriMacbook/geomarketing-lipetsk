@@ -2,11 +2,13 @@ import { scoreText } from './result-format.js';
 import { manualPlaceId, placeLabel } from './map-analysis.js';
 import { isAlternative, recommendationLabel, validPlaceRole } from './place-role.js';
 import { state } from './state.js';
-import { $, fmt, coords, distance, STORAGE_KEY, node, button, dateText, sourceText, storageStatus, dataDate, reveal, animateUI, exitSnapshot, setRevealed } from './ui.js';
+import { $, fmt, coords, distance, STORAGE_KEY, node, button, dateText, sourceText, storageStatus, dataDate, reveal, motionReduced, animateUI, exitSnapshot, setRevealed } from './ui.js';
 import { checkedQuality, checkedExplanation } from './data-quality.js';
 import { fieldChecksBlock, removeFieldChecks, refreshFieldChecks } from './field-checks.js';
 
 let updateReportAvailability = () => {};
+let clearSaveFeedback = () => {};
+let feedbackPlaceId = null;
 const mobileSaving=matchMedia('(max-width:600px), (max-width:950px) and (max-height:500px) and (pointer:coarse)');
 const validNetworkWeight = weight => [0, .5, 1].includes(weight);
 const networkWeightText = item => validNetworkWeight(item.network_weight) ? item.network_weight.toLocaleString('ru-RU') : '—';
@@ -61,12 +63,12 @@ export function loadSaved() {
   }
 }
 
-export async function mutateSaved(mutate, allowRepair = false, removedId = null) {
+export async function mutateSaved(mutate, allowRepair = false, removedId = null, report = storageStatus) {
   // Web Locks упорядочивают чтение, изменение и запись между вкладками одного origin.
   let persisted = false;
   try {
     if (!navigator.locks?.request) {
-      storageStatus('В этом браузере согласованное сохранение недоступно. Изменения не сохранены. Используйте актуальный браузер и защищённое соединение.');
+      report('В этом браузере согласованное сохранение недоступно. Изменения не сохранены. Используйте актуальный браузер и защищённое соединение.');
       return { success:false, persisted:false };
     }
     return await navigator.locks.request(`${STORAGE_KEY}.write`, async () => {
@@ -90,17 +92,59 @@ export async function mutateSaved(mutate, allowRepair = false, removedId = null)
       state.repairStorageRaw = null;
       renderSaved();
       updateSaveButtons(!!result.next);
-      storageStatus(cleanupFailed ? 'Место удалено. Не удалось очистить его проверку; данные проверки сохранены в браузере.' : result.message);
+      report(cleanupFailed ? 'Место удалено. Не удалось очистить его проверку; данные проверки сохранены в браузере.' : result.message);
       return { success:true, persisted, cleanupFailed };
     });
   }
   catch (error) {
-    storageStatus(persisted ? 'Изменения сохранены. Не удалось обновить отображение; обновите страницу.' : error.message === 'invalid' ? 'Сохранённые данные повреждены. Изменения не сохранены. Обновите страницу, чтобы проверить запись.' : 'Хранилище браузера недоступно. Изменения не сохранены. Попробуйте другой браузер или разрешите хранение данных сайта.');
+    report(persisted ? 'Изменения сохранены. Не удалось обновить отображение; обновите страницу.' : error.message === 'invalid' ? 'Сохранённые данные повреждены. Изменения не сохранены. Обновите страницу, чтобы проверить запись.' : 'Хранилище браузера недоступно. Изменения не сохранены. Попробуйте другой браузер или разрешите хранение данных сайта.');
     return { success:false, persisted };
   }
 }
 
-export async function savePlace(rec, {compare=false}={}) {
+export function createSaveFeedback() {
+  const element = node('div', 'place-save-feedback');
+  const message = node('p', 'confirmation-label');
+  message.setAttribute('role', 'status');
+  const link = node('a', '', 'Открыть сохранённые');
+  link.href = '#saved-section';
+  link.hidden = true;
+  let savedId = null;
+
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    document.dispatchEvent(new Event('gm:leave-results'));
+    const card = [...$('saved-list').children].find(item => item.dataset.savedId === savedId);
+    const target = card?.querySelector('h3') || $('saved-title');
+    for (let parent = target.parentElement; parent; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS') parent.open = true;
+    }
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    target.tabIndex = -1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:'center'});
+  });
+  element.append(message, link);
+  return {
+    element,
+    show(text, id = null) {
+      if (!element.isConnected) { storageStatus(text); return; }
+      clearSaveFeedback();
+      $('storage-status').hidden = true;
+      savedId = id;
+      feedbackPlaceId = id;
+      link.hidden = !id;
+      message.textContent = text;
+      clearSaveFeedback = () => {
+        link.hidden = true;
+        message.textContent = '';
+        feedbackPlaceId = null;
+      };
+    },
+  };
+}
+
+export async function savePlace(rec, {compare=false, feedback=null}={}) {
   if (!state.current) return;
   // Фиксируем расчёт до ожидания блокировки: за это время фильтры и ответы могут измениться.
   const id = rec.origin==='manual'?manualPlaceId(state.current.analysis_id,rec):`${state.current.analysis_id}:${rec.rank}`;
@@ -127,6 +171,7 @@ export async function savePlace(rec, {compare=false}={}) {
       ...rec
     }
   };
+  let notice;
   const result=await mutateSaved(latest => {
     if (latest.some(p => p.id === id)) return {
       message: 'Это место из этого расчёта уже сохранено.'
@@ -137,10 +182,11 @@ export async function savePlace(rec, {compare=false}={}) {
     return {
       next: [...latest,
       item],
-      message: 'Место сохранено в этом браузере.'
+      message: 'Место сохранено'
     };
-  }, true);
+  }, true, null, feedback ? message => { notice = message; } : storageStatus);
   const saved=state.saved.some(p=>p.id===id);
+  if (feedback && notice) feedback.show(notice, result.success && result.persisted && saved ? id : null);
   if(result.success&&saved&&compare&&state.comparison.size<3){state.comparison.add(id);renderSaved();}
   return {...result,saved,id};
 }
@@ -152,7 +198,7 @@ export function updateSaveButtons(feedback = false) {
     b.classList.toggle('is-saved', exists);
     b.setAttribute('aria-pressed', String(exists));
     const selected=exists&&state.comparison.has(`${state.current?.analysis_id}:${b.dataset.rank}`);
-    const label=mobileSaving.matches?(selected?'В сравнении':exists?(state.comparison.size>=3?'Сохранено':'Добавить в сравнение'):'Сохранить для сравнения'):(exists?'Сохранено':'Сохранить');
+    const label=mobileSaving.matches?(selected?'В сравнении':exists?(state.comparison.size>=3?'Сохранено':'Добавить в сравнение'):'Сохранить'):(exists?'Сохранено':'Сохранить');
     if (b.textContent !== label+(exists?' ✓':'')) {
       b.replaceChildren(node('span', 'save-label', label));
       if (exists) { const check = node('span', 'save-check', ' ✓'); check.setAttribute('aria-hidden', 'true'); b.append(check); }
@@ -165,6 +211,7 @@ export function updateSaveButtons(feedback = false) {
 }
 
 export function renderSaved() {
+  if (feedbackPlaceId && !state.saved.some(item => item.id === feedbackPlaceId)) clearSaveFeedback();
   const previous = new Map([...$('saved-list').children].map(card => [card.dataset.savedId, { card, rect: card.getBoundingClientRect() }]));
   const nextIds = new Set(state.saved.map(item => item.id));
   for (const [id, { card }] of previous) if (!nextIds.has(id)) { exitSnapshot(card, 'saved-remove'); card.remove(); }

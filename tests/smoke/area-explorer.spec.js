@@ -12,6 +12,7 @@ const city = {
     category('grocery', 'Продуктовый магазин', 15, 1.1, 0.9, 'medium', 'Часть адресов не указана.'),
     category('fitness', 'Фитнес', 0, 0, 0.4, 'low', 'В OSM в круге поиска нет объектов этой категории.'),
     category('bakery', 'Пекарня', 4, null, null, null, 'Не удалось оценить полноту.'),
+    category('pharmacy', 'Аптека', null, null, null, null, 'Сведения об отметках недоступны.'),
   ],
 };
 
@@ -40,8 +41,9 @@ test('из района к сравнению категорий и к расч�
   await expect(comparison.getByText('Ниже ориентира по отметкам OSM', {exact:true})).toBeVisible();
   await expect(comparison).toContainText('0,6');
   await expect(comparison).toContainText('1,2');
+  await expect(comparison).toContainText('Обычно в других районах проекта');
   const uncertain = panel.locator('.explorer-next-item').filter({ hasText: 'Фитнес' });
-  await expect(uncertain).toContainText('0 отметок');
+  await expect(uncertain).toContainText('В OSM не отмечены точки');
   const verify = uncertain.getByText('Сверить заведения', {exact:true});
   await expect.poll(() => verify.evaluate(summary => {
     const icon = summary.querySelector('.ui-icon');
@@ -56,8 +58,13 @@ test('из района к сравнению категорий и к расч�
   await verify.click();
   const fitness = panel.locator('#explorer-rows [data-category="fitness"]');
   await expect(fitness).toContainText('В OSM не отмечены точки');
-  await fitness.locator('summary').click();
+  await fitness.locator('.explorer-reliability > summary').click();
   await expect(fitness).toContainText('В OSM в круге поиска нет объектов');
+  await expect(fitness.getByText('Сверить заведения',{exact:true})).toBeVisible();
+  const unavailable = panel.locator('#explorer-rows [data-category="pharmacy"]');
+  await expect(unavailable).toContainText('Нет данных об отметках OSM в круге');
+  await expect(unavailable.locator('.explorer-count')).not.toContainText('0');
+  await expect(panel.locator('#explorer-rows [data-category="grocery"]')).toContainText('Отметок OSM в круге: 15');
   const bakery = panel.locator('[data-category="bakery"]');
   await expect(bakery).toContainText('Нет оценки');
   await expect(bakery).toContainText('Ориентир недоступен');

@@ -49,9 +49,10 @@ test('три места сравниваются с возвратом к выб
  await page.locator('#run').tap();
  await expect(page.locator('#map-title')).toBeFocused();
  const layers=page.locator('.mobile-map-layers');
- await layers.locator('summary').tap();
- await expect(layers.getByRole('button',{name:/Центры спроса/})).toBeVisible();
- await layers.locator('summary').tap();
+ await layers.locator(':scope > summary').tap();
+ await layers.getByText('Дополнительные слои',{exact:true}).tap();
+ await expect(layers.getByRole('button',{name:/Скопления жителей/})).toBeVisible();
+ await layers.locator(':scope > summary').tap();
  await page.locator('#map').evaluate(el=>scrollTo({top:scrollY+el.getBoundingClientRect().top-135,behavior:'instant'}));
  const sheet=page.locator('#recommendations');
  await expect(sheet).toHaveAttribute('data-sheet-active','true');

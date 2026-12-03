@@ -145,3 +145,6 @@
   .atlas-coordinates > span:last-child { justify-self:start; }
 }
 @media print { .area-explorer { display:none!important; } }
+
+.explorer-next-item .explorer-metrics { inline-size:100%; margin:0; }
+.explorer-row-check { grid-column:1 / -1; margin-block-start:var(--space-2); }

@@ -127,9 +127,9 @@
 .layers input[type=checkbox]:checked::after { transform:translateX(16px); }
 .layers label { min-height:44px; }
 .map-ramp i { background:linear-gradient(90deg,var(--color-map-zone-low),var(--color-map-zone-mid),var(--color-map-zone-high)); border:1px solid var(--color-map-line); }
-.map-legend>[data-layer] { min-height:44px; border:1px solid var(--color-line); background:var(--color-page); font-size:13px; transition:transform var(--motion-fast),opacity var(--motion-fast); }
-.map-legend>[data-layer]::before { display:none; }
-.map-legend>[aria-pressed=true] { background:var(--palette-sage-soft); color:var(--color-ink); border-color:var(--color-border); }
+.map-legend [data-layer] { min-height:44px; border:1px solid var(--color-line); background:var(--color-page); font-size:13px; transition:transform var(--motion-fast),opacity var(--motion-fast); }
+.map-legend [data-layer]::before { display:none; }
+.map-legend [data-layer][aria-pressed=true] { background:var(--palette-sage-soft); color:var(--color-ink); border-color:var(--color-border); }
 .map-legend .layer-sample { width:12px; height:12px; border-radius:50%; background:var(--palette-sky); }
 .map-legend [data-layer=competitors] .layer-sample { background:var(--palette-rosewood); }
 .map-legend [data-layer=demand] .layer-sample { background:linear-gradient(90deg,var(--color-map-zone-low),var(--color-map-zone-high)); border-radius:var(--radius-sm); }
@@ -375,7 +375,7 @@ html[data-page-visible=false] *,html[data-page-visible=false] *::after { animati
  #recommendations .mobile-save-secondary .mobile-show-place { width:100%; padding:8px 12px; border:1px solid var(--color-border); background:var(--color-page); font-size:14px; }
  #map-card { scroll-margin-top:calc(var(--header-offset,80px) + 8px); }
  #map-card>.map-legend { display:flex; flex-wrap:nowrap; gap:4px; padding:4px 8px; margin:0; overflow-x:auto; scrollbar-width:thin; overscroll-behavior-x:contain; }
- #map-card .map-legend>[data-layer] { flex:0 0 auto; min-height:40px; padding:4px 8px; border-radius:var(--radius-xxl); white-space:nowrap; }
+ #map-card .map-legend [data-layer] { flex:0 0 auto; min-height:40px; padding:4px 8px; border-radius:var(--radius-xxl); white-space:nowrap; }
  html[data-sheet-gesture=true] #map { height:var(--map-gesture-height); min-height:var(--map-gesture-height); flex-basis:var(--map-gesture-height); }
  .page { padding-bottom:180px; }
  .saved-section,.scenarios-section { padding:16px; }
