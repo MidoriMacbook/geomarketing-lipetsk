@@ -2,8 +2,8 @@ import { scoreText, SCORE_NOTE, placeDifference, placeCounts } from './result-fo
 import { state } from './state.js';
 import { isAlternative, recommendationLabel, alternativeExplanation } from './place-role.js';
 import { deliverySummary } from './data-delivery.js';
-import { $, fmt, coords, node, button, reveal, setRevealed, animateUI, cancelUI, motionReduced, dataDate } from './ui.js';
-import { savePlace, updateSaveButtons } from './saved-places.js';
+import { $, fmt, coords, node, button, reveal, setRevealed, cancelUI, motionReduced, dataDate } from './ui.js';
+import { createSaveFeedback, savePlace, updateSaveButtons } from './saved-places.js';
 import { selectMarker, hoverPlace } from './map.js';
 import { updateReportAvailability } from './report.js';
 import { qualityBlock, qualitySummary, explanationBlock } from './data-quality.js';
@@ -237,20 +237,19 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
       row.append(node('dt', '', label), node('dd', key === 'nearest' ? 'nearest' : '', summary[key]));
       brief.append(row);
     }
-    const confirmation = node('p', 'save-confirmation');
-    confirmation.setAttribute('role', 'status');
-    const confirmationSpace=node('span','confirmation-space');confirmationSpace.dataset.text='Сохранено · добавьте ещё одно для сравнения';confirmationSpace.setAttribute('aria-hidden','true');
-    const confirmationLabel=node('span','confirmation-label');confirmation.append(confirmationSpace,confirmationLabel);
+    const feedback = createSaveFeedback(), confirmation = feedback.element;
     const actions = node('div', 'place-actions'), save = button('Сохранить', 'button secondary save', async () => {
       const analysisId = state.current?.analysis_id, savedId = `${analysisId}:${rec.rank}`;
-      const alreadySaved = state.saved.some(item => item.id === savedId);
-      confirmationLabel.textContent = '';
       if (!analysisId || analysisId !== data.analysis_id) return;
-      await savePlace(rec);
-      if(mobileRecommendations.matches&&state.current?.analysis_id===analysisId&&card.isConnected&&state.saved.some(item=>item.id===savedId))offerSavedComparison(card,savedId);
-      if (!alreadySaved && state.current?.analysis_id === analysisId && renderedAnalysisId === analysisId && card.isConnected && state.saved.some(item => item.id === savedId)) {
-        if(!mobileRecommendations.matches){card.dataset.savedFeedbackId=savedId;document.dispatchEvent(new CustomEvent('gm:comparison-changed'));}
-        animateUI(confirmation,[{opacity:0},{opacity:1}],'save-confirmation',{duration:'fast'});
+      if (mobileRecommendations.matches && state.saved.some(item => item.id === savedId)) {
+        offerSavedComparison(card, savedId);
+        return;
+      }
+      const result = await savePlace(rec, {feedback});
+      if (result?.success && result.saved && state.current?.analysis_id === analysisId && card.isConnected) {
+        card.dataset.savedFeedbackId = savedId;
+        if (mobileRecommendations.matches) offerSavedComparison(card, savedId);
+        else document.dispatchEvent(new Event('gm:comparison-changed'));
       }
     });
     save.dataset.testid = 'save-place';

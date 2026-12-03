@@ -7,8 +7,8 @@ const reliabilityLabels = { high: 'Высокая', medium: 'Средняя', lo
 const explorerHash = '#area-explorer';
 
 function describeCount(count) {
-  if (count === null) return 'Нет данных о точках OSM';
-  return count === 0 ? 'В OSM не отмечены точки' : 'В OSM отмечено ' + fmt(count);
+  if (count === null) return 'Нет данных об отметках OSM в круге';
+  return count === 0 ? '0 · В OSM не отмечены точки' : 'Отметок OSM в круге: ' + fmt(count);
 }
 
 function hasComparison(row) {
@@ -43,28 +43,43 @@ function buildCheck({ row, canCompare }, onCalculate) {
       ? 'Ниже ориентира по отметкам OSM' : 'Сравнение отметок OSM';
     item.append(
       node('p', 'explorer-check-label', label),
-      node('p', '', `${here} на 1 000 жителей. В других готовых районах ориентир — ${reference}.`),
+      node('p', '', 'Отметок на 1 000 оценочных жителей'),
+      figures(row),
       open,
     );
     return item;
   }
 
   const reason = row.count === 0
-    ? '0 отметок в поисковом круге. Заведения могли остаться без отметок в OSM.'
+    ? `${describeCount(row.count)}. Заведения могли остаться без отметок.`
     : row.reliability.reason || 'Для этой категории не удалось оценить полноту разметки OSM.';
+  item.append(node('p', '', reason), verification(), open);
+  return item;
+}
+
+function verification() {
   const verify = node('details', 'explorer-verify');
   verify.append(
     node('summary', 'button secondary', 'Сверить заведения'),
     node('p', '', 'Сопоставьте названия и адреса в местном справочнике с отметками OSM. Спорные адреса проверьте на месте.'),
   );
-  item.append(node('p', '', reason), verify, open);
-  return item;
+  return verify;
 }
 
 function metric(label, value) {
   const entry = node('div', 'explorer-metric');
   entry.append(node('dt', '', label), node('dd', '', value));
   return entry;
+}
+
+function figures(row) {
+  const values = node('dl', 'explorer-metrics');
+  values.setAttribute('aria-label', 'Отметок на 1 000 оценочных жителей');
+  values.append(
+    metric('В этом районе', row.per_1000 === null ? 'Нет оценки' : density(row.per_1000)),
+    metric('Обычно в других районах проекта', row.reference_per_1000 === null ? 'Ориентир недоступен' : density(row.reference_per_1000)),
+  );
+  return values;
 }
 
 function buildRow(row, onCalculate) {
@@ -74,11 +89,6 @@ function buildRow(row, onCalculate) {
   heading.id = 'explorer-category-' + row.key;
   heading.tabIndex = -1;
   const count = node('p', 'explorer-count', describeCount(row.count));
-  const figures = node('dl', 'explorer-metrics');
-  figures.append(
-    metric('На 1 000 жителей', row.per_1000 === null ? 'Нет оценки' : density(row.per_1000)),
-    metric('Ориентир', row.reference_per_1000 === null ? 'Ориентир недоступен' : density(row.reference_per_1000)),
-  );
   const details = node('details', 'explorer-reliability');
   const level = reliabilityLabels[row.reliability.level];
   details.dataset.level = row.reliability.level || 'unknown';
@@ -89,7 +99,12 @@ function buildRow(row, onCalculate) {
   }
   const action = button('Найти места', 'button secondary explorer-map-action', onCalculate);
   action.setAttribute('aria-label', 'Найти места · ' + row.label);
-  item.append(heading, count, figures, details, action);
+  item.append(heading, count, figures(row), details, action);
+  if (row.count === 0) {
+    const verify = verification();
+    verify.classList.add('explorer-row-check');
+    item.append(verify);
+  }
   return item;
 }
 

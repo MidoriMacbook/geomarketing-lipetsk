@@ -22,7 +22,7 @@ for(const width of [375,1440])test(`произвольная точка, сох�
  const popup=page.locator('.map-inspection');await expect(popup).toHaveAttribute('aria-label','Оценка этой точки');
  await expect(popup.locator('.map-inspection-score')).toHaveText(/\d+\sиз\s100/);
  if(width===375)await expect(page.locator('#recommendations')).toHaveAttribute('data-snap','peek');
- await popup.getByRole('button',{name:width===375?'Сохранить':'Сохранить как своё место'}).click();await expect(popup.getByRole('status')).toHaveText('Сохранено и добавлено в сравнение');
+ await popup.getByRole('button',{name:width===375?'Сохранить':'Сохранить как своё место'}).click();await expect(popup.getByRole('status')).toHaveText('Место сохранено');
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('geomarketing.saved.v1')));
  expect(saved).toHaveLength(1);expect(saved[0].recommendation.origin).toBe('manual');
  const rec=saved[0].recommendation;
@@ -84,6 +84,6 @@ test('два сохранённых места показывают общую �
 });
 test('центр спроса открывает жителей кластера и связанную рекомендацию',async({page,baseURL})=>{
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
- await page.getByRole('button',{name:'Центр спроса 1',exact:true}).click();await expect(page.locator('.map-inspection')).toContainText('жителей в кластере');
+ await page.getByRole('button',{name:'Скопление жителей 1',exact:true}).click();await expect(page.locator('.map-inspection')).toContainText('жителей в этой группе домов');
  const related=page.locator('.map-inspection').getByRole('button',{name:/Место \d ·/});await expect(related).toHaveCount(1);await related.click();await expect(page.locator('.map-inspection')).toHaveCount(1);await expect(page.locator('.map-inspection')).toHaveAttribute('aria-label',/Место \d · оценка/);
 });

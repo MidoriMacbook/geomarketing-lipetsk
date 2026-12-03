@@ -29,7 +29,7 @@ test('долгое первое подключение использует су
  let release;const gate=new Promise(resolve=>release=resolve);
  await page.route('**/api/calculate?**',async r=>{await gate;await r.continue();});
  await page.goto('/');const before=await page.locator('#mobile-settings-bar').boundingBox();
- await expect(page.locator('#mobile-settings-state')).toHaveText('Сервис просыпается…',{timeout:6000});
+ await expect(page.locator('#mobile-settings-state')).toHaveText('Расчёт ещё выполняется…',{timeout:6000});
  expect((await page.locator('#mobile-settings-bar').boundingBox()).height).toBeCloseTo(before.height,0);
  release();await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await expect(page.locator('#mobile-settings-state')).toHaveText('Расчёт готов');
@@ -47,8 +47,9 @@ test('радиус выбранного места и четыре слоя по
  }).toBe(true);
  const layers=page.locator('.mobile-map-layers');
  await expect(layers).not.toHaveAttribute('open','');
- await layers.locator('summary').click();
+ await layers.locator(':scope > summary').click();
  await expect(layers).toHaveAttribute('open','');
+ await layers.getByText('Дополнительные слои',{exact:true}).click();
  for(const layer of await page.locator('[data-layer-key]').all()){const box=await layer.boundingBox();expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);expect(box.x+box.width).toBeLessThanOrEqual(375);}
  expect(errors).toEqual([]);
 });

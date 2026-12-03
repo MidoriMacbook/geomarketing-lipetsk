@@ -105,7 +105,10 @@ export function initMobileWorkspace() {
    map.after(context,area);
    secondary.append(cards.residents,cards.houses,cards.competitors,cards.places);
    byId('display-options').after(byId('loading-hint'),byId('error'));footer.append(byId('run'));
-   for(const item of sections){item.marker.after(item.details);item.details.append(item.section);}
+   for(const item of sections){
+    item.marker.after(item.details);item.details.append(item.section);
+    if(location.hash==='#'+item.section.id)item.details.open=true;
+   }
   } else {
    trustHome.after(trust);
    legendHome.after(legend);layerDisclosure.open=false;layerDisclosure.remove();

@@ -8,7 +8,8 @@
     if(!waiting)return;
     for(const id of ['mobile-settings-state','analysis-status']){
       const target=document.getElementById(id);
-      if(target)target.textContent='Сервис просыпается…';
+      if(target)target.textContent=root.dataset.analysisState==='calculating'
+        ? 'Расчёт ещё выполняется…' : 'Загружаем настройки…';
     }
   };
   const observer=new MutationObserver(show);

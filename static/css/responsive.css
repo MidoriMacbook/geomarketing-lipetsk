@@ -269,7 +269,6 @@
  .mobile-place-details>summary,.mobile-rec-details>summary { min-height:var(--size-target); padding-block:var(--space-2); font-weight:600; }
  .mobile-place-details .coords { margin:var(--space-2) 0; }
  .mobile-place-details .place-actions { margin-top:var(--space-2); }
- .recommendation .save-confirmation:empty { display:block; }
  .recommendation .explanation-block { margin-top:var(--space-2); }
  .mobile-rec-toggle { padding-block:var(--space-2); }
  .mobile-rec-difference { font-size:var(--text-xs); line-height:1.45; }
@@ -281,10 +280,9 @@
  .mobile-reasons li { font-size:var(--text-xs); line-height:1.5; color:var(--color-muted); }
  .recommendation .place-actions { margin-top:var(--space-2); }
  .recommendation .place-actions .save { display:grid; width:100%; min-width:0; grid-template-columns:minmax(0,1fr); font-size:var(--text-base); }
- .recommendation .save::before { content:"Сохранить для сравнения"; grid-area:1/1; visibility:hidden; }
+ .recommendation .save::before { content:"Добавить в сравнение"; grid-area:1/1; visibility:hidden; }
  .recommendation .save .save-label { grid-area:1/1; }
  .recommendation .save .save-check { display:none; }
- .recommendation .save-confirmation { margin-top:0; }
  .mobile-save-secondary { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); }
  .mobile-save-secondary .mobile-show-place { width:auto; margin:0; padding:var(--space-2) 0; min-height:var(--size-target); border:0; background:transparent; font-size:var(--text-action); text-decoration:none; }
  .compare-saved-link { min-width:var(--size-target); min-height:var(--size-target); padding:var(--space-2) 0; border:0; background:transparent; color:var(--color-primary); font-size:var(--text-action); font-weight:600; }
