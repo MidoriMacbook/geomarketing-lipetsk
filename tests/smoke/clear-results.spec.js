@@ -13,8 +13,14 @@ test('место можно открыть сразу после записи и
   await page.getByTestId('recommendation-marker').first().tap();
   const popover=page.locator('.map-inspection');
   await popover.getByRole('button',{name:'Сохранить',exact:true}).tap();
-  await expect(popover.getByRole('status')).toHaveText('Место сохранено');
-  await popover.getByRole('link',{name:'Открыть сохранённые'}).tap();
+  const feedback=popover.getByRole('status');
+  const openSaved=popover.getByRole('link',{name:'Открыть сохранённые'});
+  await expect(feedback).toHaveText('Место сохранено');
+  await expect.poll(()=>popover.evaluate(root=>{
+    const clip=root.getBoundingClientRect(), group=root.querySelector('.place-save-feedback').getBoundingClientRect();
+    return group.top>=clip.top-1 && group.bottom<=clip.bottom+1;
+  })).toBe(true);
+  await openSaved.tap();
   const saved=page.getByTestId('saved-card').first();
   await expect(saved.locator('h3')).toBeFocused();
   const title=await saved.locator('h3').innerText();

@@ -32,7 +32,8 @@ for(const [width,height] of [[320,568],[375,667],[390,844]]){
   const popup=page.locator('.map-inspection');
   await expect(popup).toBeVisible();
   await popup.getByRole('button',{name:'Сохранить',exact:true}).tap();
-  await expect(popup.getByRole('button',{name:'Сохранено',exact:true})).toBeDisabled();
+  await expect(popup.getByRole('status')).toHaveText('Место сохранено');
+  await expect(popup.getByRole('link',{name:'Открыть сохранённые'})).toBeInViewport();
   await popup.getByRole('button',{name:'Закрыть выноску'}).tap();
   await expect(popup).toHaveCount(0);
   await expect(page.locator('#scenario-save')).toBeEnabled();

@@ -106,8 +106,9 @@
   grid-template-columns:repeat(2,minmax(0,1fr));
   margin:var(--space-3) 0 0;
 }
+.explorer-metric { display:flex; flex-direction:column; gap:var(--space-1); }
 .explorer-metric dt { color:var(--palette-linen-muted); font-size:.75rem; line-height:1.42; }
-.explorer-metric dd { margin:var(--space-1) 0 0; font:600 1rem/1.33 var(--font-body); font-variant-numeric:tabular-nums; }
+.explorer-metric dd { margin:auto 0 0; font:600 1rem/1.33 var(--font-body); font-variant-numeric:tabular-nums; }
 .explorer-reliability > summary,.explorer-method > summary {
   display:flex;
   align-items:center;

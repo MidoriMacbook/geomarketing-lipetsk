@@ -66,6 +66,13 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
      : Math.max(112, Math.floor((available + 24) * .45));
     element.style.setProperty('--inspection-max-height', height + 'px');
    }
+   if(!compact.querySelector('#map-inspection-context:not([hidden]), .map-inspection-more:not([hidden])')) {
+    const feedback = compact.querySelector('.place-save-feedback > a:not([hidden]), .place-save-feedback > p:not(:empty)');
+    if(feedback) {
+     const group = feedback.parentElement.getBoundingClientRect(), clip = compact.getBoundingClientRect();
+     if(group.bottom > clip.bottom) compact.scrollTop += group.bottom - clip.bottom;
+    }
+   }
    if(!firstDock)return;
    const mapRect = map.getContainer().getBoundingClientRect();
    const overlay=element.getBoundingClientRect();
@@ -120,7 +127,14 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
    const result=await savePlace(rec,{compare:true,feedback});
    if(!box.isConnected)return;
    save.disabled=false;
-   if(result?.success&&result.saved){save.textContent='Сохранено';save.disabled=true;}
+   if(result?.success&&result.saved){
+    save.textContent='Сохранено';save.disabled=true;
+    if(result.persisted){
+     save.hidden=true;
+     actions.prepend(feedback.element);
+     actions.classList.add('map-inspection-saved');
+    }
+   }
    requestAnimationFrame(keepVisible);
   });
   if(rec.origin==='manual'){
