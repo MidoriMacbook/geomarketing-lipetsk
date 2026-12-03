@@ -1,19 +1,19 @@
 {
-  "candidate": "b13a744d50e3a6089a5cdb39535f02b90da22bec",
+  "candidate": "3ea60f08f50b98b89b66da511c6225edb72e374f",
   "python": 207,
   "javascript": 129,
   "projectValidator": "passed",
   "chromium": {
-    "startTime": "2026-12-03T17:46:20.397Z",
-    "duration": 305727.94299999997,
+    "startTime": "2026-12-03T17:55:42.919Z",
+    "duration": 298932.873,
     "expected": 116,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
   },
   "webkit": {
-    "startTime": "2026-12-03T17:46:20.349Z",
-    "duration": 371398.78500000003,
+    "startTime": "2026-12-03T17:55:41.334Z",
+    "duration": 360599.965,
     "expected": 116,
     "skipped": 0,
     "unexpected": 0,

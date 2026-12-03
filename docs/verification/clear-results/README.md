@@ -1,6 +1,6 @@
 # Приёмка результатов и сохранения мест
 
-Кандидат `b13a744d50e3a6089a5cdb39535f02b90da22bec`, база `b3f27f3c76feb4a326484bc7f977f0f16d116c18`. Мобильные кадры сняты на полной выгрузке от 3 декабря 2026 года, 19:41 МСК, версия `e8dc1707f28f2dab2b456bcb5f5de4ef16ba2eda3f413aea8dd1461326fc2ad7`. [PR № 9 и текущий адрес preview](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/9) · [CI кандидата](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/47166127051) · [Выгрузка](https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/069516f78c81531f3bdffaf21021e97c51caf1a8/city.json)
+Кандидат `3ea60f08f50b98b89b66da511c6225edb72e374f`, база `b3f27f3c76feb4a326484bc7f977f0f16d116c18`. Мобильные кадры сняты на полной выгрузке от 3 декабря 2026 года, 19:41 МСК, версия `e8dc1707f28f2dab2b456bcb5f5de4ef16ba2eda3f413aea8dd1461326fc2ad7`. [PR № 9 и текущий адрес preview](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/9) · [CI кандидата](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/47167884729) · [Выгрузка](https://raw.githubusercontent.com/MidoriMacbook/geomarketing-lipetsk/069516f78c81531f3bdffaf21021e97c51caf1a8/city.json)
 
 | Сценарий | Результат | 375 × 667, WebKit | 390 × 844, Chromium |
 | --- | --- | --- | --- |
@@ -14,6 +14,8 @@
 На публичном HTTPS-preview в Chromium при 390 px пройдены выбор места, запись, переход к сохранённому, перезагрузка и CSV. Прямой запуск на временном туннеле потребовал повторной попытки из-за задержки передачи. [Запись публичного прохода](https-scenario.json)
 
 На итоговом SHA локально прошли 207 Python-тестов, 129 JavaScript-тестов и по 116 браузерных тестов. [Сводка](test-summary.json)
+
+Первый CI выявил гонку в тесте архива. Тест теперь ждёт появления сохранённой записи перед перезагрузкой. [Предыдущий CI](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/47166127051)
 
 Проверки сценарные. Они подтверждают действия, видимость, восстановление записи и реакцию на ошибки. Понимание формулировок участниками и работа на физических телефонах в этот проход остаются открытыми.
 
