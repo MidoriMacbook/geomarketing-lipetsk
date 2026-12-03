@@ -133,6 +133,7 @@ if (header && menu && toggle) {
     const navigate = () => {
       history.pushState(null, '', link.hash);
       if(target.id==='map-title')focusWorkspaceMap();
+      else if(target.id==='area-explorer')document.dispatchEvent(new Event('gm:explorer-open'));
       else {
         if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
         target.focus({ preventScroll:true });

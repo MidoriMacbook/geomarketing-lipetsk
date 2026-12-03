@@ -1,12 +1,11 @@
-import { scoreText, SCORE_NOTE, placeDifference } from './result-format.js';
+import { scoreText, SCORE_NOTE, placeDifference, placeCounts } from './result-format.js';
 import { state } from './state.js';
 import { isAlternative, recommendationLabel, alternativeExplanation } from './place-role.js';
 import { deliverySummary } from './data-delivery.js';
-import { $, fmt, coords, node, button, reveal, setRevealed, motionStagger, cancelRevealsWithin, animateUI, cancelUI, motionReduced, dataDate } from './ui.js';
+import { $, fmt, coords, node, button, reveal, setRevealed, animateUI, cancelUI, motionReduced, dataDate } from './ui.js';
 import { savePlace, updateSaveButtons } from './saved-places.js';
 import { selectMarker, hoverPlace } from './map.js';
 import { updateReportAvailability } from './report.js';
-import { countTo, counterValue, resetCounters } from './counters.js';
 import { qualityBlock, qualitySummary, explanationBlock } from './data-quality.js';
 import { dataReliabilityBlock } from './data-reliability.js';
 import { recommendationBrief, recommendationDecision } from './recommendation-brief.js';
@@ -30,22 +29,19 @@ function expandMobileCard(entry, expanded, animate = false) {
 }
 
 function arrangeMobileCard(entry) {
-  const { body, content, heading, coordinate, metrics, brief, reasons, secondaryActions, actions, save, copy, osm, confirmation, explanation, showOnMap, placeDetails, placeContent, briefDetails } = entry;
+  const { body, content, heading, coordinate, metrics, brief, reasons, difference, secondaryActions, actions, save, copy, osm, confirmation, explanation, showOnMap, placeDetails, placeContent, briefDetails } = entry;
   cancelUI(body);
-  metrics.children[1].querySelector('small').textContent='конкурентов в радиусе';
   if (mobileRecommendations.matches) {
     placeContent.append(coordinate, entry.linkActions);
     entry.linkActions.append(copy, osm);
-    brief.hidden = false;
     briefDetails.append(brief,placeDetails,explanation);
     secondaryActions.prepend(showOnMap);
-    content.append(heading,entry.correctionDelta,metrics,reasons,entry.difference,actions,confirmation,secondaryActions,briefDetails);
+    content.append(heading, metrics, actions, confirmation, entry.correctionDelta, reasons, difference, secondaryActions, briefDetails);
     placeDetails.open = false;
     briefDetails.open = false;
   } else {
-    brief.hidden = false;
     actions.append(save, copy, osm);
-    content.append(heading, coordinate, entry.correctionDelta, metrics, reasons, entry.difference, brief, actions, confirmation, explanation, showOnMap, placeDetails, briefDetails,secondaryActions);
+    content.append(heading, coordinate, entry.correctionDelta, metrics, reasons, difference, brief, actions, confirmation, explanation, showOnMap, placeDetails, briefDetails, secondaryActions);
     placeDetails.open = true;
     briefDetails.open = true;
   }
@@ -132,13 +128,8 @@ export function selectPlace(rank, pan = false, feedback = false) {
 export function showResult(data, { freshCalculation=false, preserveViewport=false } = {}) {
   const newAnalysis = freshCalculation || renderedAnalysisId !== data.analysis_id;
   renderedAnalysisId = data.analysis_id;
-  const previousExpanded = new Map([...mobileCards.values()].map(({ card }) => [card.dataset.counterKey, card.dataset.mobileExpanded === 'true']));
+  const previousExpanded = new Map([...mobileCards.values()].map(({ card }) => [card.dataset.placeKey, card.dataset.mobileExpanded === 'true']));
   const list = $('recommendation-list');
-  const previousValues = new Map([...list.querySelectorAll('.recommendation')].map(card => [
-    card.dataset.counterKey, [...card.querySelectorAll('.score,.place-metrics strong')].map(counterValue)
-  ]));
-  cancelRevealsWithin(list);
-  resetCounters(list);
   if (previewCard) previewPlace(previewCard, +previewCard.dataset.rank, false);
   mobileCards.clear();
   list.replaceChildren();
@@ -175,11 +166,10 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     $('result-empty').querySelector('h3').textContent = 'Подходящих мест не найдено';
     $('result-empty').querySelector('p').textContent = `${summaryText} В области не хватает спроса для рекомендации. Попробуйте другую область или увеличьте её радиус.`;
   }
-  countTo($('kpi-residents'), Math.round(data.stats.residents), { animate: newAnalysis, prefix: '≈\u00a0' });
-  countTo($('kpi-houses'), data.stats.houses, { animate: newAnalysis });
-  countTo($('kpi-competitors'), data.stats.competitors, { animate: newAnalysis });
-  countTo($('kpi-places'), data.recommendations.length, { animate: newAnalysis });
-  if (newAnalysis) ['residents', 'houses', 'competitors', 'places'].forEach(key => animateUI($('kpi-'+key),[{opacity:.45},{opacity:1}],'calculation-kpi',{duration:'fast'}));
+  $('kpi-residents').textContent = `≈ ${fmt(data.stats.residents)}`;
+  $('kpi-houses').textContent = fmt(data.stats.houses);
+  $('kpi-competitors').textContent = fmt(data.stats.competitors);
+  $('kpi-places').textContent = fmt(data.recommendations.length);
   data.recommendations.forEach((rec, index) => {
     const alternative = isAlternative(rec), label = recommendationLabel(rec);
     if (alternative && index === mainCount) list.append(node('h3', 'alternative-results-heading', 'Запасные варианты'));
@@ -187,9 +177,9 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     card.dataset.testid = 'recommendation-card';
     card.dataset.rank = rec.rank;
     if (alternative) card.dataset.placeRole = 'alternative';
-    card.dataset.counterKey = `${rec.lat}:${rec.lng}:${rec.radius_m}`;
-    card.dataset.mobileExpanded = String((!newAnalysis || preserveViewport) && previousExpanded.has(card.dataset.counterKey)
-      ? previousExpanded.get(card.dataset.counterKey) : index === 0);
+    card.dataset.placeKey = `${rec.lat}:${rec.lng}:${rec.radius_m}`;
+    card.dataset.mobileExpanded = String((!newAnalysis || preserveViewport) && previousExpanded.has(card.dataset.placeKey)
+      ? previousExpanded.get(card.dataset.placeKey) : index === 0);
     connectCardPreview(card, rec.rank);
     const body = node('div', 'recommendation-body');
     const clip = node('div', 'recommendation-clip'), content = node('div', 'recommendation-content');
@@ -207,15 +197,19 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     score.setAttribute('aria-label',`${scoreText(rec.score)} — ${SCORE_NOTE}`);
     const rankLabel = node('span', 'rank', rec.rank);
     if (alternative) rankLabel.setAttribute('aria-hidden', 'true');
-    toggle.append(rankLabel, node('span', 'mobile-rec-name', !alternative && index === 0 ? 'Лучшее место' : label),score,node('span','mobile-rec-difference',`≈ ${fmt(rec.residents_in_radius)} жителей · ${fmt(rec.competitors_in_radius)} конкурентов`));
+    const counts = placeCounts(rec);
+    toggle.append(rankLabel, node('span', 'mobile-rec-name', !alternative && index === 0 ? 'Лучшее место' : label),
+      score, node('span', 'mobile-rec-difference', `≈ ${counts.residents} · ${counts.competitors}`));
     const weaker=!alternative&&Number.isFinite(rec.score)&&rec.score>=0&&Math.round(rec.score*100)<40;
     if(weaker)toggle.append(node('span','place-strength','слабее лучшего'));
-    const reasons=node('section','mobile-reasons decision-reasons'),reasonList=node('ul');
-    reasons.append(node('h3','','Почему это место'),node('p','decision-headline',weaker?'Заметно слабее лучшего места':recommendationBrief(rec).demand),reasonList);
-    // Население уже показано крупно в метриках: это та же фактическая причина,
-    // а не второй экземпляр числа в списке. Остальные причины — максимум две.
-    decision.reasons.filter(text=>!text.startsWith('≈ ')).forEach(text=>reasonList.append(node('li','',text)));
-    const previous = previousValues.get(card.dataset.counterKey) || [];
+    const reasons = node('section', 'mobile-reasons decision-reasons');
+    reasons.hidden = alternative;
+    if (!alternative) {
+      const reasonList = node('ul');
+      reasons.append(node('h3', '', 'Почему это место'), node('p', 'decision-headline',
+        weaker ? 'Заметно слабее лучшего места' : recommendationBrief(rec).demand), reasonList);
+      for (const reason of decision.reasons.filter(text => !text.startsWith('≈ '))) reasonList.append(node('li', '', reason));
+    }
     const heading = node('div', 'place-title'), select = button(label, 'place-select', () => selectPlace(rec.rank));
     select.setAttribute('aria-pressed', rec.rank === state.selectedRank);
     select.setAttribute('aria-label', `Показать ${label.toLocaleLowerCase('ru-RU')} на карте`);
@@ -228,8 +222,8 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     const coordinate = node('p', 'coords', coords(rec));
     if (!index)coordinate.id = 'coords';
     const metrics = node('div', 'place-metrics'), people = node('div'), competition = node('div');
-    people.append(node('strong', '', `≈ ${fmt(rec.residents_in_radius)}`), node('small', '', `жителей в ${fmt(rec.radius_m)} м`));
-    competition.append(node('strong', '', fmt(rec.competitors_in_radius)), node('small', '', 'конкурентов в радиусе'));
+    people.append(node('strong', '', `≈ ${fmt(rec.residents_in_radius)}`), node('small', '', `Жители в радиусе ${fmt(rec.radius_m)} м`));
+    competition.append(node('strong', '', fmt(rec.competitors_in_radius)), node('small', '', 'Конкуренты в радиусе'));
     metrics.append(people, competition);
     const showOnMap = button('Показать на карте', 'button secondary mobile-show-place', () => {
       selectPlace(rec.rank, false);
@@ -291,7 +285,8 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     const savedId=`${data.analysis_id}:${rec.rank}`;if(state.saved.some(item=>item.id===savedId))card.dataset.savedFeedbackId=savedId;
     card.append(toggle, body);
     const comparisonText = alternative ? alternativeExplanation(rec, data.recommendations) : placeDifference(rec);
-    const difference = node('p', 'place-difference', comparisonText);
+    const difference = node('p', 'place-difference', alternative && comparisonText
+      ? `Добавлен после основного отбора по расстоянию и охвату. ${comparisonText}` : comparisonText);
     difference.hidden = !comparisonText;
     if (!alternative) difference.title='Доля общих жителей рассчитана от жителей в радиусе этого места.';
     const correctionDelta = node('p', 'correction-delta');
@@ -313,10 +308,6 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     mobileCards.set(rec.rank, entry);
     arrangeMobileCard(entry);
     list.append(card);
-    countTo(heading.querySelector('.score'), Math.round(rec.score * 100), { animate: newAnalysis, suffix: ' из 100', from: previous[0] });
-    countTo(people.querySelector('strong'), Math.round(rec.residents_in_radius), { animate: newAnalysis, prefix: '≈ ', from: previous[1] });
-    countTo(competition.querySelector('strong'), rec.competitors_in_radius, { animate: newAnalysis, from: previous[2] });
-    if (newAnalysis) animateUI(card,[{opacity:0,transform:'translateY(var(--motion-distance-small))'},{opacity:1,transform:'translateY(0)'}],'calculation-result',{delay:motionStagger()*(3+index*2/3),duration:'workspace',easing:'emphasized'});
   });
   updateSaveButtons();
   $('kpi-business').textContent = data.business_name;
@@ -338,8 +329,10 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
   const summary = `${state.openedScenarioId ? 'Сохранённый расчёт · ' : ''}${quality.source} · ${quality.freshness} · ${quality.completeness}`;
   if ($('trust-summary')) {
     $('trust-summary').dataset.resultSummary = summary;
-    const date=dataDate(data);
-    const compact=data.source==='demo'?'Демонстрационные данные':`OpenStreetMap · ${date?'обновлено '+new Date(date).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'}):'дата неизвестна'}`;
+    const fetched = data.data_delivery?.fetched_at;
+    const date = Number.isFinite(fetched) && fetched > 0 ? fetched * 1000 : dataDate(data);
+    const compact = data.source === 'demo' ? 'Демонстрационные данные' :
+      `OpenStreetMap · ${date ? new Date(date).toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' }) : 'дата неизвестна'}`;
     $('trust-summary').dataset.compactSummary=compact;
     $('trust-summary').textContent = compact;
     $('trust-summary').title=summary;

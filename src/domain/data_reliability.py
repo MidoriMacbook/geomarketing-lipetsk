@@ -1,8 +1,6 @@
 """Полнота разметки OSM по одной проверенной городской выгрузке."""
-from math import fsum
-
 from src.config import OSM_RELIABILITY_MIN_CITY_OBJECTS, OSM_RELIABILITY_THRESHOLDS
-from src.domain.city_data import in_circle
+from src.domain.city_data import estimate_area_residents, in_circle
 from src.domain.provenance import COMPETITOR_TEXT_LIMITS
 from src.utils.geo import in_lipetsk_bounds
 
@@ -102,7 +100,7 @@ def assess_data_reliability(bundle, area, business):
     grocery_indices = [index for index, row in enumerate(bundle['competitors']['grocery'])
                        if in_circle(row, area)]
     groceries = len(grocery_indices)
-    residents = fsum(row[2] for row in bundle['houses'] if in_circle(row, area))
+    residents = estimate_area_residents(bundle['houses'], area)
     city_indices = [index for index, (lat, lng) in enumerate(rows) if in_lipetsk_bounds(lat, lng)]
     city_records = _records_at(provenance.get(business), city_indices)
     grocery_records = _records_at(provenance.get('grocery'), grocery_indices)

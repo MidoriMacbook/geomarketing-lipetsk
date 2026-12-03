@@ -1,4 +1,9 @@
 import {test,expect} from '@playwright/test';
+
+test.beforeEach(async({page,baseURL})=>{
+ await page.route('**/*',route=>new URL(route.request().url()).origin===baseURL?route.continue():route.abort());
+});
+
 for(const [width,height] of [[375,667],[390,844],[768,1024]]){
  test.describe(`${width}×${height}`,()=>{
   test.use({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
@@ -7,6 +12,11 @@ for(const [width,height] of [[375,667],[390,844],[768,1024]]){
    await expect(page.locator('.hero-city')).toHaveCount(0);
    if(width===375)expect(await page.locator('.editorial-hero').evaluate(el=>el.getBoundingClientRect().height)).toBeLessThanOrEqual(height*.7);
    await page.locator('#hero-map-link').tap();
+   if(width<=600){
+    await expect(page.locator('#mobile-settings-dialog')).toBeVisible();
+    await page.locator('#run').tap();
+    await expect(page.locator('#map-title')).toBeFocused();
+   }
    const layers=page.locator(width<=600?'.mobile-map-layers':'#map-title');
    await layers.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
    const top=await layers.boundingBox(),header=await page.locator('#site-header').boundingBox();

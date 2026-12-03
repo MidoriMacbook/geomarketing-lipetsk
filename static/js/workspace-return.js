@@ -15,7 +15,7 @@ export function initWorkspaceReturn(){
   const appeared=context.hidden&&!!text;
   context.textContent=text;context.title=text;context.hidden=!text;
   link.querySelector('span').textContent=text?'Вернуться к карте':'Найти места';
-  link.href=text?'#map-title':'#workspace';
+  link.href=text?'#map-title':'#settings';
   if(text)link.setAttribute('aria-describedby',context.id);else link.removeAttribute('aria-describedby');
   if(appeared)animateUI(context,[{opacity:0},{opacity:1}],'workspace-return',{duration:'fast'});
  }

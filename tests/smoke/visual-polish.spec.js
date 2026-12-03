@@ -24,15 +24,35 @@ test('название помещается, а точка отделена от
  }
 });
 
-test('знак приблизительного числа сохраняется при повторе счётчика',async({page})=>{
- await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
- const residents=page.locator('#kpi-residents');await residents.scrollIntoViewIfNeeded();
- await expect(residents).toHaveText('≈\u00a05\u00a0100');
- await page.locator('[data-kpi=residents] .kpi-replay').click();
- await expect(residents.locator('.counter-visual')).toHaveAttribute('data-display',/^≈\u00a0/);
- await expect(residents).not.toHaveClass(/is-counting/);
- await expect(residents.locator('.counter-visual')).toHaveAttribute('data-display','≈\u00a05\u00a0100');
- await expect(page.locator('[data-kpi=residents]>span').first()).toHaveText('Жителей в области');
+test('показатели сразу равны значениям расчёта при включённом движении',async({page})=>{
+ const request=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/calculate');
+ await page.goto('/');
+ const data=await (await request).json();
+ await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+ const residents=page.locator('#kpi-residents');
+ const format=value=>Math.round(value).toLocaleString('ru-RU');
+ await expect(residents).toHaveText(`≈ ${format(data.stats.residents)}`);
+ const cards=page.getByTestId('recommendation-card');
+ await expect(cards.locator('.place-metrics>div:first-child strong')).toHaveText(
+  data.recommendations.map(place=>`≈ ${format(place.residents_in_radius)}`));
+ await expect(cards.locator('.place-metrics>div:last-child strong')).toHaveText(
+  data.recommendations.map(place=>format(place.competitors_in_radius)));
+ await expect(cards.locator('.score')).toHaveText(data.recommendations.map(place=>`${Math.round(place.score*100)} из 100`));
+ await expect(page.locator('.counter-visual')).toHaveCount(0);
+});
+
+test('смещение подсветки на обложке не расширяет страницу при смене ширины',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('/');
+ await page.locator('#hero-motion-root[data-hero-ready]').waitFor({state:'attached'});
+ const light=page.locator('.hero-pointer-light');
+ await page.mouse.move(1320,330);
+ await expect(light).toHaveAttribute('style',/translate\(/);
+ for(const [width,height] of [[390,844],[844,390],[390,844],[320,568]]){
+  await page.setViewportSize({width,height});
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+  if(width<=600)await expect(light).toBeHidden();
+ }
 });
 
 test('схема и действие доступны с отключённым движением',async({page})=>{
@@ -42,9 +62,9 @@ test('схема и действие доступны с отключённым 
   await expect(page.locator('#hero-map-link')).toBeVisible();
   await expect(page.locator('.atlas-place-pin')).toBeVisible();
   await expect(page.locator('.hero-route-mask')).toHaveCSS('animation-name','none');
-  const boxes=await page.locator('.hero-steps article').evaluateAll(items=>items.map(item=>item.getBoundingClientRect().width));
-  expect(boxes).toHaveLength(3);
-  expect(Math.max(...boxes)-Math.min(...boxes)).toBeLessThan(1);
+  await expect(page.locator('#hero a[href="#area-explorer"]')).toBeVisible();
+  await expect(page.locator('#hero-map-link')).toHaveAttribute('href','#settings');
+  await expect(page.locator('.hero-steps article')).toHaveCount(0);
  }
 });
 

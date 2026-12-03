@@ -1,4 +1,9 @@
 import {test,expect} from '@playwright/test';
+
+test.beforeEach(async({page,baseURL})=>{
+ await page.route('**/*',route=>new URL(route.request().url()).origin===baseURL?route.continue():route.abort());
+});
+
 for(const [width,height] of [[320,667],[375,667],[390,844]])test.describe(`${width}`,()=>{
  test.use({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  test('карта не оставляет резерв в потоке после раскрытия и скрытия',async({page})=>{
@@ -13,7 +18,7 @@ for(const [width,height] of [[320,667],[375,667],[390,844]])test.describe(`${wid
   await expect(sheet).toHaveAttribute('data-sheet-active','true');await check();
   await page.locator('.sheet-handle').tap();await expect(sheet).toHaveAttribute('data-snap','expanded');await check();
   await page.locator('.sheet-close').tap();await expect(sheet).toHaveAttribute('data-snap','peek');await check();
-  await page.locator('#trust-details-link').tap();await page.getByRole('button',{name:'Закрыть сведения о данных'}).tap();await check();
+  await page.locator('#trust-summary').tap();await page.getByRole('button',{name:'Закрыть сведения о данных'}).tap();await check();
   await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
   await expect(sheet).toHaveAttribute('data-sheet-active','false');
   await expect.poll(()=>page.evaluate(()=>document.documentElement.style.getPropertyValue('--results-inset'))).toBe('0px');await check();
