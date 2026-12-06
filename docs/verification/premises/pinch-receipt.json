@@ -1,0 +1,9 @@
+{
+  "browser": "Chromium CDP",
+  "width": 390,
+  "recommendationDistanceBefore": 224.49092386569095,
+  "recommendationDistanceAfter": 898.0190383190333,
+  "pinsAfterPinch": 0,
+  "pinsAfterTap": 1,
+  "preservedPickingDuringPinch": true
+}
