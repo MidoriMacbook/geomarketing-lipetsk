@@ -211,7 +211,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     const calculating = phase === 'calculating' || phase === 'refreshing';
     title.textContent = point ? 'Ваше помещение' : 'Укажите помещение';
     pick.textContent = point ? 'Переставить пин на карте' : 'Выбрать на карте';
-    methods.hidden = !current || correctionMode();
+    methods.hidden = !current || correctionMode() || compare;
     settings.hidden = current || calculating || Boolean(snapshot);
     retry.hidden = phase !== 'error' || state.activeRequest !== null || Boolean(snapshot);
     context.hidden = !data;
@@ -261,7 +261,12 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
       output.append(node('p', 'premises-note', 'Оценка этой точки недоступна для сохранения. Можно изменить место или повторить расчёт.'));
       if (current && !calculating) actions.append(button('Повторить расчёт', secondary, () => $('run').click()));
     }
-    if (canCompare()) actions.append(button('Сравнить с рекомендацией', secondary, () => { compare = true; render()?.focus({ preventScroll: true }); }));
+    if (canCompare()) actions.append(button('Сравнить с рекомендацией', secondary, () => {
+      setPicking(false);
+      showForm(false);
+      compare = true;
+      render()?.focus({ preventScroll: true });
+    }));
     if (result && !view.data.recommendations.length) output.append(node('p', 'hint', 'В этом расчёте нет мест для сравнения.'));
     if (result && view.data === state.current && !calculating && !correctionMode()) saveButton(result, actions);
     else output.append(actions);

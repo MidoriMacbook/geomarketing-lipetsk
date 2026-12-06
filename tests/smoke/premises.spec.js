@@ -26,6 +26,9 @@ for (const width of [320, 375, 390, 1440]) {
     await panel.getByRole('button', { name: 'Сравнить с рекомендацией' }).click();
     await expect(panel.getByRole('table')).toContainText('Ваше помещение');
     await expect(panel.getByRole('table')).toContainText('Место 1');
+    await expect.poll(async () => panel.getByRole('table').evaluate(table =>
+      table.getBoundingClientRect().right <= table.closest('.premises').getBoundingClientRect().right
+    )).toBe(true);
     const pair = panel.getByLabel('Место для сравнения');
     const second = await pair.locator('option').nth(1).textContent();
     await pair.selectOption({ index: 1 });

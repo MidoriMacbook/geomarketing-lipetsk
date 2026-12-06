@@ -71,6 +71,7 @@
 .premises #premises-recommendation { max-width: 24rem; width: 100%; min-height: 44px; }
 .premises-table {
   width: 100%;
+  min-width: 0;
   table-layout: fixed;
   border-collapse: collapse;
   margin-block: var(--space-2);
@@ -84,6 +85,7 @@
   overflow-wrap: anywhere;
 }
 .premises-table thead th { background: var(--color-surface); }
+.premises-table th { position: static; }
 .premises-table :is(td, th):first-child { width: 36%; }
 .premises-differences { margin: var(--space-2) 0; padding-inline-start: var(--space-4); font-size: var(--text-sm); }
 #map.is-picking-premises { cursor: crosshair !important; }
