@@ -15,6 +15,7 @@ import { cancelRequest, fetchCatalog, fetchCalculation, beginCatalogRequest, beg
 import { initCorrections } from './corrections.js';
 import { isAlternative } from './place-role.js';
 import { initAreaExplorer } from './area-explorer.js';
+import { initPremises } from './premises.js';
 
 
 function bootstrap() {
@@ -33,7 +34,7 @@ function bootstrap() {
     $(id).dispatchEvent(new Event('input', { bubbles: true }));
     return false;
   };
-  let correctionPending = false;
+  let correctionPending = false, previousCorrectionMode = false, premises;
   const corrections = initCorrections({
     isAvailable: () => Boolean(state.current && !state.activeRequest && $('map').classList.contains('leaflet-container')
       && ($('district').value !== 'custom' || state.customPoint)
@@ -48,7 +49,13 @@ function bootstrap() {
       return fetchCalculation(params, signal, value, { includeAlternatives });
     },
     onEnter: options => beginMapCorrections({ preserveViewport: options.preserveViewport || Boolean(state.openedScenarioId) }),
-    onMap: updateCorrectionMap,
+    onMap(view) {
+      updateCorrectionMap(view);
+      if (Boolean(view.mode) !== previousCorrectionMode) {
+        previousCorrectionMode = Boolean(view.mode);
+        premises?.correctionChanged(previousCorrectionMode);
+      }
+    },
     onPending(pending) {
       correctionPending = pending;
       updateNetworkAvailability();
@@ -425,6 +432,23 @@ function bootstrap() {
     if (analysis.analysis_id === state.current?.analysis_id) corrections.markSaved(analysis.correction_context?.applied);
   });
   initScenarios();
+  premises = initPremises({
+    canUse: () => Boolean(state.current && !state.activeRequest
+      && ($('district').value !== 'custom' || state.customPoint)
+      && requestParams().toString() === state.currentRequestKey),
+    correctionMode: () => corrections.editing,
+    prepareCustomArea(point) {
+      if (!approveLeaveCorrections()) return false;
+      $('district').value = 'custom';
+      state.customPoint = [point.lat, point.lng];
+      $('district').dispatchEvent(new Event('input', { bubbles: true }));
+      rememberForm();
+      resetSelection({ preserveResult: true });
+      updateCustomUI({ chooseCenter: false });
+      $('custom-hint').textContent = `Центр выбран: ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}. Нажмите «Найти места».`;
+      return true;
+    },
+  });
   configureMap({
     resetSelection: () => {
       if (!approveLeaveCorrections()) return false;
@@ -432,6 +456,7 @@ function bootstrap() {
     },
     selectPlace,
     correctionTap: point => corrections.mapTap(point),
+    premisesTap: point => premises.mapTap(point),
     removeCompetitor: (point, colocated, opener) => corrections.removePoint(point, colocated, opener),
   });
   loadSaved();

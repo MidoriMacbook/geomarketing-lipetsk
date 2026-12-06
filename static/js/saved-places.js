@@ -1,5 +1,5 @@
 import { scoreText } from './result-format.js';
-import { manualPlaceId, placeLabel } from './map-analysis.js';
+import { isPremises, manualPlaceId, placeLabel } from './map-analysis.js';
 import { isAlternative, recommendationLabel, validPlaceRole } from './place-role.js';
 import { state } from './state.js';
 import { $, fmt, coords, distance, STORAGE_KEY, node, button, dateText, sourceText, storageStatus, dataDate, reveal, animateUI, exitSnapshot, setRevealed } from './ui.js';
@@ -30,6 +30,7 @@ export function readSaved() {
     if (!Array.isArray(values) || values.length > 12 || !values.every(validSaved) || new Set(values.map(i => i.id)).size !== values.length) throw new Error('invalid');
     return values.map(item=>{
       const clean={...item,recommendation:{...item.recommendation}};
+      if (!isPremises(clean.recommendation)) delete clean.recommendation.premises;
       if ('data_quality' in clean&&!checkedQuality(clean.data_quality))delete clean.data_quality;
       if (!validNetworkWeight(clean.network_weight)) delete clean.network_weight;
       if ('explanation' in clean.recommendation&&!checkedExplanation(clean.recommendation.explanation))delete clean.recommendation.explanation;
@@ -61,13 +62,14 @@ export function loadSaved() {
   }
 }
 
-export async function mutateSaved(mutate, allowRepair = false, removedId = null) {
+export async function mutateSaved(mutate, allowRepair = false, removedId = null, announce = true) {
   // Web Locks упорядочивают чтение, изменение и запись между вкладками одного origin.
   let persisted = false;
   try {
     if (!navigator.locks?.request) {
-      storageStatus('В этом браузере согласованное сохранение недоступно. Изменения не сохранены. Используйте актуальный браузер и защищённое соединение.');
-      return { success:false, persisted:false };
+      const message = 'В этом браузере согласованное сохранение недоступно. Изменения не сохранены. Используйте актуальный браузер и защищённое соединение.';
+      if (announce) storageStatus(message);
+      return { success:false, persisted:false, message };
     }
     return await navigator.locks.request(`${STORAGE_KEY}.write`, async () => {
       let latest;
@@ -90,17 +92,19 @@ export async function mutateSaved(mutate, allowRepair = false, removedId = null)
       state.repairStorageRaw = null;
       renderSaved();
       updateSaveButtons(!!result.next);
-      storageStatus(cleanupFailed ? 'Место удалено. Не удалось очистить его проверку; данные проверки сохранены в браузере.' : result.message);
-      return { success:true, persisted, cleanupFailed };
+      const message = cleanupFailed ? 'Место удалено. Не удалось очистить его проверку; данные проверки сохранены в браузере.' : result.message;
+      if (announce) storageStatus(message);
+      return { success:true, persisted, cleanupFailed, message };
     });
   }
   catch (error) {
-    storageStatus(persisted ? 'Изменения сохранены. Не удалось обновить отображение; обновите страницу.' : error.message === 'invalid' ? 'Сохранённые данные повреждены. Изменения не сохранены. Обновите страницу, чтобы проверить запись.' : 'Хранилище браузера недоступно. Изменения не сохранены. Попробуйте другой браузер или разрешите хранение данных сайта.');
-    return { success:false, persisted };
+    const message = persisted ? 'Изменения сохранены. Не удалось обновить отображение; обновите страницу.' : error.message === 'invalid' ? 'Сохранённые данные повреждены. Изменения не сохранены. Обновите страницу, чтобы проверить запись.' : 'Хранилище браузера недоступно. Изменения не сохранены. Попробуйте другой браузер или разрешите хранение данных сайта.';
+    if (announce) storageStatus(message);
+    return { success:false, persisted, message };
   }
 }
 
-export async function savePlace(rec, {compare=false}={}) {
+export async function savePlace(rec, {compare=false, announce=true}={}) {
   if (!state.current) return;
   // Фиксируем расчёт до ожидания блокировки: за это время фильтры и ответы могут измениться.
   const id = rec.origin==='manual'?manualPlaceId(state.current.analysis_id,rec):`${state.current.analysis_id}:${rec.rank}`;
@@ -139,7 +143,7 @@ export async function savePlace(rec, {compare=false}={}) {
       item],
       message: 'Место сохранено в этом браузере.'
     };
-  }, true);
+  }, true, null, announce);
   const saved=state.saved.some(p=>p.id===id);
   if(result.success&&saved&&compare&&state.comparison.size<3){state.comparison.add(id);renderSaved();}
   return {...result,saved,id};
@@ -186,6 +190,7 @@ export function renderSaved() {
     card.dataset.savedId = item.id;
     card.append(node('h3', '', `${item.business_name} · ${placeLabel(rec)}`), node('p', '', item.district_name));
     card.append(node('p', 'saved-stats', `≈ ${fmt(rec.residents_in_radius)} жителей · ${fmt(rec.competitors_in_radius)} конкурентов в ${fmt(rec.radius_m)} м`));
+    if (isPremises(rec) && rec.premises.partial_residents) card.append(node('p', 'hint', 'Часть радиуса выходит за границу выборки домов.'));
     card.append(node('p','saved-score',`${scoreText(rec.score)} — только внутри своего расчёта`));
     const metadata=node('details','saved-metadata');
     metadata.append(node('summary','','Координаты и даты'),node('p','',coords(rec)),
@@ -215,7 +220,7 @@ export function renderSaved() {
     }), false, item.id));
     remove.setAttribute('aria-label', `Удалить ${item.business_name}, ${placeLabel(rec)}`);
     actions.append(label, remove);
-    if (isAlternative(rec)) {
+    if (isAlternative(rec) || rec.origin === 'manual') {
       const open = button('Открыть на карте', 'button secondary', () => {
         document.dispatchEvent(new CustomEvent('gm:saved-place-open', { detail: { item } }));
       });
@@ -238,6 +243,17 @@ export function renderSaved() {
   }
   renderComparison();
   updateReportAvailability();
+}
+
+export function focusSavedPlace(id) {
+  const card = [...$('saved-list').children].find(item => item.dataset.savedId === id);
+  if (!card) return;
+  const disclosure = card.closest('.mobile-secondary-details');
+  if (disclosure) disclosure.open = true;
+  const title = card.querySelector('h3');
+  title.tabIndex = -1;
+  title.focus({ preventScroll: true });
+  card.scrollIntoView({ block: 'center', behavior: 'instant' });
 }
 
 export function comparisonRows() {
@@ -273,6 +289,22 @@ export function renderComparison() {
 
 const compactComparison=matchMedia('(max-width:600px)');
 let comparisonHead;
+export const placeComparisonMetrics = [
+  ['Жителей ≈', rec => fmt(rec.residents_in_radius)],
+  ['Конкуренты в радиусе', rec => fmt(rec.competitors_in_radius)],
+  ['Радиус', rec => `${fmt(rec.radius_m)}\u00a0м`],
+  ['Ближайший конкурент', rec => distance(rec.nearest_competitor_m)],
+  ['Балл из 100', rec => scoreText(rec.score)],
+];
+
+export function appendComparisonRows(body, items, fields) {
+  for (const [title, value] of fields) {
+    const row = node('tr'), name = node('th', '', title);
+    name.scope = 'row';
+    row.append(name, ...items.map(item => node('td', '', value(item))));
+    body.append(row);
+  }
+}
 function fillComparison(rows){
   const table=$('comparison').querySelector('table'),head=table.tHead,body=table.tBodies[0];
   const showWeights=rows.some(item=>validNetworkWeight(item.network_weight));
@@ -291,19 +323,14 @@ function fillComparison(rows){
     header.append(cell);
   }
   head.replaceChildren(header);body.replaceChildren();
+  const [residents, competitors, radius, nearest, score] = placeComparisonMetrics.map(([name, value]) => [name, item => value(item.recommendation)]);
   const fields=[
-    ['Жителей ≈',item=>fmt(item.recommendation.residents_in_radius)],
-    ['Конкуренты в радиусе',item=>fmt(item.recommendation.competitors_in_radius)],
+    residents, competitors,
     ...(showWeights?[['Вес сетей',networkWeightText]]:[]),
-    ['Радиус',item=>`${fmt(item.recommendation.radius_m)}\u00a0м`],
-    ['Ближайший конкурент',item=>distance(item.recommendation.nearest_competitor_m)],
-    ['Балл из 100',item=>scoreText(item.recommendation.score)],
+    radius, nearest, score,
     ['Дата данных',item=>dateText(item.data_date)],
     ['Категория',item=>item.business_name],['Область',item=>item.district_name]
   ];
-  for(const [title,value] of fields){
-    const row=node('tr'),name=node('th','',title);name.scope='row';row.append(name);
-    rows.forEach(item=>row.append(node('td','',value(item))));body.append(row);
-  }
+  appendComparisonRows(body, rows, fields);
 }
 compactComparison.addEventListener('change',()=>fillComparison(comparisonRows()));

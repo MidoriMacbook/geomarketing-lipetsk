@@ -4,11 +4,12 @@ const countLabel = (value, units) => {
   const count = Math.round(value);
   return `${count.toLocaleString('ru-RU')} ${units[countPlural.select(count)] || units.many}`;
 };
+export const competitorCountText = value => countLabel(value, { one: 'конкурент', few: 'конкурента', many: 'конкурентов' });
 
 export function placeCounts(rec) {
   return {
     residents: countLabel(rec.residents_in_radius, { one: 'житель', few: 'жителя', many: 'жителей' }),
-    competitors: countLabel(rec.competitors_in_radius, { one: 'конкурент', few: 'конкурента', many: 'конкурентов' }),
+    competitors: competitorCountText(rec.competitors_in_radius),
   };
 }
 
