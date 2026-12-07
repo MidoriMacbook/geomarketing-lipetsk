@@ -1,0 +1,25 @@
+{
+  "width": 375,
+  "engine": "WebKit",
+  "picked": "Место 1 · оценка",
+  "data": {
+    "checked_at": 1796649739.351961,
+    "fetched_at": 1796559439.4354534,
+    "interval_hours": 24,
+    "mode": "daily",
+    "status": "current",
+    "version": "5977364e4deea67fcf0fd9b8df07580cf70476d3adff09301b2570c46efe9cbe"
+  },
+  "overviewVersion": "5977364e4deea67fcf0fd9b8df07580cf70476d3adff09301b2570c46efe9cbe",
+  "zeroText": "Зоомагазин\n\n0 · В OSM не отмечены точки. Заведения могли остаться без отметок.\n\nСверить заведения\n\nСопоставьте названия и адреса в местном справочнике с отметками OSM. Спорные адреса проверьте на месте.\n\nОткрыть расчёт",
+  "unavailableDistinguished": true,
+  "savedId": "9588aa9f-38df-417c-a405-91e0f2fa2634:1",
+  "coordinates": [
+    52.611131134524356,
+    39.58354558601603
+  ],
+  "csv": "geomarketing-lipetsk-2026-12-07.csv",
+  "recordMatchesCSV": true,
+  "recordSurvivedReload": true,
+  "nonSimulated503": []
+}

@@ -1,0 +1,36 @@
+{
+  "release": "e4cda0ae1dfcdd28eaa48b5c21e54e373b3426ba",
+  "healthHTTP": 200,
+  "health": "ok",
+  "og": "https://geomarketing-lipetsk.onrender.com/static/assets/og-image.png",
+  "ogHTTP": 200,
+  "width": 1200,
+  "height": 630,
+  "files": [
+    {
+      "path": "static/index.html",
+      "blob": "4d50f5beb70f3a38fc2e61f8418a7529c9dfb75d",
+      "matches": true
+    },
+    {
+      "path": "static/js/app.js",
+      "blob": "e286487ac2f8726f908e1f90d5d2d9aa5f283ba0",
+      "matches": true
+    },
+    {
+      "path": "static/js/area-explorer.js",
+      "blob": "7968cff6e67b28cee17fa766a24935bb08b00dd9",
+      "matches": true
+    },
+    {
+      "path": "static/js/saved-places.js",
+      "blob": "1e22e35bba14d79a65358cc112ad9ebd90ddef58",
+      "matches": true
+    },
+    {
+      "path": "static/css/palette.css",
+      "blob": "6457c2bfe0509c8a53f37f0d982570897c36e81a",
+      "matches": true
+    }
+  ]
+}
