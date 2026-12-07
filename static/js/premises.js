@@ -3,7 +3,7 @@ import { state } from './state.js';
 import { createMapAnalysis, projectPoint } from './map-analysis.js';
 import { focusPremisesPin, setPremisesPicking, showPremisesPin } from './map.js';
 import { isAlternative, recommendationLabel } from './place-role.js';
-import { appendComparisonRows, focusSavedPlace, placeComparisonMetrics, savePlace } from './saved-places.js';
+import { appendComparisonRows, createSaveFeedback, placeComparisonMetrics, savePlace } from './saved-places.js';
 import { printFieldChecklist } from './report.js';
 import { parsePremisesCoordinates, premisesDifferences, residentsCoverage } from './premises-data.js';
 import { competitorCountText, scoreText } from './result-format.js';
@@ -121,35 +121,25 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     markPoint(pan);
   }
   function saveButton(rec, actions) {
-    const feedback = node('div', 'premises-save-feedback'), message = node('p');
-    message.setAttribute('role', 'status');
-    feedback.append(message);
+    const feedback = createSaveFeedback('Открыть сохранённое место');
+    feedback.element.classList.add('premises-save-feedback');
+    feedback.link.classList.add('button', 'secondary');
     const save = button('Сохранить для проверки', primary, async () => {
       if (view?.rec !== rec || view.data !== state.current) return;
       save.disabled = true;
-      const result = await savePlace(rec, { announce: false });
-      if (!feedback.isConnected) return;
+      const result = await savePlace(rec, { feedback });
+      if (!feedback.element.isConnected) return;
       if (!result?.success || !result.saved) {
-        message.textContent = result?.message || 'Не удалось сохранить место. Повторите попытку.';
         save.disabled = false;
         return;
       }
-      message.textContent = 'Место сохранено';
-      const link = node('a', 'button secondary', 'Открыть сохранённое место');
-      link.href = '#saved-section';
-      link.addEventListener('click', event => {
-        event.preventDefault();
-        history.replaceState(null, '', link.hash);
-        focusSavedPlace(result.id);
-      });
-      feedback.append(link);
       save.hidden = true;
-      link.focus({ preventScroll: true });
-      link.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      feedback.link.focus({ preventScroll: true });
+      feedback.link.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     });
     actions.append(save);
     if (rec) actions.append(button('Открыть чек-лист', secondary, () => printFieldChecklist(view.data, rec)));
-    output.append(actions, feedback);
+    output.append(actions, feedback.element);
   }
   function compareReport(own, actions) {
     const data = view.data;

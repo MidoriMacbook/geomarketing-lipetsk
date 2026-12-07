@@ -106,7 +106,7 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
     }
     async function saveInPopup() {
       await popup.getByRole('button', { name: 'Сохранить', exact: true }).click();
-      await expect(popup.getByRole('status')).toContainText('Сохранено');
+      await expect(popup.getByRole('status')).toHaveText('Место сохранено');
       await popup.getByRole('button', { name: 'Закрыть выноску' }).click();
       await expect(popup).toHaveCount(0);
     }

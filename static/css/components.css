@@ -166,7 +166,6 @@ details[data-workspace-disclosure][open]:not([data-expanded=false])>.workspace-d
 #display-options[open] { border-color:var(--color-choice-accent); }
 #display-options>summary { padding-block:var(--space-2); min-height:var(--size-target); }
 #display-options .group-heading { grid-column:1; padding:0; border:0; font-weight:600; }
-.display-options-meta { grid-column:1; min-width:0; font-size:var(--text-xs); line-height:1.5; color:var(--color-muted); overflow-wrap:anywhere; }
 #display-options .workspace-disclosure-content { padding-inline:var(--line); }
 #display-options .threshold { padding-bottom:var(--space-2); }
 
@@ -176,11 +175,28 @@ details[data-workspace-disclosure][open]:not([data-expanded=false])>.workspace-d
 .recommendation-brief dt { color:var(--color-muted); font-size:var(--text-xs); line-height:1.55; }
 .recommendation-brief dd { min-width:0; margin:0; font-size:var(--text-sm); line-height:1.55; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
 .recommendation-brief dd.nearest { margin:0; color:var(--color-ink); }
-.save-confirmation { min-height:1.55em; margin-top:var(--space-2); color:var(--color-opportunity); font-size:var(--text-xs); line-height:1.55; overflow-wrap:anywhere; }
-.save-confirmation,#comparison-guide-caption { display:grid; grid-template-columns:minmax(0,1fr); }
-.save-confirmation>span,#comparison-guide-caption>span { grid-area:1/1; }
-.confirmation-space,.comparison-caption-space { visibility:hidden; }
-.confirmation-space::before,.comparison-caption-space::before { content:attr(data-text); }
+.place-save-feedback {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:0 var(--space-3);
+  color:var(--palette-ink);
+  font-size:var(--text-sm);
+  line-height:1.45;
+}
+.place-save-feedback > p { margin:0; }
+.place-save-feedback > :not(:empty) { overflow-wrap:anywhere; }
+.place-save-feedback > a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:var(--color-primary);
+  font-weight:600;
+}
+#comparison-guide-caption { display:grid; grid-template-columns:minmax(0,1fr); }
+#comparison-guide-caption>span { grid-area:1/1; }
+.comparison-caption-space { visibility:hidden; }
+.comparison-caption-space::before { content:attr(data-text); }
 .recommendation .decision-reasons { display:block; margin-top:var(--space-3); font-size:var(--text-xs); line-height:1.5; }
 .decision-reasons h3 { margin:0; font-size:inherit; line-height:inherit; font-weight:600; }
 .decision-headline { margin-top:var(--space-1); font-weight:500; }

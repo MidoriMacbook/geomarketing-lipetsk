@@ -211,7 +211,7 @@ function bootstrap() {
     if(item.selection.district==='custom')$('radius').value=String(item.selection.area_radius_m);
     for(const id of ['district','business','radius'])$(id).dispatchEvent(new Event('input',{bubbles:true}));
     rememberForm();
-    $('thr').value=String(item.view.threshold);$('thr-out').textContent=`${item.view.threshold}%`;
+    $('thr').value=String(item.view.threshold);$('thr-out').textContent=String(item.view.threshold);
     updateParams();updateCustomUI();clearPreview();
     state.current=item.analysis;state.selectedRank=item.view.selected_rank;
     state.currentRequestKey=requestParams().toString();state.openedScenarioId=item.id;
@@ -238,6 +238,7 @@ function bootstrap() {
     $('retry-catalog').hidden = true;
     $('catalog-status').hidden = false;
     $('catalog-status').firstChild.textContent = 'Загружаем районы и категории… ';
+    if (!state.catalog) setAnalysisState('initial', 'Загружаем районы и категории…');
     try {
       const data = await fetchCatalog(controller.signal);
       if (data.status !== 'success'||!Array.isArray(data.businesses)||!data.businesses.length||!Array.isArray(data.districts)||!data.districts.length) throw new Error('catalog');
@@ -379,6 +380,7 @@ function bootstrap() {
     if (!event.target.disabled) run(false, event.target.value);
   });
   $('retry-catalog').addEventListener('click', loadCatalog);
+  $('retry-analysis').addEventListener('click', () => state.catalog ? run(false) : loadCatalog());
   $('district').addEventListener('change', () => {
     if (!acceptParameterChange('district')) return;
     resetSelection({preserveResult:true});
@@ -401,7 +403,7 @@ function bootstrap() {
   let raf = null;
   $('thr').addEventListener('input', e => {
     clearKpiFocus();
-    $('thr-out').textContent = `${e.target.value}%`;
+    $('thr-out').textContent = e.target.value;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(drawZones);
   });

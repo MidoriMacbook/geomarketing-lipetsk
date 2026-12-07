@@ -14,7 +14,7 @@ test('видимые подписи входят в доступные имен�
  await expect(page.locator('.sheet-handle')).toHaveAccessibleName(/3 места для проверки.*Показать места/);
  await page.locator('.sheet-handle').click();
  const save=page.getByTestId('save-place').first();
- await expect(save).toHaveAccessibleName(/^Сохранить для сравнения — место 1/);
+ await expect(save).toHaveAccessibleName(/^Сохранить — место 1/);
  await save.click();await expect(save).toHaveAccessibleName(/^В сравнении — место 1/);
  await expect(page.getByTestId('recommendation-card').first().getByRole('heading',{name:'Почему это место',level:3})).toBeVisible();
 });

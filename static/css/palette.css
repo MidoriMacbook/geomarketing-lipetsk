@@ -54,7 +54,7 @@ html[data-source-open=true] body { position:fixed; top:var(--source-scroll-top);
 .settings .step,.hero-steps article:nth-child(2) .atlas-step { background:var(--palette-sky-soft); color:var(--palette-ink); }
 #recommendations .step,.hero-steps article:nth-child(3) .atlas-step { background:var(--palette-pink); color:var(--palette-ink); }
 .city-block.block-1 { fill:var(--palette-linen-line); }
-.map-legend>[aria-pressed=true] { background:var(--panel-fill); color:var(--palette-ink); }
+.map-legend [data-layer][aria-pressed=true] { background:var(--panel-fill); color:var(--palette-ink); }
 .map-legend [data-layer=houses] .layer-sample { background:var(--color-map-house); }
 .map-legend [data-layer=centroids] .layer-sample { background:transparent; border:2px dashed var(--palette-ink); }
 .map-inspection-popup .leaflet-popup-content-wrapper,.map-inspection-popup .leaflet-popup-tip { background:var(--panel-fill); }
@@ -159,7 +159,7 @@ html[data-source-open=true] body { position:fixed; top:var(--source-scroll-top);
 .mobile-map-layers>summary { display:flex; align-items:center; min-height:44px; padding:8px 38px 8px 12px; font-weight:600; font-size:.875rem; }
 .mobile-map-layers>summary::after { inset-inline-end:12px; }
 .mobile-map-layers .map-legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:4px 12px 12px; }
-#map-card .mobile-map-layers .map-legend>button { min-width:0; min-height:44px; white-space:normal; text-align:left; }
+#map-card .mobile-map-layers .map-legend button { min-width:0; min-height:44px; white-space:normal; text-align:left; }
 .mobile-map-layers .map-explain-toggle { grid-column:1/-1; }
 @media (max-width:600px) {
  #mobile-settings-open { min-height:76px; }
@@ -225,3 +225,20 @@ html[data-source-open=true] body { position:fixed; top:var(--source-scroll-top);
  #comparison .comparison-transposed tbody td { text-align:center; }
  #comparison .comparison-transposed thead th:not(:first-child) { text-align:center; }
 }
+
+.map-additional-layers > summary {
+  display:flex;
+  align-items:center;
+  gap:var(--space-2);
+  min-height:44px;
+  padding-inline:var(--space-2);
+  color:var(--palette-ink);
+  font-weight:600;
+  cursor:pointer;
+}
+.map-additional-layers > summary::after,
+.map-additional-layers > summary > .ui-icon { position:static; }
+.mobile-map-layers .map-additional-layers { grid-column:1 / -1; }
+#retry-analysis { min-height:44px; margin-inline-start:auto; }
+html[data-analysis-state=error] #map-card .analysis-bar { height:auto; flex-wrap:wrap; }
+html[data-analysis-state=error] #map-card .analysis-bar p { flex:1 1 11rem; }

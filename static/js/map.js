@@ -345,10 +345,10 @@ export function drawMap(data, { preserveViewport = false } = {}) {
   houseData=data.houses;drawHouses();
   drawCompetitors(data);
   data.centroids.forEach((c,index)=>{
-    const marker=L.marker([c.lat,c.lng],{pane:'centroids',icon:L.divIcon({className:'demand-center',html:'<span aria-hidden="true"></span>',iconSize:[44,44],iconAnchor:[-18,22]}),alt:`Центр спроса ${index+1}`})
-      .bindTooltip(`Центр спроса: ≈ ${fmt(c.residents)} жителей`).addTo(layers.centroids);
+    const marker=L.marker([c.lat,c.lng],{pane:'centroids',icon:L.divIcon({className:'demand-center',html:'<span aria-hidden="true"></span>',iconSize:[44,44],iconAnchor:[-18,22]}),alt:`Скопление жителей ${index+1}`})
+      .bindTooltip(`Скопление жителей: ≈ ${fmt(c.residents)} жителей`).addTo(layers.centroids);
     const open=()=>inspector.openDemand(c,index);marker.on('click',open);
-    const element=marker.getElement();element.setAttribute('role','button');element.setAttribute('aria-label',`Центр спроса ${index+1}`);
+    const element=marker.getElement();element.setAttribute('role','button');element.setAttribute('aria-label',`Скопление жителей ${index+1}`);
     element.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();open();}});
   });
   data.recommendations.forEach(r => {
@@ -714,7 +714,7 @@ export function setMapEmphasis(keys=[],{animate=true}={}) {
 function syncLegend() {
   const active=new Set([...emphasized].map(key=>({zones:'demand',centroids:'demand',recommendations:'places'})[key]||key));
   if(previewRank || (!active.size && state.current?.recommendations?.length))active.add('places');
-  document.querySelectorAll('.map-legend>[data-layer]').forEach(item=>{
+  document.querySelectorAll('.map-legend [data-layer]').forEach(item=>{
     const selected=active.has(item.dataset.layer);item.dataset.active=String(selected);
     const key=item.dataset.layerKey, enabled=preferences[key]!==false||emphasized.has(key);
     item.setAttribute('aria-pressed',String(enabled));
