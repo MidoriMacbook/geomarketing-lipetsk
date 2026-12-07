@@ -1,7 +1,6 @@
 import {createMapAnalysis} from './map-analysis.js';
-import {state} from './state.js';
 import {node,button,fmt,distance,motionReduced} from './ui.js';
-import {savePlace} from './saved-places.js';
+import {createSaveFeedback,savePlace} from './saved-places.js';
 import {scoreText,placeCounts} from './result-format.js';
 import {dataReliabilityBlock} from './data-reliability.js';
 import {isAlternative,recommendationLabel,alternativeExplanation} from './place-role.js';
@@ -67,6 +66,13 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
      : Math.max(112, Math.floor((available + 24) * .45));
     element.style.setProperty('--inspection-max-height', height + 'px');
    }
+   if(!compact.querySelector('#map-inspection-context:not([hidden]), .map-inspection-more:not([hidden])')) {
+    const feedback = compact.querySelector('.place-save-feedback > a:not([hidden]), .place-save-feedback > p:not(:empty)');
+    if(feedback) {
+     const group = feedback.parentElement.getBoundingClientRect(), clip = compact.getBoundingClientRect();
+     if(group.bottom > clip.bottom) compact.scrollTop += group.bottom - clip.bottom;
+    }
+   }
    if(!firstDock)return;
    const mapRect = map.getContainer().getBoundingClientRect();
    const overlay=element.getBoundingClientRect();
@@ -115,14 +121,20 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
  }
  function saveAction(box,rec,label,showDetails){
   const actions=node('div','map-inspection-actions');
-  const feedback=node('p','map-inspection-feedback');feedback.setAttribute('role','status');
+  const feedback=createSaveFeedback();
   const save=button(label,'button primary map-inspection-save',async()=>{
    save.disabled=true;
-   const result=await savePlace(rec,{compare:true});
+   const result=await savePlace(rec,{compare:true,feedback});
    if(!box.isConnected)return;
    save.disabled=false;
-   feedback.textContent=result?.saved?(state.comparison.has(result.id)?'Сохранено и добавлено в сравнение':'Сохранено · в сравнении уже три места'):'Не удалось сохранить. Проверьте сообщение в сохранённых местах.';
-   if(result?.saved){save.textContent='Сохранено';save.disabled=true;}
+   if(result?.success&&result.saved){
+    save.textContent='Сохранено';save.disabled=true;
+    if(result.persisted){
+     save.hidden=true;
+     actions.prepend(feedback.element);
+     actions.classList.add('map-inspection-saved');
+    }
+   }
    requestAnimationFrame(keepVisible);
   });
   if(rec.origin==='manual'){
@@ -131,7 +143,7 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
   const more=button('О месте','button secondary map-place-details',showDetails);
   more.append(node('span','map-details-chevron'));more.lastChild.setAttribute('aria-hidden','true');
   actions.append(save,more);
-  box.append(actions,feedback);
+  box.append(actions,feedback.element);
  }
  function relativeNote(box, content=[]) {
   const note=node('p','map-inspection-note',content.length
@@ -190,7 +202,7 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
   show(rec,box,fromKeyboard);
  }
  function openDemand(center,index){
-  close();const box=card('Центр спроса');box.append(node('p','',`≈ ${fmt(center.residents)} жителей в кластере`));
+  close();const box=card('Скопление жителей');box.append(node('p','',`≈ ${fmt(center.residents)} жителей в этой группе домов`));
   const related=data.recommendations.filter(rec=>rec.cluster_id===index+1);
   if(related.length){box.append(node('p','map-inspection-note','Связанные места для проверки:'));for(const rec of related)box.append(button(`${recommendationLabel(rec)} · ${scoreText(rec.score)}`,'button secondary',()=>{selectRecommendation(rec);openPlace(rec);}));}
   else box.append(node('p','map-inspection-note','В этом кластере нет отдельной рекомендации.'));

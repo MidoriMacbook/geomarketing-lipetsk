@@ -32,7 +32,8 @@ for(const [width,height] of [[320,568],[375,667],[390,844]]){
   const popup=page.locator('.map-inspection');
   await expect(popup).toBeVisible();
   await popup.getByRole('button',{name:'Сохранить',exact:true}).tap();
-  await expect(popup.getByRole('button',{name:'Сохранено',exact:true})).toBeDisabled();
+  await expect(popup.getByRole('status')).toHaveText('Место сохранено');
+  await expect(popup.getByRole('link',{name:'Открыть сохранённые'})).toBeInViewport();
   await popup.getByRole('button',{name:'Закрыть выноску'}).tap();
   await expect(popup).toHaveCount(0);
   await expect(page.locator('#scenario-save')).toBeEnabled();
@@ -49,9 +50,10 @@ test('три места сравниваются с возвратом к выб
  await page.locator('#run').tap();
  await expect(page.locator('#map-title')).toBeFocused();
  const layers=page.locator('.mobile-map-layers');
- await layers.locator('summary').tap();
- await expect(layers.getByRole('button',{name:/Центры спроса/})).toBeVisible();
- await layers.locator('summary').tap();
+ await layers.locator(':scope > summary').tap();
+ await layers.getByText('Дополнительные слои',{exact:true}).tap();
+ await expect(layers.getByRole('button',{name:/Скопления жителей/})).toBeVisible();
+ await layers.locator(':scope > summary').tap();
  await page.locator('#map').evaluate(el=>scrollTo({top:scrollY+el.getBoundingClientRect().top-135,behavior:'instant'}));
  const sheet=page.locator('#recommendations');
  await expect(sheet).toHaveAttribute('data-sheet-active','true');

@@ -227,6 +227,12 @@ function syncProgress() {
 export function setAnalysisState(value, message) {
   document.documentElement.dataset.analysisState = value;
   const busy = value === 'calculating' || value === 'refreshing';
+  const retry = $('retry-analysis');
+  if (retry) {
+    retry.hidden = value !== 'error';
+    if (!retry.hidden) retry.textContent = message?.startsWith('Настройки недоступны')
+      ? 'Повторить загрузку настроек' : 'Повторить расчёт';
+  }
   if ($('recommendation-loading')) $('recommendation-loading').hidden=!busy;
   if ($('recommendations')) $('recommendations').setAttribute('aria-busy',String(busy));
   if ($('result')) $('result').inert=busy;
