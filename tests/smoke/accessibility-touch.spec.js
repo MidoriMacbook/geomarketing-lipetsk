@@ -27,6 +27,7 @@ test('касание ручки двигает панель, а касание �
  await page.locator('#map').evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-135,behavior:'instant'}));
  await expect(page.locator('#recommendations')).toHaveAttribute('data-sheet-active','true');
  const handle=page.locator('.sheet-handle'),sheet=page.locator('#recommendations'),pane=page.locator('.leaflet-map-pane');
+ await expect(sheet).not.toHaveAttribute('data-moving','true');
  const box=await handle.boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const mapTransform=await pane.evaluate(el=>el.style.transform),scroll=await page.evaluate(()=>scrollY);

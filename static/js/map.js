@@ -113,7 +113,8 @@ export function initMap() {
     return;
   }
   map = L.map('map', {
-    zoomControl: false
+    zoomControl: false,
+    trackResize: false
   }).setView([52.6088, 39.5992], 12);
   accessPalette={line:token('--palette-rosewood-deep'),fill:token('--palette-pink')};focusDuration=parseFloat(token('--motion-map-focus'))||400;
   map.attributionControl.setPrefix(false);

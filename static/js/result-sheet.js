@@ -11,8 +11,6 @@ sheet.prepend(controls);
 const handle=controls.querySelector('.sheet-handle'),rail=controls.querySelector('.sheet-rail'),closeButton=controls.querySelector('.sheet-close');
 const scrim=node('button','sheet-scrim');scrim.type='button';scrim.tabIndex=-1;scrim.setAttribute('aria-label','Закрыть результаты');document.body.append(scrim);
 const home=node('div','sheet-home');sheet.before(home);home.append(sheet);
-const notes=[...sheet.querySelectorAll(':scope>.section-note,:scope>.recommendation-data-note')];
-const details=node('details','result-data-details'),summary=node('summary','','Как считаем');details.append(summary,...notes);
 let snap='peek',layout=false,active=false,ready=false,mapVisible=false,drag=null,skipClick=false,lastTapped=null;
 let savedScroll=null,isolation=[],key='',settleTimer=0,readyTimer=0,pending=false;
 const peekHeight=()=>116+Math.max(0,parseFloat(getComputedStyle(sheet).paddingBottom)-16);
@@ -43,10 +41,12 @@ function isolate(on){
  }else if(!on&&isolation.length){for(const [el,value] of isolation)el.inert=value;isolation=[];}
 }
 function settle(){
+ if(drag?.moved)return;
  clearTimeout(settleTimer);delete sheet.dataset.moving;delete sheet.dataset.closing;delete root.dataset.sheetGesture;map.style.removeProperty('--map-gesture-height');
  if(pending){pending=false;document.dispatchEvent(new CustomEvent('gm:sheet-settled',{detail:{active,snap}}));}
 }
 function setSnap(next){
+ if(drag?.moved)return;
  if(snap==='expanded'&&next==='peek')sheet.dataset.closing='true';
  else if(next==='expanded')delete sheet.dataset.closing;
  snap=next;sheet.dataset.snap=snap;active=layout&&ready&&(mapVisible||snap==='expanded');
@@ -71,7 +71,6 @@ function setSnap(next){
  }
 }
 function sync(){
- if(!details.isConnected)document.getElementById('recommendation-list').after(details);
  const large=parseFloat(getComputedStyle(root).fontSize)>22;root.dataset.largeText=String(large);
  const next=mobile.matches&&!large;if(layout!==next)snap='peek';layout=next;setSnap(snap);
 }
@@ -167,7 +166,7 @@ document.addEventListener('gm:settings-open',()=>setSnap('peek'));
 document.addEventListener('gm:leave-results',()=>setSnap('peek'));
 new MutationObserver(()=>{if(root.dataset.analysisState==='error'){clearTimeout(readyTimer);ready=true;controls.querySelector('.sheet-summary').textContent='Расчёт не завершён';setSnap('peek');}}).observe(root,{attributes:true,attributeFilter:['data-analysis-state']});
 window.addEventListener('resize',sync);mobile.addEventListener('change',sync);new ResizeObserver(sync).observe(document.getElementById('site-header'));
-new ResizeObserver(()=>{sheet.style.setProperty('--sheet-offset',`${snap==='peek'?offset():0}px`);syncReserve();}).observe(sheet);
+new ResizeObserver(()=>{if(drag?.moved)return;sheet.style.setProperty('--sheet-offset',`${snap==='peek'?offset():0}px`);syncReserve();}).observe(sheet);
 let fontSize=root.style.fontSize;new MutationObserver(()=>{if(fontSize!==root.style.fontSize){fontSize=root.style.fontSize;sync();}}).observe(root,{attributes:true,attributeFilter:['style']});
 window.addEventListener('beforeprint',()=>{layout=false;setSnap('peek');});window.addEventListener('afterprint',sync);
 matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',()=>{drag=null;delete sheet.dataset.dragging;settle();sync();});
