@@ -17,6 +17,8 @@ test('диагностика включается только по ссылке
  await page.getByRole('button',{name:'Скрыть',exact:true}).tap();
  await requestDefaultCalculation(page);
  await page.locator('#map').evaluate(el=>scrollTo({top:scrollY+el.getBoundingClientRect().top-110,behavior:'instant'}));
+ await expect(page.locator('#recommendations')).toHaveAttribute('data-sheet-active','true');
+ await expect(page.locator('.sheet-handle')).toBeInViewport();
  await page.locator('.sheet-handle').tap();await expect(page.locator('#recommendations')).toHaveAttribute('data-snap','expanded');
  await page.locator('#debug-toggle').tap();await page.getByRole('button',{name:'Обновить',exact:true}).tap();
  await expect(page.locator('#mobile-debug pre')).toContainText('Панель: expanded');

@@ -155,7 +155,7 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
     expect((await current(page)).places.every(place => place.role !== 'alternative')).toBe(true);
 
     await openMobileSection(savedSection);
-    const saved = savedSection.getByTestId('saved-place-open');
+    const saved = savedSection.getByRole('button', {name:/Открыть на карте:.*Запасное место/});
     await expect(saved).toHaveCount(1);
     await saved.click();
     const savedPopup = map.getByRole('region', { name: 'Сохранённое место' });

@@ -210,7 +210,9 @@ export function initMap() {
     onClose:()=>selectMarker(state.selectedRank, false),
     onOpenSaved:()=>selectMarker(null, false),
     onSelectSaved:rec=>selectPlace(rec.rank, true),
-    savedAlternativeIcon:rec=>iconFor(rec.rank, true, rec.role)
+    savedPlaceIcon: rec => rec.origin === 'manual'
+      ? L.divIcon({ className:'map-probe-target', iconSize:[20,20] })
+      : iconFor(rec.rank, true, rec.role)
   });
   document.addEventListener('gm:choose-center',()=>{choosingCenter=true;});
   map.on('click', handleMapClick);

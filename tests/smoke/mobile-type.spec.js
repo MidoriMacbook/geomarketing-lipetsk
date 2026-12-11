@@ -11,7 +11,7 @@ test('шапка и обложка помещаются на узком экра
   const cta=await page.locator('#hero-map-link').boundingBox();expect(cta.y+cta.height).toBeLessThanOrEqual(667);
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
-  const title=await page.locator('#page-title').boundingBox(),slogan=await page.locator('.hero-statement').boundingBox();
+  const title=await page.locator('#page-title').boundingBox(),slogan=await page.locator('#hero-description').boundingBox();
   expect(title.y+title.height).toBeLessThanOrEqual(slogan.y);
  }
 });

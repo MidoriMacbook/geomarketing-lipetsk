@@ -263,14 +263,12 @@ export function renderSaved() {
     }), false, item.id));
     remove.setAttribute('aria-label', `Удалить ${item.business_name}, ${placeLabel(rec)}`);
     actions.append(label, remove);
-    if (isAlternative(rec)) {
-      const open = button('Открыть на карте', 'button secondary', () => {
-        document.dispatchEvent(new CustomEvent('gm:saved-place-open', { detail: { item } }));
-      });
-      open.dataset.testid = 'saved-place-open';
-      open.setAttribute('aria-label', `Открыть на карте: ${item.business_name}, ${placeLabel(rec)}`);
-      actions.prepend(open);
-    }
+    const open = button('Открыть на карте', 'button secondary', () => {
+      document.dispatchEvent(new CustomEvent('gm:saved-place-open', { detail: { item } }));
+    });
+    open.dataset.testid = 'saved-place-open';
+    open.setAttribute('aria-label', `Открыть на карте: ${item.business_name}, ${placeLabel(rec)}`);
+    actions.prepend(open);
     card.append(actions);
     card.append(fieldChecksBlock(item.id, { readSaved }));
     $('saved-list').append(card);
