@@ -16,7 +16,7 @@ test('20 проходов через карту не раскрывают пан
  const sheet=page.locator('#recommendations');
  await expect(sheet).toHaveAttribute('data-snap','peek');
  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
- await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
+ await expect(sheet).toHaveAttribute('data-sheet-active','false');
  await toMap(page);
  await expect(page.locator('.sheet-summary')).toHaveText('3 места для проверки');
  expect((await page.locator('#map').boundingBox()).height).toBeGreaterThanOrEqual(667*.55);
