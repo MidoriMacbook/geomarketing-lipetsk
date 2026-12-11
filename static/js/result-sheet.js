@@ -97,7 +97,7 @@ function renderRail(data){
   const alternative = isAlternative(rec), label = recommendationLabel(rec);
   if (alternative) card.dataset.placeRole = 'alternative';
   card.setAttribute('aria-label',`${label}, оценка ${scoreText(rec.score)}`);
-  card.textContent = alternative ? `Запасной вариант ${rec.rank}` : label;
+  card.textContent = label;
   card.addEventListener('click',()=>{
    const repeat=lastTapped===rec.rank&&state.selectedRank===rec.rank;lastTapped=rec.rank;selectPlace(rec.rank,false,true);
    if(repeat)expand(rec.rank);else document.dispatchEvent(new CustomEvent('gm:show-place',{detail:{rank:rec.rank}}));

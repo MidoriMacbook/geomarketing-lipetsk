@@ -1,3 +1,4 @@
+import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
 const fewObjects = {
@@ -6,7 +7,7 @@ const fewObjects = {
   reason: 'В OSM отмечено мало объектов.',
   metrics: null,
 };
-const fewObjectsText = 'Надёжность данных: низкая. В OSM отмечено мало объектов. Проверьте на месте или добавьте поправки.';
+const fewObjectsText = 'Надёжность данных: низкая. В OpenStreetMap отмечено мало объектов. Сверьте заведения на месте или уточните конкурентов.';
 const incomplete = {
   level: 'low',
   code: 'missing_both',
@@ -40,6 +41,7 @@ async function prepare(page, baseURL, reliability, { stale = false, deliveryVers
     await route.fulfill({ response, json: data });
   });
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
 }
 
@@ -84,9 +86,9 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
     if (width <= 600) await sheet.locator('.sheet-handle').tap();
     const summary = sheet.locator('.data-reliability');
     const expected = width === 320 ? `Надёжность данных: низкая. ${incomplete.reason}` : fewObjectsText;
-    await expect(summary).toHaveText(`${expected}Мои поправки`);
+    await expect(summary).toHaveText(`${expected}Уточнить конкурентов`);
     if (width === 1440) await expect(page.locator('#data-warning')).toHaveText('Выгрузка OpenStreetMap старше 7 дней.');
-    const summaryAction = summary.getByRole('button', { name: 'Мои поправки' });
+    const summaryAction = summary.getByRole('button', { name: 'Уточнить конкурентов' });
     await expect(summaryAction).toBeEnabled();
     const summaryBox = await summaryAction.boundingBox();
     expect(summaryBox.height).toBeGreaterThanOrEqual(44);
@@ -127,7 +129,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
       await popupInfo.tap();
       await expect(popupReason).toBeVisible();
       await expect(popupReason).toHaveText(expected);
-      const popupAction = popup.getByRole('button', { name: 'Мои поправки' });
+      const popupAction = popup.getByRole('button', { name: 'Уточнить конкурентов' });
       await popupAction.scrollIntoViewIfNeeded();
       before = await view(page);
       expect((await popupAction.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -189,7 +191,7 @@ test('поправка пересчитывает место, сохраняя �
 
 test('старое исследование открывается без сведений о полноте и сохраняет архив', async ({ page, baseURL }) => {
   await prepare(page, baseURL, fewObjects);
-  await page.locator('#scenario-save').click();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill('Старый архив');
   await page.locator('#scenario-submit').click();
   await expect(page.locator('#scenario-dialog')).toBeHidden();
@@ -203,6 +205,7 @@ test('старое исследование открывается без све
     return raw;
   });
   await page.reload();
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   const card = page.getByTestId('scenario-card').filter({ hasText: 'Старый архив' });
   await card.getByTestId('scenario-open').click();
@@ -211,7 +214,7 @@ test('старое исследование открывается без све
   const openedNotice = await notice.textContent();
   const summary = page.locator('#recommendations .data-reliability');
   await expect(summary.locator('p')).toHaveText('Надёжность данных: нет сведений.');
-  await summary.getByRole('button', { name: 'Мои поправки' }).click();
+  await summary.getByRole('button', { name: 'Уточнить конкурентов' }).click();
   await expect(page.locator('#correction-add')).toBeEnabled();
   await expect(notice).toBeVisible();
   await expect(notice).toHaveText(openedNotice);
@@ -234,7 +237,7 @@ for (const [change, options] of [
     });
     const original = await current();
     const before = await view(page);
-    await page.locator('#calculation-reliability').getByRole('button', { name: 'Мои поправки' }).click();
+    await page.locator('#calculation-reliability').getByRole('button', { name: 'Уточнить конкурентов' }).click();
     await expect(page.locator('#correction-status')).toContainText('Проверьте обновления данных');
     await expect(page.locator('#correction-retry')).toBeEnabled();
     expect(await current()).toEqual(original);

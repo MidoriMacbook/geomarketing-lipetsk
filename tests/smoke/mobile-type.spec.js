@@ -1,3 +1,4 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {test,expect} from '@playwright/test';
 test.use({isMobile:true,hasTouch:true,reducedMotion:'reduce'});
 test('шапка и обложка помещаются на узком экране и при крупном тексте',async({page})=>{
@@ -18,7 +19,7 @@ test('сбой загрузки шрифтов не сдвигает рабоч�
  await page.setViewportSize({width:375,height:667});
  await page.route('**/*.woff2',route=>route.abort());
  await page.addInitScript(()=>{window.layoutShift=0;new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.layoutShift+=e.value;}).observe({type:'layout-shift',buffered:true});});
- await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');await page.waitForTimeout(700);
+ await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');await page.waitForTimeout(700);
  expect(await page.evaluate(()=>window.layoutShift)).toBeLessThanOrEqual(.05);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
 });

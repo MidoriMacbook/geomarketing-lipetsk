@@ -1,3 +1,4 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {test,expect} from '@playwright/test';
 test.setTimeout(60000); // Несколько полных загрузок с локальными шрифтами в одной проверке ширин.
 
@@ -18,7 +19,7 @@ test('название помещается, а точка отделена от
    const action=await page.locator('#hero-map-link').boundingBox();
    const description=await page.locator('#hero-description').boundingBox();
    expect(title.y).toBeGreaterThan(geo.y);
-   expect(action.y).toBeLessThan(description.y);
+   expect(description.y).toBeLessThan(action.y);
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
@@ -27,6 +28,7 @@ test('название помещается, а точка отделена от
 test('показатели сразу равны значениям расчёта при включённом движении',async({page})=>{
  const request=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/calculate');
  await page.goto('/');
+ await requestDefaultCalculation(page);
  const data=await (await request).json();
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  const residents=page.locator('#kpi-residents');
@@ -75,7 +77,7 @@ test('заголовок копируется без разрыва назван
    const range=document.createRange();range.setStartBefore(h.firstElementChild);range.setEndAfter(h.querySelector('em'));
    const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
    const rects=[...range.getClientRects()],top=Math.min(...rects.map(r=>r.top)),bottom=Math.max(...rects.map(r=>r.bottom));
-   return {text:selection.toString(),topGap:top-document.querySelector('.hero-copy>.eyebrow').getBoundingClientRect().bottom,bottomGap:document.querySelector('.hero-statement').getBoundingClientRect().top-bottom,overflow:document.documentElement.scrollWidth>innerWidth};
+   return {text:selection.toString(),topGap:top-document.querySelector('.hero-copy>.eyebrow').getBoundingClientRect().bottom,bottomGap:document.querySelector('#hero-description').getBoundingClientRect().top-bottom,overflow:document.documentElement.scrollWidth>innerWidth};
   });
   expect(result.text).toBe('ГеоМаркетинг');expect(result.topGap).toBeGreaterThan(5);expect(result.bottomGap).toBeGreaterThan(5);expect(result.overflow).toBe(false);
  }

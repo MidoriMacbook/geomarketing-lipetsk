@@ -1,4 +1,4 @@
-import { scoreText, SCORE_NOTE, placeDifference, placeCounts } from './result-format.js';
+import { scoreText, placeDifference, placeCounts } from './result-format.js';
 import { state } from './state.js';
 import { isAlternative, recommendationLabel, alternativeExplanation } from './place-role.js';
 import { deliverySummary } from './data-delivery.js';
@@ -119,7 +119,7 @@ export function selectPlace(rank, pan = false, feedback = false) {
   document.dispatchEvent(new CustomEvent('gm:recommendation-selected', { detail: { rank } }));
   const place = state.current?.recommendations.find(rec => rec.rank === rank);
   if (place) {
-    const selected = isAlternative(place) ? `Выбран запасной вариант ${rank}` : `Выбрано место ${rank}`;
+    const selected = isAlternative(place) ? `Выбрано запасное место № ${rank}` : `Выбрано место ${rank}`;
     $('analysis-status').textContent = `${selected} · ${typeof L === 'undefined' ? 'карта недоступна' : 'выделено на карте'}`;
   }
   selectMarker(rank, pan, changed || feedback);
@@ -136,7 +136,7 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
   const mainCount = data.recommendations.filter(rec => !isAlternative(rec)).length;
   const alternativeCount = data.recommendations.length - mainCount;
   const legacySnapshot = state.openedScenarioId && data.alternatives_requested !== true && !alternativeCount;
-  const summaryText = `Основных мест: ${mainCount}. Запасных вариантов: ${alternativeCount}.`;
+  const summaryText = `Основных мест: ${mainCount}. Запасных мест: ${alternativeCount}.`;
   const countSummary = $('place-count-summary') || node('p', 'place-count-summary');
   countSummary.id = 'place-count-summary';
   countSummary.hidden = Boolean(legacySnapshot);
@@ -172,7 +172,7 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
   $('kpi-places').textContent = fmt(data.recommendations.length);
   data.recommendations.forEach((rec, index) => {
     const alternative = isAlternative(rec), label = recommendationLabel(rec);
-    if (alternative && index === mainCount) list.append(node('h3', 'alternative-results-heading', 'Запасные варианты'));
+    if (alternative && index === mainCount) list.append(node('h3', 'alternative-results-heading', 'Запасные места'));
     const card = node('article', `recommendation${rec.rank===state.selectedRank?' selected':''}`);
     card.dataset.testid = 'recommendation-card';
     card.dataset.rank = rec.rank;
@@ -194,11 +194,10 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     });
     toggle.setAttribute('aria-controls', body.id);
     const decision=recommendationDecision(rec),score=node('span','mobile-rec-score',scoreText(rec.score));
-    score.setAttribute('aria-label',`${scoreText(rec.score)} — ${SCORE_NOTE}`);
     const rankLabel = node('span', 'rank', rec.rank);
     if (alternative) rankLabel.setAttribute('aria-hidden', 'true');
     const counts = placeCounts(rec);
-    toggle.append(rankLabel, node('span', 'mobile-rec-name', !alternative && index === 0 ? 'Лучшее место' : label),
+    toggle.append(rankLabel, node('span', 'mobile-rec-name', label),
       score, node('span', 'mobile-rec-difference', `≈ ${counts.residents} · ${counts.competitors}`));
     const weaker=!alternative&&Number.isFinite(rec.score)&&rec.score>=0&&Math.round(rec.score*100)<40;
     if(weaker)toggle.append(node('span','place-strength','слабее лучшего'));
@@ -213,17 +212,19 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     const heading = node('div', 'place-title'), select = button(label, 'place-select', () => selectPlace(rec.rank));
     select.setAttribute('aria-pressed', rec.rank === state.selectedRank);
     select.setAttribute('aria-label', `Показать ${label.toLocaleLowerCase('ru-RU')} на карте`);
-    const scoreGroup=node('span','score-group'),scoreInfo=node('span','score-info','i');
-    scoreInfo.tabIndex=0;scoreInfo.setAttribute('role','note');scoreInfo.setAttribute('aria-label',`Относительная оценка внутри расчёта. ${SCORE_NOTE}`);scoreInfo.title=SCORE_NOTE;
-    scoreGroup.append(node('span','score',scoreText(rec.score)),scoreInfo);
+    const scoreGroup = node('span', 'score-group');
+    scoreGroup.append(node('span', 'score', scoreText(rec.score)));
     heading.append(rankLabel.cloneNode(true), select, scoreGroup);
     if(weaker)heading.append(node('span','place-strength','слабее лучшего'));
-    heading.querySelector('.score').title=SCORE_NOTE;
     const coordinate = node('p', 'coords', coords(rec));
     if (!index)coordinate.id = 'coords';
     const metrics = node('div', 'place-metrics'), people = node('div'), competition = node('div');
-    people.append(node('strong', '', `≈ ${fmt(rec.residents_in_radius)}`), node('small', '', `Жители в радиусе ${fmt(rec.radius_m)} м`));
-    competition.append(node('strong', '', fmt(rec.competitors_in_radius)), node('small', '', 'Конкуренты в радиусе'));
+    people.append(node('strong', '', Number.isFinite(rec.residents_in_radius) ? '≈ ' + fmt(rec.residents_in_radius) : 'Оценка недоступна'),
+      node('small', '', 'Жители в радиусе ' + fmt(rec.radius_m) + ' м'));
+    const confirmedOSMZero = rec.competitors_in_radius === 0 && data.source !== 'demo'
+      && !data.correction_context?.counts?.removed;
+    competition.append(node('strong', '', Number.isFinite(rec.competitors_in_radius) ? fmt(rec.competitors_in_radius) : 'Данные недоступны'),
+      node('small', '', confirmedOSMZero ? 'В OpenStreetMap нет отметок этой категории в радиусе' : 'Учтено конкурентов в радиусе'));
     metrics.append(people, competition);
     const showOnMap = button('Показать на карте', 'button secondary mobile-show-place', () => {
       selectPlace(rec.rank, false);
@@ -264,7 +265,7 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
         copy.title = 'Координаты указаны на карточке — выделите и скопируйте их.';
       }
     });
-    copy.title='Скопировать широту и долготу';copy.setAttribute('aria-label',`Копировать координаты ${alternative?'запасного варианта':'места'} ${rec.rank}`);
+    copy.title='Скопировать широту и долготу';copy.setAttribute('aria-label',`Копировать координаты ${alternative?'запасного места':'места'} ${rec.rank}`);
     if (!index)copy.id = 'copy';
     const osm = node('a'),externalIcon=node('span','directional-icon icon-external');externalIcon.setAttribute('aria-hidden','true');osm.append(document.createTextNode('Открыть на карте'),externalIcon);osm.title='Открыть в OpenStreetMap в новой вкладке';
     osm.href = `https://www.openstreetmap.org/?mlat=${rec.lat}&mlon=${rec.lng}#map=18/${rec.lat}/${rec.lng}`;
@@ -285,7 +286,7 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     card.append(toggle, body);
     const comparisonText = alternative ? alternativeExplanation(rec, data.recommendations) : placeDifference(rec);
     const difference = node('p', 'place-difference', alternative && comparisonText
-      ? `Добавлен после основного отбора по расстоянию и охвату. ${comparisonText}` : comparisonText);
+      ? `Добавлено после отбора основных мест с отдельными допусками по расстоянию и охвату. ${comparisonText}` : comparisonText);
     difference.hidden = !comparisonText;
     if (!alternative) difference.title='Доля общих жителей рассчитана от жителей в радиусе этого места.';
     const correctionDelta = node('p', 'correction-delta');
@@ -316,7 +317,8 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
   $('data-warning').textContent = warning;
   $('data-warning').hidden = !warning;
   if (warning && newAnalysis) reveal($('data-warning'), 'notice');
-  $('data-section').hidden = false;
+  for (const id of ['source', 'data-actions', 'result-data-links', 'result-actions', 'area-details']) $(id).hidden = false;
+  document.querySelectorAll('.analysis-context-row, .kpis').forEach(element => { element.hidden = false; });
   const details=qualityBlock(data,false,true);
   details.querySelector('.quality-summary').remove();
   details.querySelector('.quality-limitation').remove();
@@ -324,19 +326,25 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
   if(delivery)details.append(node('p','',delivery));
   $('data-quality')?.replaceChildren(details);
   const quality = qualitySummary(data);
-  $('source').textContent = `${quality.source} · ${quality.freshness} · ${quality.completeness}`;
+  const deliveryDate = data.data_delivery?.fetched_at;
+  const ageNotice = $('result-data-age');
+  const stale = Number.isFinite(deliveryDate) && Date.now() - deliveryDate * 1000 > 172800000;
+  ageNotice.hidden = !stale && data.data_delivery?.status !== 'unavailable';
+  ageNotice.textContent = stale ? 'Выгрузке больше двух суток. Сверьте заведения перед выездом.'
+    : 'Обновление недоступно. Показана последняя полная выгрузка.';
+  $('source').textContent = quality.source + ' · ' + quality.freshness;
   const summary = `${state.openedScenarioId ? 'Сохранённый расчёт · ' : ''}${quality.source} · ${quality.freshness} · ${quality.completeness}`;
   if ($('trust-summary')) {
     $('trust-summary').dataset.resultSummary = summary;
     const fetched = data.data_delivery?.fetched_at;
     const date = Number.isFinite(fetched) && fetched > 0 ? fetched * 1000 : dataDate(data);
     const compact = data.source === 'demo' ? 'Демонстрационные данные' :
-      `OpenStreetMap · ${date ? new Date(date).toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' }) : 'дата неизвестна'}`;
+      `OpenStreetMap · ${date ? new Date(date).toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' }) : 'сведения о данных'}`;
     $('trust-summary').dataset.compactSummary=compact;
     $('trust-summary').textContent = compact;
     $('trust-summary').title=summary;
   }
-  if ($('data-summary')) $('data-summary').textContent = 'Даты и качество данных';
+  if ($('data-summary')) $('data-summary').textContent = 'Источник, дата и полнота';
   updateReportAvailability();
   document.dispatchEvent(new CustomEvent('gm:analysis-rendered', { detail: { data, preserveViewport } }));
 }

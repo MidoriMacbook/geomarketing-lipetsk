@@ -1,4 +1,5 @@
 import { button, node } from './ui.js';
+import { createAuditCopy } from './audit-copy.js';
 
 const OSM_ID = /^(node|way|relation):([1-9][0-9]{0,19})$/;
 const text = value => typeof value === 'string' ? value.trim() : '';
@@ -14,7 +15,7 @@ export function describeCompetitor(point, source) {
   return {
     title: text(point.name) || (valid ? `Без названия (OSM ${match[1]} ${match[2]})` : 'Конкурент OpenStreetMap'),
     address,
-    note: address || 'Адрес не указан в OSM',
+    note: address || 'Адрес не указан в OpenStreetMap',
     id: valid ? point.id : null,
     isChain: Boolean(valid && point.is_chain === true),
     href: valid ? `https://www.openstreetmap.org/${match[1]}/${match[2]}` : null,
@@ -31,7 +32,7 @@ export function competitorFacts(details) {
 
 export function competitorSourceLink(details, className) {
   if (!details.href) return null;
-  const link = node('a', className, 'Открыть в OSM');
+  const link = node('a', className, 'Открыть в OpenStreetMap');
   link.href = details.href;
   link.tabIndex = 0;
   link.target = '_blank';
@@ -70,7 +71,7 @@ export function createCompetitorPopup(map) {
     if (element.parentElement !== container) container.append(element);
   }
 
-  function open(marker, details, colocated) {
+  function open(marker, details, colocated, analysis) {
     close();
     opener = marker;
     const card = node('section', 'competitor-card');
@@ -88,6 +89,7 @@ export function createCompetitorPopup(map) {
       entry.append(competitorFacts(record));
       const link = competitorSourceLink(record, 'competitor-card-link');
       if (link) entry.append(link);
+      if (analysis) entry.append(createAuditCopy(analysis, marker.getLatLng(), record.id));
       card.append(entry);
     }
     const next = L.popup({

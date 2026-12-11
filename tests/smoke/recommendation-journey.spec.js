@@ -1,9 +1,11 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
 test('Мобильные рекомендации объясняют различия и сохраняют путь к карте и сравнению', async ({page,baseURL})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());
  await page.setViewportSize({width:390,height:844});await page.goto('/');
+ await requestDefaultCalculation(page);
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await expect(page.locator('#recommendations-context')).toContainText('Кофейня');
  const cards=page.getByTestId('recommendation-card');
@@ -31,6 +33,7 @@ test('Мобильные рекомендации объясняют разли�
 test('Рекомендации доступны на узком экране и при увеличенном тексте', async ({page,baseURL})=>{
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
+ await requestDefaultCalculation(page);
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  for(const width of [320,360,390,430,1440])for(const scale of [1,2]){
   await page.setViewportSize({width,height:900});await page.evaluate(n=>document.documentElement.style.fontSize=n+'px',16*scale);

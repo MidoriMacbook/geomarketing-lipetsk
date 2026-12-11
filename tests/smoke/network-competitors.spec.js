@@ -1,3 +1,4 @@
+import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
@@ -8,6 +9,7 @@ const weight = page => page.locator('#network-weight');
 test('сетевой вес сохраняется вместе с поправкой и не убирает метки', async ({ page, baseURL }) => {
   await page.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await expect(weight(page)).toBeHidden();
   await expect(page.locator('#network-note')).toContainText('нет сведений о брендах');
@@ -51,13 +53,14 @@ test('сетевой вес сохраняется вместе с поправ�
   await weight(page).selectOption('0.5');
   await expect.poll(async () => (await current(page)).network_competition.weight).toBe(0.5);
   expect((await current(page)).correction_context.counts.added).toBe(1);
-  await page.locator('#scenario-save').click();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill('Половинный вес и поправка');
   await page.locator('#scenario-form button[type=submit]').click();
   await expect(page.locator('#scenario-dialog')).toBeHidden();
   await page.reload();
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
-  await page.locator('.mobile-secondary-details > summary').filter({ hasText: 'Архив исследований' }).click();
+  await page.locator('.mobile-secondary-details > summary').filter({ hasText: 'Сохранённые расчёты' }).click();
   await page.getByTestId('scenario-card').filter({ hasText: 'Половинный вес и поправка' }).getByTestId('scenario-open').click();
   await expect(weight(page)).toHaveValue('0.5');
   await expect(page.locator('#network-count')).toHaveText('Сетевых 1 из 3');

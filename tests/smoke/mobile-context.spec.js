@@ -1,3 +1,4 @@
+import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page, baseURL }) => {
@@ -9,6 +10,7 @@ test('Мобильная форма отличает применённый ра
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await expect(page.locator('#mobile-settings-state')).toHaveText('Расчёт готов');
   const before = await page.evaluate(async () => (await import('/static/js/state.js')).state.current.analysis_id);
@@ -31,7 +33,7 @@ test('Мобильная форма отличает применённый ра
   await expect(page.locator('#mobile-settings-state')).toHaveText('Расчёт готов');
   await expect(page.locator('#map-title')).toBeFocused();
   expect(await page.evaluate(async () => (await import('/static/js/state.js')).state.current.business)).toBe('pharmacy');
-  await page.locator('#scenario-save').click();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-submit').click();
   await expect(page.getByTestId('scenario-card')).toHaveCount(1);
   await page.getByTestId('scenario-open').evaluate(element => {
@@ -44,6 +46,7 @@ test('Мобильная форма отличает применённый ра
 
 test('Настройки перед картой сохраняют фокус при быстрых действиях и смене ширины', async ({ page }) => {
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   for (const width of [360, 390, 430, 320]) {
     await page.setViewportSize({ width, height: 844 });
@@ -76,6 +79,7 @@ test('Настройки перед картой сохраняют фокус �
 
 test('Своя область различает применённый радиус и новый центр', async ({ page }) => {
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await page.locator('#mobile-settings-open').click();
   await page.locator('#district-trigger').click();

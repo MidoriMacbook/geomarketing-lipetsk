@@ -1,7 +1,7 @@
 export const isAlternative = rec => rec?.role === 'alternative';
 
 export function recommendationLabel(rec) {
-  return isAlternative(rec) ? `Запасной вариант ${rec.rank}` : `Место ${rec.rank}`;
+  return isAlternative(rec) ? `Запасное место № ${rec.rank}` : `Место ${rec.rank}`;
 }
 
 export function validPlaceRole(rec) {
@@ -20,11 +20,11 @@ export function alternativeExplanation(rec, recommendations) {
   if (!isAlternative(rec) || !comparison || !Number.isFinite(comparison.distance_m)) return '';
   const reference = recommendations.find(place => place.rank === comparison.rank);
   if (!reference) return '';
-  const target = isAlternative(reference) ? 'запасного варианта' : 'места';
+  const target = isAlternative(reference) ? 'запасного места № ' : 'места ';
   const distance = Math.round(comparison.distance_m).toLocaleString('ru-RU');
   const overlap = comparison.shared_residents_fraction;
   const residents = Number.isFinite(overlap)
     ? `Общих жителей — ${(overlap * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} % от числа жителей в меньшем охвате.`
     : 'Доля общих жителей не оценена.';
-  return `До ${target} ${reference.rank} — ${distance} м. ${residents}`;
+  return `До ${target}${reference.rank} — ${distance} м. ${residents}`;
 }

@@ -218,6 +218,7 @@ export function renderSaved() {
   state.comparison = new Set([...state.comparison].filter(id => state.saved.some(item => item.id === id)));
   $('saved-count').textContent = `${state.saved.length} / 12`;
   $('nav-saved-count').textContent = state.saved.length;
+  $('nav-saved-count').hidden = !state.saved.length;
   setRevealed($('saved-empty'), !state.saved.length, 'empty');
   $('export-csv').disabled = !state.saved.length;
   state.saved.forEach(item => {

@@ -41,6 +41,68 @@ export function mapWarning() {
   if (firstNotice) reveal($('map-status'), 'notice');
 }
 
+let updateMapTouchEditor = () => {};
+
+function initMapTouchControls() {
+  const touchLayout = matchMedia('(max-width:600px), (max-width:950px) and (max-height:500px) and (pointer:coarse)');
+  const container = map.getContainer();
+  const control = L.control({ position: 'topleft' });
+  let working = false;
+  let editing = false;
+  let start = null;
+  let moved = false;
+  const toggle = node('button', 'map-touch-toggle', 'Двигать карту');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-controls', 'map');
+  toggle.setAttribute('aria-pressed', 'false');
+  control.onAdd = () => {
+    L.DomEvent.disableClickPropagation(toggle);
+    return toggle;
+  };
+  control.addTo(map);
+  const syncGestures = () => {
+    toggle.hidden = !touchLayout.matches || editing;
+    const active = !touchLayout.matches || working || editing;
+    container.classList.toggle('map-page-scroll', !active);
+    if (active) {
+      map.dragging.enable();
+      map.touchZoom.enable();
+    } else {
+      map.dragging.disable();
+      map.touchZoom.disable();
+    }
+    toggle.setAttribute('aria-pressed', String(working));
+    toggle.textContent = working ? 'Закончить перемещение' : 'Двигать карту';
+  };
+  toggle.addEventListener('click', () => { working = !working; syncGestures(); });
+  touchLayout.addEventListener('change', () => { working = false; syncGestures(); });
+  syncGestures();
+  updateMapTouchEditor = active => {
+    if (active === editing) return;
+    editing = active;
+    syncGestures();
+  };
+
+  container.addEventListener('touchstart', event => {
+    if (event.touches.length === 1) {
+      start = event.touches[0];
+      moved = false;
+    } else moved = true;
+  }, { passive: true });
+  container.addEventListener('touchmove', event => {
+    const touch = event.touches[0];
+    if (!start || event.touches.length > 1 || Math.hypot(touch.clientX - start.clientX, touch.clientY - start.clientY) > 10) moved = true;
+  }, { passive: true });
+  container.addEventListener('touchcancel', () => { moved = true; }, { passive: true });
+  container.addEventListener('click', event => {
+    if (moved && event.detail > 0 && (event.pointerType === 'touch' ||
+      (touchLayout.matches && event.pointerType !== 'mouse' && event.sourceCapabilities?.firesTouchEvents !== false))) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, { capture: true });
+}
+
 export function initMap() {
   if (typeof L === 'undefined') {
     $('map-message').textContent = 'Не удалось загрузить модуль карты. Обновите страницу. Расчёт готовых районов доступен.';
@@ -58,6 +120,7 @@ export function initMap() {
   L.control.zoom({
     position: 'topright'
   }).addTo(map);
+  initMapTouchControls();
   tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">участники OpenStreetMap</a>',
     maxZoom: 19
@@ -313,6 +376,7 @@ export function updateCorrectionMap(view) {
   correctionView = view;
   if (!map) return;
   map.getContainer().dataset.correctionMode = view.mode || '';
+  updateMapTouchEditor(Boolean(view.mode));
   if (state.current) drawCompetitors(state.current);
 }
 
@@ -355,7 +419,7 @@ function inspectCompetitor(marker, details, colocated, event) {
   clearTimeout(viewportTimer);
   inspector.close();
   const related = colocated.filter(entry => entry.details !== details).map(entry => entry.details);
-  competitorPopup.open(marker, details, related);
+  competitorPopup.open(marker, details, related, state.current);
 }
 
 function correctionMarker(point, details, { removable = false, pending = false, colocated = [], related = [] } = {}) {

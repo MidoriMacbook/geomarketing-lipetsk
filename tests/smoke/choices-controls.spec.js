@@ -1,8 +1,9 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {test,expect} from '@playwright/test';
 test.use({viewport:{width:375,height:812},isMobile:true,hasTouch:true});
 test.beforeEach(async({page,baseURL})=>{
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());
- await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+ await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await page.locator('#mobile-settings-open').click();
 });
 test('повторный тап, стрелка, Esc, выбор и прокрутка закрывают список',async({page})=>{

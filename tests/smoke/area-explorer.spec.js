@@ -1,3 +1,4 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
 const coverage = (level, reason) => ({ level, reason });
@@ -38,12 +39,12 @@ test('из района к сравнению категорий и к расч�
   await expect(panel.locator('.explorer-next')).toContainText('Кофейня');
   await expect(panel.locator('.explorer-next')).toContainText('Фитнес');
   const comparison = panel.locator('.explorer-next-item').filter({ hasText: 'Кофейня' });
-  await expect(comparison.getByText('Ниже ориентира по отметкам OSM', {exact:true})).toBeVisible();
+  await expect(comparison.getByText('Ниже ориентира по отметкам OpenStreetMap', {exact:true})).toBeVisible();
   await expect(comparison).toContainText('0,6');
   await expect(comparison).toContainText('1,2');
   await expect(comparison).toContainText('Обычно в других районах проекта');
   const uncertain = panel.locator('.explorer-next-item').filter({ hasText: 'Фитнес' });
-  await expect(uncertain).toContainText('В OSM не отмечены точки');
+  await expect(uncertain).toContainText('В OpenStreetMap нет отметок этой категории');
   const verify = uncertain.getByText('Сверить заведения', {exact:true});
   await expect.poll(() => verify.evaluate(summary => {
     const icon = summary.querySelector('.ui-icon');
@@ -57,14 +58,14 @@ test('из района к сравнению категорий и к расч�
   await expect(uncertain).toContainText('могли остаться без отметок');
   await verify.click();
   const fitness = panel.locator('#explorer-rows [data-category="fitness"]');
-  await expect(fitness).toContainText('В OSM не отмечены точки');
+  await expect(fitness).toContainText('В OpenStreetMap нет отметок этой категории');
   await fitness.locator('.explorer-reliability > summary').click();
-  await expect(fitness).toContainText('В OSM в круге поиска нет объектов');
+  await expect(fitness).toContainText('В OpenStreetMap в круге поиска нет объектов');
   await expect(fitness.getByText('Сверить заведения',{exact:true})).toBeVisible();
   const unavailable = panel.locator('#explorer-rows [data-category="pharmacy"]');
-  await expect(unavailable).toContainText('Нет данных об отметках OSM в круге');
+  await expect(unavailable).toContainText('Данные об отметках в круге недоступны');
   await expect(unavailable.locator('.explorer-count')).not.toContainText('0');
-  await expect(panel.locator('#explorer-rows [data-category="grocery"]')).toContainText('Отметок OSM в круге: 15');
+  await expect(panel.locator('#explorer-rows [data-category="grocery"]')).toContainText('Отметок OpenStreetMap в круге: 15');
   const bakery = panel.locator('[data-category="bakery"]');
   await expect(bakery).toContainText('Нет оценки');
   await expect(bakery).toContainText('Ориентир недоступен');
@@ -103,6 +104,7 @@ test('итоговый показатель по-прежнему включае
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
   const residents = page.locator('[data-kpi="residents"]');
   const layer = residents.getByRole('button', {name:/Показать на карте/});
