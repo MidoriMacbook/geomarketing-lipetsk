@@ -125,8 +125,10 @@ window.addEventListener('pointermove',event=>{
  if(!drag.moved){
   if(Math.abs(drag.delta)<=8)return;
   drag.moved=true;
+  clearTimeout(settleTimer);
   map.style.setProperty('--map-gesture-height',`${map.getBoundingClientRect().height}px`);
   root.dataset.sheetGesture='true';sheet.dataset.dragging='true';
+  document.dispatchEvent(new Event('gm:sheet-drag-start'));
   handle.setPointerCapture(event.pointerId);lockPage(true);
  }
  sheet.style.setProperty('--sheet-offset',`${Math.max(0,Math.min(offset(),drag.offset+drag.delta))}px`);
@@ -142,7 +144,7 @@ window.addEventListener('pointerup',endDrag);window.addEventListener('pointercan
 handle.addEventListener('lostpointercapture',event=>{if(event.target===handle)endDrag(event);});
 window.addEventListener('touchmove',event=>{if(drag?.moved&&event.cancelable)event.preventDefault();},{passive:false});
 window.addEventListener('wheel',event=>{if(drag?.moved&&event.cancelable)event.preventDefault();},{passive:false});
-sheet.addEventListener('transitionend',event=>{if(event.target===sheet&&event.propertyName===(motionReduced()?'opacity':'transform'))settle();});
+sheet.addEventListener('transitionend',event=>{if(!drag?.moved&&event.target===sheet&&event.propertyName===(motionReduced()?'opacity':'transform'))settle();});
 document.addEventListener('keydown',event=>{
  if(!layout||snap!=='expanded'||document.querySelector('dialog[open]'))return;
  if(event.key==='Escape'){event.preventDefault();close();}

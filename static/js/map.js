@@ -174,8 +174,12 @@ export function initMap() {
     layers[key] = L.layerGroup().addTo(map);
   });
   map.on('zoomend', drawHouses);
+  const sheetDragging = () => document.documentElement.dataset.sheetGesture === 'true';
+  document.addEventListener('gm:sheet-drag-start', () => clearTimeout(viewportTimer));
   document.addEventListener('gm:sheet-position',event=>{
-    if(event.detail.active&&event.detail.snap==='peek'&&viewportRank===null)requestAnimationFrame(()=>{if(!manualViewport)fitMobilePlaces();});
+    if(event.detail.active&&event.detail.snap==='peek'&&viewportRank===null)requestAnimationFrame(()=>{
+      if (!manualViewport && !sheetDragging()) fitMobilePlaces();
+    });
   });
   document.addEventListener('gm:show-place',event=>{
     viewportRank=event.detail.rank;manualViewport=false;schedulePlaceFrame();
@@ -218,10 +222,11 @@ export function initMap() {
   map.on('click', handleMapClick);
   let resizeFrame = null, lastWidth = 0, lastHeight = 0;
   const resizeMap = () => {
-    if(document.documentElement.dataset.sheetGesture==='true')return;
+    if (sheetDragging()) return;
     if (resizeFrame !== null) return;
     resizeFrame = requestAnimationFrame(() => {
       resizeFrame = null;
+      if (sheetDragging()) return;
       const { width, height } = map.getContainer().getBoundingClientRect();
       if (!width || !height || (width === lastWidth && height === lastHeight)) return;
       lastWidth = width; lastHeight = height;
