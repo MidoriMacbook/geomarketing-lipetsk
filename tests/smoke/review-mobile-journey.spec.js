@@ -83,6 +83,27 @@ test('Устаревшая дата и сводка для сверки видн
   await expect(page.locator('#nav-saved-count')).toBeHidden();
 });
 
+test('Обычное место можно открыть на карте после перезагрузки без повторного расчёта', async ({ page }) => {
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+  await page.getByTestId('save-place').first().click();
+  await expect(page.getByTestId('saved-card')).toHaveCount(1);
+
+  const calls = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/calculate') calls.push(request.url());
+  });
+  await page.reload();
+  const saved = page.getByTestId('saved-card');
+  await expect(saved).toContainText('Место 1');
+  await saved.getByTestId('saved-place-open').click();
+  const map = page.locator('#map');
+  await expect(map.getByRole('region',{name:'Сохранённое место'})).toBeVisible();
+  await expect(map.locator('[data-saved-place-id] .recommendation-pin')).toHaveText('1');
+  expect(calls).toHaveLength(0);
+});
+
 test.describe('Карта и страница на телефоне', () => {
   test.use({ viewport:{width:390,height:667}, isMobile:true, hasTouch:true, reducedMotion:'reduce' });
 

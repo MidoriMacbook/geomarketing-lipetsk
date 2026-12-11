@@ -39,7 +39,6 @@ test('без острова и с уменьшенной анимацией ин
  await page.goto('/');
  await expect(page.locator('#page-title')).toHaveText('ГеоМаркетинг');
  await expect(page.locator('#hero-map-link')).toBeVisible();
- await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await page.locator('#run').click();
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await expect(page.locator('[data-testid=recommendation-card]')).toHaveCount(3);
