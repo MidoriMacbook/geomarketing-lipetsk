@@ -39,9 +39,22 @@ test('сетевой вес сохраняется вместе с поправ�
   await page.locator('#map').evaluate(el => scrollTo({
     top: scrollY + el.getBoundingClientRect().top - 96, behavior: 'instant',
   }));
-  const map = page.locator('#map');
-  const box = await map.boundingBox();
-  await map.tap({ position: { x: box.width * .72, y: box.height * .51 } });
+  const point = await page.locator('.recommendation-pin').evaluateAll(pins => {
+    const boxes = pins.map(pin => pin.getBoundingClientRect());
+    const middle = {
+      x: boxes.reduce((sum, box) => sum + box.x + box.width / 2, 0) / boxes.length,
+      y: boxes.reduce((sum, box) => sum + box.y + box.height / 2, 0) / boxes.length,
+    };
+    return [[-38, 36], [38, 36], [-38, -36], [38, -36]].map(([dx, dy]) => ({
+      x: middle.x + dx, y: middle.y + dy,
+    })).find(({ x, y }) => {
+      const target = document.elementFromPoint(x, y);
+      return target?.closest('#map') && !target.closest('.leaflet-marker-icon, .leaflet-control, .leaflet-popup');
+    });
+  });
+  expect(point, 'Свободный участок внутри круга').toBeDefined();
+  await expect(page.locator('#map')).toHaveAttribute('data-correction-mode', 'add');
+  await page.touchscreen.tap(point.x, point.y);
   await expect(weight(page)).toBeDisabled();
   await expect(page.locator('#correction-retry')).toBeVisible();
   await expect(weight(page)).toBeDisabled();

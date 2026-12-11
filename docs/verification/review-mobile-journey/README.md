@@ -1,6 +1,6 @@
 # Приёмка мобильного прохода по рецензии
 
-[Черновик PR № 12](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/12) · [Проверки GitHub](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/12/checks) · [Временный HTTPS-preview](https://6f5384ba633b4f.app.lhr.life/)
+[Черновик PR № 12](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/12) · [Проверки GitHub](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/12/checks)
 
 База — **1adf92a92051b6c6433ecd8bf44294261f296e04**. Четыре публичных файла на Render совпали по Git blob SHA, «/healthz» ответил 200. Эти файлы одинаковые в выпусках PR № 9 и README-only PR № 11, поэтому файловая сверка не показывает, какой из этих коммитов указан в Render Dashboard. PR № 10 был открыт на **edef6f69** и не входит в эту ветку. [Сверка файлов](production-fingerprint.json) · [PR № 10](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/10)
 
@@ -46,6 +46,25 @@
 | 1440 px | [до](before-1440-hero.png) · [после](after-1440-hero.png) | [до](before-1440-place.png) · [после](after-1440-place.png) | [до](before-1440-saved.png) · [после](after-1440-saved.png) |
 
 [Сравнение, 375 px](after-375-comparison.png) · [Сравнение, 390 px](after-390-comparison.png)
+
+| Ширина | Настройки | Обзор района |
+| --- | --- | --- |
+| 375 px | [до](before-375-settings.png) · [после](after-375-settings.png) | [до](before-375-explorer.png) · [после](after-375-explorer.png) |
+| 390 px | [до](before-390-settings.png) · [после](after-390-settings.png) | [до](before-390-explorer.png) · [после](after-390-explorer.png) |
+| 1440 px | [до](before-1440-settings.png) · [после](after-1440-settings.png) | [до](before-1440-explorer.png) · [после](after-1440-explorer.png) |
+
+
+## Прогоны на полной выгрузке
+
+Проверочная сборка прошла путь «пример → Найти места → два сохранения → сравнение → тот же пин → перезагрузка → открыть сохранённую запись на карте → CSV». В каждом прогоне до явного входа в пример было 0 запросов расчёта, а в исходной версии первый экран запускал 1. После перезагрузки использовались сохранённые координаты без расчёта. В обзоре открывалось действие «Сверить заведения» для нуля отметок.
+
+| Ширина | Chromium | WebKit |
+| --- | --- | --- |
+| 375 px | [результат](candidate-chromium-375.json) | [результат](candidate-webkit-375.json) |
+| 390 px | [результат](candidate-chromium-390.json) | [результат](candidate-webkit-390.json) |
+| 1440 px | [результат](candidate-chromium-1440.json) | — |
+
+Временный HTTPS-адрес указан в PR. У бесплатного туннеля домен меняется, а ожидание может занимать больше минуты. Замеры Render выполнены напрямую на основном сайте.
 
 ## Границы проверки
 
