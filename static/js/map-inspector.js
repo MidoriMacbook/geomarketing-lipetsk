@@ -1,4 +1,3 @@
-import {createMapAnalysis} from './map-analysis.js';
 import {node,button,fmt,distance,motionReduced} from './ui.js';
 import {createSaveFeedback,savePlace} from './saved-places.js';
 import {scoreText,placeCounts} from './result-format.js';
@@ -6,10 +5,9 @@ import {dataReliabilityBlock} from './data-reliability.js';
 import {isAlternative,recommendationLabel,alternativeExplanation} from './place-role.js';
 
 // Этот слой читает готовый расчёт. Он не меняет рекомендации или сетку сервера.
-export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=()=>{}}={}){
- let analysis=null,popup=null,data=null,anchor=null,opener=null;
+export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
+ let popup=null,data=null,anchor=null,opener=null;
  const mobile=matchMedia('(max-width:600px)');
- const signed=n=>(n<0?'−':n>0?'+':'')+fmt(Math.abs(n));
  let docked=false;
 
  const token=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -111,7 +109,7 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
   box.classList.add('map-inspection-compact');
   const score=node('p','map-inspection-score',scoreText(rec.score));
   const reading=node('div','map-inspection-reading');
-  reading.append(node('span','map-inspection-place-label',rec.origin==='manual'?'Ваша точка':recommendationLabel(rec)),score);box.append(reading);
+  reading.append(node('span','map-inspection-place-label',recommendationLabel(rec)),score);box.append(reading);
   const summary=node('p','map-inspection-mobile-summary');
   const {residents,competitors}=placeCounts(rec);
   summary.textContent=`В ${fmt(rec.radius_m)} м: ≈ ${residents} · ${competitors} по данным карты`;
@@ -137,9 +135,6 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
    }
    requestAnimationFrame(keepVisible);
   });
-  if(rec.origin==='manual'){
-   save.replaceChildren(node('span','map-inspection-save-long',label),node('span','map-inspection-save-short','Сохранить'));
-  }
   const more=button('О месте','button secondary map-place-details',showDetails);
   more.append(node('span','map-details-chevron'));more.lastChild.setAttribute('aria-hidden','true');
   actions.append(save,more);
@@ -162,30 +157,6 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
   info.setAttribute('aria-expanded','false');
   box.querySelector('.map-inspection-score').append(info);
   box.append(details);
- }
- function inspect(point){
-  if(!analysis)return;
-  close();const sample=analysis.sample(point),box=card(sample.inside?'Оценка этой точки':'Вне области расчёта');
-  L.marker([point.lat,point.lng],{interactive:false,keyboard:false,icon:L.divIcon({className:'map-probe-target',iconSize:[20,20]})}).addTo(layer);
-  if(!sample.inside)box.append(node('p','','Выберите точку внутри границы области.'));
-  else if(!sample.available)box.append(node('p','','В этой части сетки нет оценки. Выберите другую точку.'));
-  else{
-   const rec=sample.recommendation;selectPoint(rec);facts(box,rec);box.dataset.score=String(Math.round(rec.score*100));
-   relativeNote(box);
-   const details=node('div','map-inspection-more');details.hidden=true;
-   details.append(node('p','',`Радиус охвата: ${fmt(rec.radius_m)} м`));
-   if(sample.difference){
-    const d=sample.difference, heading=d.score<0?'Хуже лучшего':d.score>0?'Лучше лучшего':'На уровне лучшего';
-    details.append(node('p','map-inspection-difference',`${heading}: ${signed(d.score)} баллов, ${signed(d.residents)} жителей`));
-   }
-   saveAction(box,rec,'Сохранить как своё место',event=>{
-    details.hidden=!details.hidden;
-    event.currentTarget.setAttribute('aria-expanded',String(!details.hidden));
-    if(!details.hidden)details.scrollIntoView({block:'nearest'});
-   });
-   box.append(details);
-  }
-  show(point,box);
  }
  function openPlace(rec,{trigger=null,fromKeyboard=false}={}){
   close();opener=trigger;const box=card(`${recommendationLabel(rec)} · оценка`);facts(box,rec);
@@ -211,5 +182,5 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&popup?.isOpen()){event.preventDefault();dismiss();}});
  document.addEventListener('gm:sheet-settled',keepVisible);
  window.addEventListener('resize',()=>requestAnimationFrame(keepVisible));
- return {close,inspect,openPlace,openDemand,keepVisible,isOpen:()=>Boolean(popup?.isOpen()),setData(next){close();data=next;analysis=next?createMapAnalysis(next):null;}};
+ return {close,openPlace,openDemand,keepVisible,isOpen:()=>Boolean(popup?.isOpen()),setData(next){close();data=next;}};
 }

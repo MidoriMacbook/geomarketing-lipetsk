@@ -1,5 +1,5 @@
 import { scoreText } from './result-format.js';
-import { manualPlaceId, placeLabel } from './map-analysis.js';
+import { isPremises, manualPlaceId, placeLabel } from './map-analysis.js';
 import { isAlternative, recommendationLabel, validPlaceRole } from './place-role.js';
 import { state } from './state.js';
 import { $, fmt, coords, distance, STORAGE_KEY, node, button, dateText, sourceText, storageStatus, dataDate, reveal, motionReduced, animateUI, exitSnapshot, setRevealed } from './ui.js';
@@ -32,6 +32,7 @@ export function readSaved() {
     if (!Array.isArray(values) || values.length > 12 || !values.every(validSaved) || new Set(values.map(i => i.id)).size !== values.length) throw new Error('invalid');
     return values.map(item=>{
       const clean={...item,recommendation:{...item.recommendation}};
+      if (!isPremises(clean.recommendation)) delete clean.recommendation.premises;
       if ('data_quality' in clean&&!checkedQuality(clean.data_quality))delete clean.data_quality;
       if (!validNetworkWeight(clean.network_weight)) delete clean.network_weight;
       if ('explanation' in clean.recommendation&&!checkedExplanation(clean.recommendation.explanation))delete clean.recommendation.explanation;
@@ -102,11 +103,11 @@ export async function mutateSaved(mutate, allowRepair = false, removedId = null,
   }
 }
 
-export function createSaveFeedback() {
+export function createSaveFeedback(linkLabel = 'Открыть сохранённые') {
   const element = node('div', 'place-save-feedback');
   const message = node('p', 'confirmation-label');
   message.setAttribute('role', 'status');
-  const link = node('a', '', 'Открыть сохранённые');
+  const link = node('a', '', linkLabel);
   link.href = '#saved-section';
   link.hidden = true;
   let savedId = null;
@@ -126,7 +127,7 @@ export function createSaveFeedback() {
   });
   element.append(message, link);
   return {
-    element,
+    element, link,
     show(text, id = null) {
       if (!element.isConnected) { storageStatus(text); return; }
       clearSaveFeedback();
@@ -186,7 +187,7 @@ export async function savePlace(rec, {compare=false, feedback=null}={}) {
     };
   }, true, null, feedback ? message => { notice = message; } : storageStatus);
   const saved=state.saved.some(p=>p.id===id);
-  if (feedback && notice) feedback.show(notice, result.success && result.persisted && saved ? id : null);
+  if (feedback && notice) feedback.show(notice, result.success && saved ? id : null);
   if(result.success&&saved&&compare&&state.comparison.size<3){state.comparison.add(id);renderSaved();}
   return {...result,saved,id};
 }
@@ -233,6 +234,7 @@ export function renderSaved() {
     card.dataset.savedId = item.id;
     card.append(node('h3', '', `${item.business_name} · ${placeLabel(rec)}`), node('p', '', item.district_name));
     card.append(node('p', 'saved-stats', `≈ ${fmt(rec.residents_in_radius)} жителей · ${fmt(rec.competitors_in_radius)} конкурентов в ${fmt(rec.radius_m)} м`));
+    if (isPremises(rec) && rec.premises.partial_residents) card.append(node('p', 'hint', 'Часть радиуса выходит за границу выборки домов.'));
     card.append(node('p','saved-score',`${scoreText(rec.score)} — только внутри своего расчёта`));
     const metadata=node('details','saved-metadata');
     metadata.append(node('summary','','Координаты и даты'),node('p','',coords(rec)),
@@ -262,7 +264,7 @@ export function renderSaved() {
     }), false, item.id));
     remove.setAttribute('aria-label', `Удалить ${item.business_name}, ${placeLabel(rec)}`);
     actions.append(label, remove);
-    if (isAlternative(rec)) {
+    if (isAlternative(rec) || rec.origin === 'manual') {
       const open = button('Открыть на карте', 'button secondary', () => {
         document.dispatchEvent(new CustomEvent('gm:saved-place-open', { detail: { item } }));
       });
@@ -320,6 +322,22 @@ export function renderComparison() {
 
 const compactComparison=matchMedia('(max-width:600px)');
 let comparisonHead;
+export const placeComparisonMetrics = [
+  ['Жителей ≈', rec => fmt(rec.residents_in_radius)],
+  ['Конкуренты в радиусе', rec => fmt(rec.competitors_in_radius)],
+  ['Радиус', rec => `${fmt(rec.radius_m)}\u00a0м`],
+  ['Ближайший конкурент', rec => distance(rec.nearest_competitor_m)],
+  ['Балл из 100', rec => scoreText(rec.score)],
+];
+
+export function appendComparisonRows(body, items, fields) {
+  for (const [title, value] of fields) {
+    const row = node('tr'), name = node('th', '', title);
+    name.scope = 'row';
+    row.append(name, ...items.map(item => node('td', '', value(item))));
+    body.append(row);
+  }
+}
 function fillComparison(rows){
   const table=$('comparison').querySelector('table'),head=table.tHead,body=table.tBodies[0];
   const showWeights=rows.some(item=>validNetworkWeight(item.network_weight));
@@ -338,19 +356,14 @@ function fillComparison(rows){
     header.append(cell);
   }
   head.replaceChildren(header);body.replaceChildren();
+  const [residents, competitors, radius, nearest, score] = placeComparisonMetrics.map(([name, value]) => [name, item => value(item.recommendation)]);
   const fields=[
-    ['Жителей ≈',item=>fmt(item.recommendation.residents_in_radius)],
-    ['Конкуренты в радиусе',item=>fmt(item.recommendation.competitors_in_radius)],
+    residents, competitors,
     ...(showWeights?[['Вес сетей',networkWeightText]]:[]),
-    ['Радиус',item=>`${fmt(item.recommendation.radius_m)}\u00a0м`],
-    ['Ближайший конкурент',item=>distance(item.recommendation.nearest_competitor_m)],
-    ['Балл из 100',item=>scoreText(item.recommendation.score)],
+    radius, nearest, score,
     ['Дата данных',item=>dateText(item.data_date)],
     ['Категория',item=>item.business_name],['Область',item=>item.district_name]
   ];
-  for(const [title,value] of fields){
-    const row=node('tr'),name=node('th','',title);name.scope='row';row.append(name);
-    rows.forEach(item=>row.append(node('td','',value(item))));body.append(row);
-  }
+  appendComparisonRows(body, rows, fields);
 }
 compactComparison.addEventListener('change',()=>fillComparison(comparisonRows()));

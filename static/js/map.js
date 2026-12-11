@@ -14,6 +14,9 @@ let emphasized = new Set(), previewRank = null, houseData = [];
 let viewportRank=null, viewportTimer=null,inspector=null,selection=null,comparison=null,choosingCenter=false;
 let competitorPopup = null, competitorIcon = null, chainCompetitorIcon = null;
 let manualViewport=false;
+let premisesMarker = null;
+let premisesTap = () => {};
+let blockTouchTap = false;
 const layers = {}, markers = new Map();
 let correctionView = { mode: null, draft: { added: [], removed: [] }, pending: false };
 const token = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -32,6 +35,7 @@ export function configureMap(callbacks) {
   selectPlace = callbacks.selectPlace;
   correctionTap = callbacks.correctionTap;
   removeCompetitor = callbacks.removeCompetitor;
+  premisesTap = callbacks.premisesTap;
 }
 
 export function mapWarning() {
@@ -94,6 +98,7 @@ export function initMap() {
   competitorIcon = L.divIcon({ className: 'competitor-marker', iconSize: [24, 24] });
   chainCompetitorIcon = L.divIcon({ className: 'competitor-marker is-chain', iconSize: [24, 24] });
   map.createPane('corrections').style.zIndex = '620';
+  map.createPane('premises').style.zIndex = '615';
   ['houses','competitors','centroids','zones','recommendations'].forEach(key=>{
     const pane=map.getPane(key==='recommendations'?'markerPane':key);
     pane.dataset.focusPane=key;
@@ -107,7 +112,7 @@ export function initMap() {
   zonesRenderer = L.canvas({
     pane: 'zones'
   });
-  ['zones', 'houses', 'competitors', 'centroids', 'recommendations', 'boundary', 'preview', 'accessibility', 'corrections'].forEach(key => {
+  ['zones', 'houses', 'competitors', 'centroids', 'recommendations', 'boundary', 'preview', 'accessibility', 'corrections', 'premises'].forEach(key => {
     layers[key] = L.layerGroup().addTo(map);
   });
   map.on('zoomend', drawHouses);
@@ -129,18 +134,32 @@ export function initMap() {
     manualViewport=false;
   });
   map.getContainer().addEventListener('pointerdown',event=>{
+    if (event.pointerType === 'mouse') blockTouchTap = false;
     if(event.target.closest('.leaflet-popup,.leaflet-control-attribution'))return;
     // Жест на карте получает приоритет перед отложенным кадрированием листа.
     manualViewport=true;
     clearTimeout(viewportTimer);
   },{passive:true});
+  let touchOrigin = null;
+  map.getContainer().addEventListener('touchstart', event => {
+    if (event.touches.length === 1) {
+      touchOrigin = event.touches[0];
+      blockTouchTap = false;
+    } else blockTouchTap = true;
+  }, { capture: true, passive: true });
+  map.getContainer().addEventListener('touchmove', event => {
+    const touch = event.touches[0];
+    if (event.touches.length > 1 || touchOrigin && touch &&
+        Math.hypot(touch.clientX - touchOrigin.clientX, touch.clientY - touchOrigin.clientY) > 10) blockTouchTap = true;
+  }, { capture: true, passive: true });
+  map.getContainer().addEventListener('touchcancel', () => { blockTouchTap = true; }, { capture: true, passive: true });
   const motionObserver=new IntersectionObserver(([entry])=>{map.getContainer().dataset.motionVisible=String(entry.isIntersecting);});
   motionObserver.observe(map.getContainer());
   document.querySelectorAll('[data-layer-key]').forEach(button=>button.addEventListener('click',()=>{
     const input=$('layer-'+button.dataset.layerKey);input.checked=!input.checked;input.dispatchEvent(new Event('change',{bubbles:true}));
   }));
   selection=createSelectionLayer(map);
-  inspector=createMapInspector(map,{selectPoint:rec=>{if(comparison?.isOpen())comparison.clear();drawAccessCircle(rec);selection.select(rec);},selectRecommendation:rec=>selectPlace(rec.rank,false)});
+  inspector=createMapInspector(map,{selectRecommendation:rec=>selectPlace(rec.rank,false)});
   competitorPopup = createCompetitorPopup(map);
   comparison=createMapComparison(map,{
     onOpen:()=>{clearTimeout(viewportTimer);inspector.close();competitorPopup.close();selection.select(null);layers.accessibility.clearLayers();},
@@ -180,9 +199,11 @@ function choosingCustomCenter() {
   return $('district').value === 'custom' && (choosingCenter || !state.current);
 }
 
-function handleMapClick({ latlng }) {
+function handleMapClick({ latlng, originalEvent }) {
+  if (blockTouchTap || originalEvent?.target?.closest('.leaflet-marker-icon,.leaflet-popup,.leaflet-control,.leaflet-tooltip')) return;
   if (!choosingCustomCenter()) {
-    if (!correctionTap(latlng)) inspector.inspect(latlng);
+    if (!correctionTap(latlng)) premisesTap({ lat: latlng.lat, lng: latlng.lng });
+    if (!$('map').classList.contains('is-picking-premises')) inspector.close();
     return;
   }
   if (resetSelection() === false) { choosingCenter = false; return; }
@@ -192,9 +213,9 @@ function handleMapClick({ latlng }) {
   drawPreview();
 }
 
-export function updateCustomUI({ chooseCenter = false } = {}) {
+export function updateCustomUI({ chooseCenter } = {}) {
   const custom = $('district').value === 'custom';
-  if (chooseCenter) choosingCenter = custom;
+  if (chooseCenter !== undefined) choosingCenter = chooseCenter && custom;
   setRevealed($('custom-box'), custom, 'custom');
   $('district').setAttribute('aria-controls', 'custom-box');
   $('district').setAttribute('aria-expanded', String(custom));
@@ -222,6 +243,66 @@ export function drawPreview() {
     fillOpacity: 1,
     interactive: false
   }).addTo(layers.preview);
+}
+
+export function setPremisesPicking(active, { fit = false } = {}) {
+  if (!map) return;
+  map.getContainer().classList.toggle('is-picking-premises', active);
+  if (active) {
+    inspector.close();
+    competitorPopup.close();
+    if (comparison.isOpen()) comparison.clear();
+    if (fit && state.current && !map.getBounds().contains(state.current.center)) fitCalculationArea(state.current);
+    manualViewport = true;
+    clearTimeout(viewportTimer);
+  }
+}
+
+export function showPremisesPin(point, { radius, onOpen, partial = false } = {}) {
+  if (!map) return;
+  layers.premises.clearLayers();
+  premisesMarker = null;
+  if (!point) {
+    selectMarker(state.selectedRank, false);
+    return;
+  }
+  if (comparison.isOpen()) comparison.clear();
+  inspector.close();
+  competitorPopup.close();
+  selectMarker(null, false);
+  manualViewport = true;
+  clearTimeout(viewportTimer);
+  const latLng = [point.lat, point.lng];
+  if (radius) L.circle(latLng, { pane: 'accessibility', radius, interactive: false,
+    color: accessPalette.line, dashArray: partial ? '4 5' : null,
+    weight: 2, opacity: .8, fillColor: accessPalette.fill, fillOpacity: .1 }).addTo(layers.premises);
+  premisesMarker = L.marker(latLng, { pane: 'premises', bubblingMouseEvents: false,
+    title: 'Пин помещения', icon: L.divIcon({ className: 'premises-pin', iconSize: [44, 44],
+      html: '<span aria-hidden="true"></span>' }) }).addTo(layers.premises);
+  premisesMarker.on('click', onOpen);
+  const element = premisesMarker.getElement();
+  element.setAttribute('role', 'button');
+  element.setAttribute('aria-label', 'Пин помещения');
+  element.setAttribute('aria-pressed', 'true');
+  element.addEventListener('keydown', event => {
+    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); onOpen(); }
+  });
+  animateUI(element.firstElementChild, [{ transform: 'scale(.82)' }, { transform: 'scale(1)' }], 'marker-pulse', { duration: 'fast' });
+}
+
+export function focusPremisesPin({ scroll = true } = {}) {
+  if (!map || !premisesMarker) return;
+  manualViewport = true;
+  clearTimeout(viewportTimer);
+  if (scroll) {
+    document.dispatchEvent(new Event('gm:map-focus'));
+    map.getContainer().scrollIntoView({ behavior: 'instant', block: 'center' });
+  }
+  const padding = visiblePadding();
+  const point = premisesMarker.getLatLng();
+  const position = map.project(point).add([0, (padding.bottom - padding.top) / 2]);
+  map.panTo(map.unproject(position), { animate: false });
+  if (scroll) premisesMarker.getElement().focus({ preventScroll: true });
 }
 
 export function iconFor(rank, selected, role) {

@@ -45,7 +45,12 @@ export function createMapAnalysis(data){
  return {houses,competitors,centroids,coverage,sample,overlap};
 }
 export function manualPlaceId(analysisId,rec){return `${analysisId}:manual:${rec.lat.toFixed(7)}:${rec.lng.toFixed(7)}`;}
-export const placeLabel=rec=>rec.origin==='manual'?'выбрано вручную':isAlternative(rec)?recommendationLabel(rec):`место ${rec.rank}`;
+export function isPremises(rec) {
+ const item = rec?.premises;
+ return rec?.origin === 'manual' && typeof item?.partial_residents === 'boolean'
+  && [item.added, item.removed].every(count => Number.isInteger(count) && count >= 0);
+}
+export const placeLabel=rec=>rec.origin==='manual'?(isPremises(rec)?'Ваше помещение':'выбрано вручную'):isAlternative(rec)?recommendationLabel(rec):`место ${rec.rank}`;
 
 export function findSavedRecommendation(analysis, item) {
   if (analysis?.analysis_id !== item.analysis_id) return undefined;
