@@ -1,3 +1,4 @@
+import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
 const current = page => page.evaluate(async () => {
@@ -16,6 +17,7 @@ test('подготовка поправок сохраняет выдачу ис
     await route.fulfill({ response, json: data });
   });
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await page.locator('#business').evaluate(field => {
     field.value = 'fitness';
@@ -24,7 +26,7 @@ test('подготовка поправок сохраняет выдачу ис
   await page.locator('#run').evaluate(button => button.click());
   await expect.poll(async () => (await current(page))?.business).toBe('fitness');
   expect((await current(page)).places.some(place => place.role === 'alternative')).toBe(true);
-  await page.locator('#scenario-save').click();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill('Исследование до запасных мест');
   await page.locator('#scenario-submit').click();
   await expect(page.locator('#scenario-dialog')).toBeHidden();
@@ -39,6 +41,7 @@ test('подготовка поправок сохраняет выдачу ис
     return raw;
   });
   await page.reload();
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   const item = page.getByTestId('scenario-card').filter({ hasText: 'Исследование до запасных мест' });
   await item.getByTestId('scenario-open').click();
@@ -72,6 +75,7 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
     await page.goto('/');
+    await requestDefaultCalculation(page);
     await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
 
     async function calculate(business) {
@@ -92,7 +96,7 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
     const rankPin = rank => map.locator('[role="button"]').filter({
       has: page.locator('.recommendation-pin', { hasText: new RegExp(`^${rank}$`) }),
     });
-    const backupPin = map.getByRole('button', { name: /Запасной вариант/ });
+    const backupPin = map.getByRole('button', { name: /Запасное место/ });
     const rankCard = rank => page.locator(`#recommendation-list article[data-rank="${rank}"]`);
 
     async function focusMap() {
@@ -132,18 +136,18 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
     await expect.poll(async () => (await current(page)).rank).toBe(3);
     await focusMap();
     await openPin(backupPin);
-    await expect(popup).toContainText('Запасной вариант');
+    await expect(popup).toContainText('Запасное место');
     await saveInPopup();
 
     const comparison = page.locator('#comparison');
     const savedSection = page.locator('#saved-section');
     await openMobileSection(savedSection);
-    await expect(comparison).toContainText('Запасной вариант');
+    await expect(comparison).toContainText('Запасное место');
     await expect(comparison).toContainText(/место 1/i);
     await page.locator('#comparison-map-link').click();
     await expect.poll(async () => (await current(page)).rank).toBe(3);
 
-    await page.locator('#scenario-save').click();
+    await openResultAction(page, '#scenario-save');
     await page.locator('#scenario-name').fill('Проверка запасного места');
     await page.locator('#scenario-submit').click();
     await expect(page.locator('#scenario-dialog')).toBeHidden();
@@ -155,15 +159,15 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
     await expect(saved).toHaveCount(1);
     await saved.click();
     const savedPopup = map.getByRole('region', { name: 'Сохранённое место' });
-    await expect(savedPopup).toContainText('Запасной вариант 3');
+    await expect(savedPopup).toContainText('Запасное место № 3');
     await expect(map.locator('.leaflet-marker-icon[data-saved-place-id] .recommendation-pin.is-alternative')).toHaveCount(1);
 
     if (mobile) {
-      const archive = page.locator('.mobile-secondary-details').filter({ hasText: 'Архив исследований' });
+      const archive = page.locator('.mobile-secondary-details').filter({ hasText: 'Сохранённые расчёты' });
       if (await archive.getAttribute('open') === null) await archive.locator(':scope > summary').click();
     }
     const record = page.getByTestId('scenario-card').filter({ hasText: 'Проверка запасного места' });
-    await expect(record).toContainText('Запасной вариант');
+    await expect(record).toContainText('Запасное место');
     await record.getByTestId('scenario-open').click();
     await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();
     await expect.poll(async () => (await current(page)).id).toBe(original.id);

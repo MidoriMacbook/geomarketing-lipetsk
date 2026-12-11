@@ -1,0 +1,117 @@
+import { test, expect } from '@playwright/test';
+import { requestDefaultCalculation } from './calculation-journey.js';
+
+test.beforeEach(async ({ page, baseURL }) => {
+  await page.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
+});
+
+test('До явного действия есть датированный пример и нет запроса расчёта', async ({ page }) => {
+  const calls = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/calculate') calls.push(request.url());
+  });
+  await page.goto('/');
+  await expect(page.locator('#run')).toBeEnabled();
+  await expect(page.locator('.analysis-context-row')).toBeHidden();
+  await expect(page.locator('.hero-example time')).toHaveAttribute('datetime','2026-12-10');
+  await expect(page.locator('#hero-map-link')).toHaveAttribute('href','#settings');
+  expect(calls).toHaveLength(0);
+
+  await page.getByRole('link', { name:'Открыть пример' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+  expect(calls).toHaveLength(1);
+  const request = new URL(calls[0]);
+  expect(request.searchParams.get('district')).toBe('eleytsky');
+  expect(request.searchParams.get('type')).toBe('cafe');
+  await expect(page.locator('.analysis-context-row')).toBeVisible();
+  await expect(page.locator('#hero-map-link')).toHaveAttribute('href','#settings');
+  await expect(page.locator('#trust-summary')).not.toHaveText(/10\.12\.2026/);
+});
+
+test('HTTP 503 сохраняет район, категорию, дату и пин прошлого расчёта, повтор загружает новые параметры', async ({ page }) => {
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+  const summary = page.locator('#analysis-context'), source = page.locator('#trust-summary');
+  const initial = { summary:await summary.innerText(), source:await source.innerText() };
+  const id = () => page.evaluate(async () => (await import('/static/js/state.js')).state.current?.analysis_id);
+  const oldId = await id();
+  let requests = 0;
+  await page.route('**/api/calculate?*', route => {
+    if (!route.request().url().includes('district=center')) return route.continue();
+    if (++requests === 1) return route.fulfill({ status:503, json:{message:'Данные недоступны. Повторите расчёт.'} });
+    return route.continue();
+  });
+  await page.locator('#district').selectOption('center', { force:true });
+  await expect(summary).toContainText(initial.summary);
+  expect(requests).toBe(0);
+  await page.locator('#run').click();
+  await expect(page.locator('#retry-analysis')).toBeVisible();
+  await expect(summary).toContainText(initial.summary);
+  await expect(source).toHaveText(initial.source);
+  expect(await id()).toBe(oldId);
+  await page.locator('#retry-analysis').click();
+  await expect(summary).toContainText('Центр');
+  expect(await id()).not.toBe(oldId);
+  expect(requests).toBe(2);
+});
+
+test('Устаревшая дата и сводка для сверки видны в общих сведениях о данных', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator,'clipboard',{
+    value:{writeText:()=>Promise.reject(new Error('Clipboard unavailable'))}
+  }));
+  await page.route('**/api/calculate?*', async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    data.data_delivery = { mode:'daily', status:'current', version:'review-test-snapshot',
+      fetched_at:Date.now()/1000-3*86400, checked_at:Date.now()/1000, interval_hours:24 };
+    await route.fulfill({response,json:data});
+  });
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  await expect(page.locator('#result-data-age')).toContainText('больше двух суток');
+  await page.locator('#result-data-open').click();
+  const dialog = page.locator('#source-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('link',{name:'ODbL 1.0'})).toBeVisible();
+  await dialog.getByText('Обновление и сверка',{exact:true}).click();
+  await dialog.getByText('Сведения для сверки',{exact:true}).click();
+  await dialog.getByRole('button',{name:'Скопировать сведения для сверки'}).click();
+  await expect(dialog.getByRole('textbox',{name:'Сведения для сверки'})).toHaveValue(/Район: .*Елецкий[\s\S]+Категория: Кофейня[\s\S]+Координаты: 52\.[\s\S]+Версия данных: review-test-snapshot/);
+  await dialog.getByRole('button',{name:'Закрыть сведения о данных'}).click();
+  await expect(page.locator('#result-data-open')).toBeFocused();
+  await expect(page.locator('#nav-saved-count')).toBeHidden();
+});
+
+test.describe('Карта и страница на телефоне', () => {
+  test.use({ viewport:{width:390,height:667}, isMobile:true, hasTouch:true, reducedMotion:'reduce' });
+
+  test('Вертикальный свайп не меняет точку, рабочий режим оставляет зум и перемещение', async ({ page, browserName }) => {
+    await page.goto('/');
+    await requestDefaultCalculation(page);
+    const map = page.locator('#map'), move = map.getByRole('button',{name:'Двигать карту'});
+    await expect(map).toHaveClass(/map-page-scroll/);
+    await expect(move).toHaveAttribute('aria-pressed','false');
+    await expect(map.locator('.leaflet-control-zoom-in')).toBeVisible();
+    if (browserName === 'chromium') {
+      await map.evaluate(el => scrollBy({top:el.getBoundingClientRect().top-135,behavior:'instant'}));
+      const origin = await map.boundingBox();
+      const session = await page.context().newCDPSession(page);
+      const before = await page.evaluate(()=>scrollY);
+      const point = delta => ({x:origin.x+origin.width*.58,y:origin.y+140-delta});
+      const dispatch = (type,touchPoints) => session.send('Input.dispatchTouchEvent',{type,touchPoints});
+      await dispatch('touchStart',[point(0)]);
+      for (let dy=12;dy<=96;dy+=12) await dispatch('touchMove',[point(dy)]);
+      await dispatch('touchEnd',[]);
+      await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(before);
+      await expect(map.locator('.map-probe-target')).toHaveCount(0);
+      await expect(map.locator('.recommendation-pin.is-selected')).toHaveText('1');
+    }
+    await move.click();
+    await expect(map).not.toHaveClass(/map-page-scroll/);
+    await expect(map.getByRole('button',{name:'Закончить перемещение'})).toHaveAttribute('aria-pressed','true');
+    await expect(map.locator('.leaflet-control-zoom-in')).toBeInViewport();
+    await map.getByRole('button',{name:'Закончить перемещение'}).click();
+    await expect(map).toHaveClass(/map-page-scroll/);
+  });
+});

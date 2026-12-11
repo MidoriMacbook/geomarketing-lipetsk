@@ -1,3 +1,4 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {test,expect} from '@playwright/test';
 
 test.beforeEach(async({page,baseURL})=>{
@@ -7,7 +8,7 @@ test.beforeEach(async({page,baseURL})=>{
 for(const [width,height] of [[320,667],[375,667],[390,844]])test.describe(`${width}`,()=>{
  test.use({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
  test('карта не оставляет резерв в потоке после раскрытия и скрытия',async({page})=>{
-  await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+  await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
   const sheet=page.locator('#recommendations');
   const check=async()=>{
    await expect(page.locator('#map-card .map-footer')).toHaveCSS('margin-bottom','0px');

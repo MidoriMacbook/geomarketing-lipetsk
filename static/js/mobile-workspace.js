@@ -10,7 +10,6 @@ export function initMobileWorkspace() {
  const settings=byId('settings'),map=byId('map-card'),workspace=byId('workspace'),dialog=byId('mobile-settings-dialog'),opener=byId('mobile-settings-open');
  const bar=byId('mobile-settings-bar');
  const trust=byId('trust-status'),trustHome=document.createComment('trust-home');trust.before(trustHome);
- byId('trust-details-link').hidden=true;
  const legend=map.querySelector('.map-legend'),legendHome=document.createComment('legend-home');legend.before(legendHome);
  const layerDisclosure=document.createElement('details'),layerToggle=document.createElement('summary');
  layerDisclosure.className='mobile-map-layers';layerToggle.textContent='Слои карты';layerDisclosure.append(layerToggle);
@@ -26,7 +25,7 @@ export function initMobileWorkspace() {
  const context=document.querySelector('.analysis-context-row'),summaryHome=document.createComment('area-summary-home');
  context.before(summaryHome);
  const cards=Object.fromEntries(['residents','houses','competitors','places'].map(key=>[key,byId('kpi-'+key).parentElement]));
- const sections=[['saved-section','Сохранённые места'],['scenarios-section','Архив исследований']].map(([id,title])=>{
+ const sections=[['saved-section','Сохранённые места'],['scenarios-section','Сохранённые расчёты']].map(([id,title])=>{
   const section=byId(id),marker=document.createComment(id+'-home'),details=document.createElement('details'),summary=document.createElement('summary');
   details.className='mobile-secondary-details';summary.textContent=title;details.append(summary);section.before(marker);
   return {section,marker,details,summary,title};
@@ -55,7 +54,7 @@ export function initMobileWorkspace() {
   byId('mobile-settings-state').textContent=!state.catalog?'Настройте параметры':phase==='calculating'||phase==='refreshing'?'Выполняется расчёт…':district.value==='custom'&&!state.customPoint?'Выберите центр на карте':phase==='error'?'Проверьте параметры и повторите расчёт':state.current&&!selectionMatchesResult()?'Выполните расчёт — параметры изменены':state.openedScenarioId?'Сохранённый расчёт':state.current?'Расчёт готов':'Готово к расчёту';
   document.documentElement.dataset.mobileHasResult=String(!!state.current);
   for(const item of sections){
-   const count=item.section.id==='saved-section'?state.saved.length:byId('scenario-count')?.textContent?.split('/')[0]?.trim();
+   const count=item.section.id==='saved-section'?state.saved.length:Number(byId('scenario-count')?.textContent?.split('/')[0]);
    item.summary.textContent=item.title+(count?' · '+count:'');
    item.details.hidden=item.section.hidden;
   }

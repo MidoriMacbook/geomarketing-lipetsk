@@ -116,7 +116,7 @@ function renderComparison() {
   const [left, right] = items, a = left.analysis, b = right.analysis;
   const sameRadius = a.parameters.radius_m === b.parameters.radius_m;
   const comparable = sameRadius && left.selection.business === right.selection.business && left.selection.area_radius_m === right.selection.area_radius_m;
-  container.append(node('p', 'notice', comparable ? 'Радиусы модели совпадают. Сопоставляйте абсолютные показатели с учётом охвата и дат; оба снимка зависят от полноты OSM.' : 'Категории, радиусы или охват различаются. Основания сравнения разные; большее население круга не означает лучшее место. Оба снимка зависят от полноты OSM.'));
+  container.append(node('p', 'notice', comparable ? 'Радиусы модели совпадают. Сопоставляйте абсолютные показатели с учётом охвата и дат; оба снимка зависят от полноты OpenStreetMap.' : 'Категории, радиусы или охват различаются. Основания сравнения разные; большее население круга не означает лучшее место. Оба снимка зависят от полноты OpenStreetMap.'));
   if (sameRadius) {
     const ar = a.recommendations[0], br = b.recommendations[0];
     if (ar && br) container.append(node('p', 'hint', `Разница населения в одинаковом радиусе лучших точек: ${fmt(Math.abs(ar.residents_in_radius - br.residents_in_radius))} жителей (оценка). Разница числа отмеченных конкурентов: ${fmt(Math.abs(ar.competitors_in_radius - br.competitors_in_radius))}. Это различия показателей, не рейтинг.`));

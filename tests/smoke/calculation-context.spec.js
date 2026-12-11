@@ -1,3 +1,4 @@
+import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce' });
@@ -40,6 +41,7 @@ async function setup(page, baseURL, { business = 'grocery' } = {}) {
     await route.fulfill({ response, json: data });
   });
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await page.locator('#business').evaluate((field, value) => {
     field.value = value;
@@ -56,7 +58,7 @@ async function chooseRankTwo(page) {
 }
 
 async function saveAndOpen(page, name) {
-  await page.locator('#scenario-save').click();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill(name);
   await page.locator('#scenario-note').fill('Заметка к выбранному месту');
   await page.locator('#scenario-submit').click();
@@ -83,7 +85,7 @@ for (const archived of [false, true]) {
     await expect(select).toBeEnabled();
     expect(context(await current(page))).toEqual(context(before));
     await expect(select).toHaveValue('1');
-    await expect(page.locator('#network-feedback')).toContainText('Проверить обновления');
+    await expect(page.locator('#network-feedback')).toContainText('Обновить данные и пересчитать');
     expect(await viewport(page)).toEqual(beforeMap);
     expect(await page.evaluate(key => localStorage.getItem(key), archiveKey)).toBe(beforeArchive);
     if (archived) await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();
@@ -139,6 +141,7 @@ test('контекст поправок на той же выгрузке не �
     return raw;
   }, archiveKey);
   await page.reload();
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await record.getByTestId('scenario-open').click();
   await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();

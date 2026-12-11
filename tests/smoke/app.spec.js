@@ -1,3 +1,4 @@
+import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test as base, expect } from '@playwright/test';
 
 const test = base.extend({
@@ -32,6 +33,7 @@ test('Каталог, расчёт, выбор места и сохранени�
   const catalog = await (await catalogResponse).json();
   expect(catalog.districts).toHaveLength(10);
   await expect(page.locator('#district option')).toHaveCount(11);
+  await requestDefaultCalculation(page);
   const analysis = await (await calculationResponse).json();
   expect(analysis.status).toBe('success');
   expect(analysis.source).toBe('cache');
@@ -45,13 +47,13 @@ test('Каталог, расчёт, выбор места и сохранени�
   await expect(page.getByTestId('recommendation-card').nth(1).locator('.place-difference')).toContainText('Общих жителей');
   await expect(page.locator('.recommendation-pin.is-selected')).toHaveCount(1);
 
-  await page.locator('#scenario-save').click();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill('Проверка CI');
   await page.locator('#scenario-note').fill('Проверить вход');
   await page.locator('#scenario-submit').click();
   await expect(page.getByTestId('scenario-card')).toHaveCount(1);
   await page.reload();
-  await waitForAnalysis(page);
+  await expect(page.locator('#run')).toBeEnabled();
   await page.getByTestId('scenario-open').click();
   await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();
   await expect(page.getByTestId('recommendation-card').nth(1)).toHaveClass(/selected/);
@@ -66,6 +68,7 @@ test('Каталог, расчёт, выбор места и сохранени�
 test('Мобильное меню, настройки и повторный расчёт', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await waitForAnalysis(page);
   await page.locator('#nav-toggle').click();
   await expect(page.locator('#nav-toggle')).toHaveAttribute('aria-expanded', 'true');
@@ -91,6 +94,7 @@ test('Мобильное меню, настройки и повторный ра
 
 test('Отказ API сохраняет предыдущий расчёт при недоступных плитках', async ({ page }) => {
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await waitForAnalysis(page);
   await expect(page.locator('#map-status')).toBeVisible();
   const coordinates = await page.locator('#coords').textContent();
@@ -104,6 +108,7 @@ test('Отказ API сохраняет предыдущий расчёт при
 
 test('Запоздавший ответ не подменяет результат после смены района', async ({ page }) => {
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await waitForAnalysis(page);
   // Ответ намеренно игнорирует AbortSignal: проверяется защита версии запроса.
   await page.evaluate(async () => {
@@ -123,6 +128,7 @@ test('Запоздавший ответ не подменяет результа
   await page.locator('#run').click();
   const response = page.waitForResponse(response => response.url().includes('district=center'));
   await page.locator('#district').selectOption('center', { force: true });
+  await page.locator('#run').click();
   expect((await (await response).json()).district).toBe('center');
   await waitForAnalysis(page);
   await page.evaluate(async () => {

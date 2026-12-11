@@ -7,8 +7,8 @@ const reliabilityLabels = { high: 'Высокая', medium: 'Средняя', lo
 const explorerHash = '#area-explorer';
 
 function describeCount(count) {
-  if (count === null) return 'Нет данных об отметках OSM в круге';
-  return count === 0 ? '0 · В OSM не отмечены точки' : 'Отметок OSM в круге: ' + fmt(count);
+  if (count === null) return 'Данные об отметках в круге недоступны';
+  return count === 0 ? '0 · В OpenStreetMap нет отметок этой категории' : 'Отметок OpenStreetMap в круге: ' + fmt(count);
 }
 
 function hasComparison(row) {
@@ -40,10 +40,10 @@ function buildCheck({ row, canCompare }, onCalculate) {
   if (canCompare) {
     const here = density(row.per_1000), reference = density(row.reference_per_1000);
     const label = row.per_1000 < row.reference_per_1000 && here !== reference
-      ? 'Ниже ориентира по отметкам OSM' : 'Сравнение отметок OSM';
+      ? 'Ниже ориентира по отметкам OpenStreetMap' : 'Сравнение отметок OpenStreetMap';
     item.append(
       node('p', 'explorer-check-label', label),
-      node('p', '', 'Отметок на 1 000 оценочных жителей'),
+      node('p', '', 'Отмеченные заведения на 1 000 жителей'),
       figures(row),
       open,
     );
@@ -52,7 +52,7 @@ function buildCheck({ row, canCompare }, onCalculate) {
 
   const reason = row.count === 0
     ? `${describeCount(row.count)}. Заведения могли остаться без отметок.`
-    : row.reliability.reason || 'Для этой категории не удалось оценить полноту разметки OSM.';
+    : row.reliability.reason?.replace(/\bOSM\b/g, 'OpenStreetMap') || 'Для этой категории не удалось оценить полноту разметки OpenStreetMap.';
   item.append(node('p', '', reason), verification(), open);
   return item;
 }
@@ -61,7 +61,7 @@ function verification() {
   const verify = node('details', 'explorer-verify');
   verify.append(
     node('summary', 'button secondary', 'Сверить заведения'),
-    node('p', '', 'Сопоставьте названия и адреса в местном справочнике с отметками OSM. Спорные адреса проверьте на месте.'),
+    node('p', '', 'Сопоставьте названия и адреса в местном справочнике с отметками OpenStreetMap. Спорные адреса проверьте на месте.'),
   );
   return verify;
 }
@@ -74,7 +74,7 @@ function metric(label, value) {
 
 function figures(row) {
   const values = node('dl', 'explorer-metrics');
-  values.setAttribute('aria-label', 'Отметок на 1 000 оценочных жителей');
+  values.setAttribute('aria-label', 'Отмеченные заведения на 1 000 жителей');
   values.append(
     metric('В этом районе', row.per_1000 === null ? 'Нет оценки' : density(row.per_1000)),
     metric('Обычно в других районах проекта', row.reference_per_1000 === null ? 'Ориентир недоступен' : density(row.reference_per_1000)),
@@ -93,7 +93,7 @@ function buildRow(row, onCalculate) {
   const level = reliabilityLabels[row.reliability.level];
   details.dataset.level = row.reliability.level || 'unknown';
   const summary = node('summary', '', level ? 'Надёжность — ' + level.toLowerCase() : 'Надёжность — нет оценки');
-  details.append(summary, node('p', '', row.reliability.reason));
+  details.append(summary, node('p', '', row.reliability.reason?.replace(/\bOSM\b/g, 'OpenStreetMap')));
   if (row.reference_areas > 0 && row.reference_areas < 9) {
     details.append(node('p', '', `Для ориентира доступны ${row.reference_areas} из 9 других районов.`));
   }
@@ -124,7 +124,7 @@ export function initAreaExplorer({ calculate, retryCatalog, activeDistrict }) {
     const population = district.estimated_residents > 0
       ? '≈ ' + fmt(district.estimated_residents) + ' жителей' : 'нет оценки жителей';
     const date = delivery.fetched_at ? moscowDate.format(delivery.fetched_at * 1000) : '';
-    const source = date ? 'OpenStreetMap от ' + date : 'OpenStreetMap · дата неизвестна';
+    const source = date ? 'OpenStreetMap от ' + date : 'OpenStreetMap';
     $('explorer-snapshot').textContent =
       `${district.label} · круг ${fmt(district.radius_m)} м · ${population} · ${source}`;
     const categories = [...data.categories].sort((a, b) => a.label.localeCompare(b.label, 'ru'));
@@ -137,7 +137,9 @@ export function initAreaExplorer({ calculate, retryCatalog, activeDistrict }) {
     rows.replaceChildren(...categories.map(row => buildRow(row, () => openCalculation(row.key))));
     result.hidden = false;
     status.textContent = delivery.status === 'unavailable'
-      ? 'Не удалось проверить обновление. Показана последняя полная выгрузка.' : '';
+      ? 'Не удалось проверить обновление. Показана последняя полная выгрузка.'
+      : (delivery.fetched_at && Date.now() - delivery.fetched_at * 1000 > 172800000)
+        ? 'Выгрузке больше двух суток. Сверьте заведения перед выездом.' : '';
   }
 
   async function load() {
