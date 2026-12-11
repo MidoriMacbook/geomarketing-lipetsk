@@ -14,6 +14,7 @@ import { validateScenario } from './scenario-storage.js';
 import { cancelRequest, fetchCatalog, fetchCalculation, beginCatalogRequest, beginCalculationRequest, finishCatalogRequest, finishCalculationRequest } from './api.js';
 import { initCorrections } from './corrections.js';
 import { isAlternative } from './place-role.js';
+import { createAuditCopy } from './audit-copy.js';
 import { initAreaExplorer } from './area-explorer.js';
 
 
@@ -34,6 +35,10 @@ function bootstrap() {
     return false;
   };
   let correctionPending = false;
+  let retryRefresh = false;
+  let queuedExample = false;
+  let catalogLoaded = false;
+  const example = $('hero-example-link');
   const corrections = initCorrections({
     isAvailable: () => Boolean(state.current && !state.activeRequest && $('map').classList.contains('leaflet-container')
       && ($('district').value !== 'custom' || state.customPoint)
@@ -70,28 +75,46 @@ function bootstrap() {
   const explorer = initAreaExplorer({
     activeDistrict: () => $('district').value,
     retryCatalog: loadCatalog,
-    calculate(district, business) {
-      if (!approveLeaveCorrections()) return false;
-      resetSelection({ preserveResult: true });
-      $('district').value = district;
-      $('business').value = business;
-      state.customPoint = null;
-      for (const id of ['district', 'business']) $(id).dispatchEvent(new Event('input', { bubbles: true }));
-      rememberForm();
-      updateParams();
-      updateCustomUI();
-      clearPreview();
-      history.pushState(null, '', '#map-title');
-      requestAnimationFrame(() => {
-        const heading = $('map-title');
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-        $('map-card').scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' });
-      });
-      run(false);
-      return true;
-    },
+    calculate: calculateSelection,
   });
+  function calculateSelection(district, business) {
+    if (!approveLeaveCorrections()) return false;
+    resetSelection({ preserveResult: true });
+    $('district').value = district;
+    $('business').value = business;
+    state.customPoint = null;
+    for (const id of ['district', 'business']) $(id).dispatchEvent(new Event('input', { bubbles: true }));
+    rememberForm();
+    updateParams();
+    updateCustomUI();
+    clearPreview();
+    history.pushState(null, '', '#map-title');
+    requestAnimationFrame(() => {
+      const heading = $('map-title');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+      $('map-card').scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' });
+    });
+    run(false);
+    return true;
+  }
+  function showExampleStatus(message = '') {
+    $('hero-example-status').textContent = message;
+    $('hero-example-status').hidden = !message;
+  }
+  example.addEventListener('click', event => {
+    event.preventDefault();
+    if (catalogLoaded) calculateSelection(example.dataset.district, example.dataset.business);
+    else {
+      queuedExample = true;
+      showExampleStatus('Загружаем районы и категории…');
+      if (!state.catalogRequest) loadCatalog();
+    }
+  });
+  const cancelQueuedExample = () => { queuedExample = false; showExampleStatus(); };
+  document.addEventListener('gm:settings-open', cancelQueuedExample);
+  document.addEventListener('gm:explorer-open', cancelQueuedExample);
+  $('hero-map-link').addEventListener('click', cancelQueuedExample);
   function updateNetworkAvailability() {
     $('network-weight').disabled = $('network-setting').hidden || Boolean(state.activeRequest) || correctionPending;
   }
@@ -108,7 +131,7 @@ function bootstrap() {
     $('network-weight').value = String(network?.weight ?? 1);
     if (network?.coverage) {
       $('network-count').querySelector('span').textContent = `Сетевых ${fmt(network.marked)} из ${fmt(network.total)}`;
-      $('network-note').textContent = 'В выборке расчёта, включая окрестности. В OSM отмечено как сеть. Отсутствие отметки не означает, что сети нет.';
+      $('network-note').textContent = 'В выборке расчёта, включая окрестности. В OpenStreetMap отмечено как сеть. Отсутствие отметки не означает, что сети нет.';
     } else {
       $('network-note').textContent = 'В этом расчёте нет сведений о брендах. Конкуренты учитываются полностью.';
     }
@@ -117,7 +140,7 @@ function bootstrap() {
     $('refresh-status').textContent = message;
     $('refresh-status').hidden = !message;
     $('refresh-data').setAttribute('aria-busy', String(busy));
-    $('refresh-label').textContent = busy ? 'Проверяем…' : 'Проверить обновления';
+    $('refresh-label').textContent = busy ? 'Обновляем…' : 'Обновить данные и пересчитать';
   }
   function networkFeedback(message = '') {
     $('network-feedback').textContent = message;
@@ -133,7 +156,7 @@ function bootstrap() {
       renderNetworks();
       document.querySelectorAll('.kpis,.area-details-grid,#recommendation-list').forEach(cancelRevealsWithin);
       $('error').hidden=true;$('loading-hint').hidden=true;
-      $('run').disabled=!state.catalog;$('refresh-data').disabled=false;$('run').textContent='Найти места';
+      $('run').disabled=!state.catalog;$('refresh-data').disabled=true;$('run').textContent='Найти места';
       $('map-context').textContent=`Предыдущий расчёт · ${state.current.district_name} · ${state.current.business_name}`;
       setAnalysisState('initial','Параметры изменены · показан предыдущий расчёт');
       updateReportAvailability();updateScenarioAvailability();return;
@@ -146,19 +169,22 @@ function bootstrap() {
     cancelRevealsWithin($('result'));
     $('result').hidden = true;
     setRevealed($('result-empty'), true, 'empty');
-    $('data-section').hidden = false;
-    $('source').textContent = 'Данные выбранной области ещё не оценены. Источник и даты появятся после расчёта.';
+    for (const id of ['source', 'data-actions', 'result-data-links', 'result-actions', 'area-details']) $(id).hidden = true;
+    document.querySelectorAll('.analysis-context-row, .kpis').forEach(element => { element.hidden = true; });
+    $('source').textContent = '';
+    $('result-audit').replaceChildren();
     $('data-quality')?.replaceChildren();
     $('calculation-reliability')?.remove();
     $('data-warning').hidden = true;
-    if ($('trust-summary')) delete $('trust-summary').dataset.resultSummary;
+    delete $('trust-summary').dataset.resultSummary;
+    delete $('trust-summary').dataset.compactSummary;
     $('error').hidden = true;
     $('loading-hint').hidden = true;
     $('result-empty').querySelector('h3').textContent = 'Готово к новому расчёту';
-    $('result-empty').querySelector('p').textContent = 'Проверьте настройки и нажмите «Найти места». Сохранённые места доступны ниже.';
+    $('result-empty').querySelector('p').textContent = 'Нажмите «Найти места», чтобы выполнить расчёт.';
     if (state.catalog) $('map-context').textContent = `${$('district').selectedOptions[0].textContent} · ${$('business').selectedOptions[0].textContent}`;
     $('run').disabled = !state.catalog;
-    $('refresh-data').disabled = false;
+    $('refresh-data').disabled = true;
     $('run').textContent = 'Найти места';
     setAnalysisState('initial');
     if ($('analysis-context') && state.catalog) $('analysis-context').textContent = `${$('district').selectedOptions[0].textContent} · ${$('business').selectedOptions[0].textContent}`;
@@ -215,7 +241,8 @@ function bootstrap() {
       $('layer-'+key).checked=enabled;toggleLayer(key,enabled);
     }
     showResult(state.current);selectPlace(state.selectedRank,false);fitArea(state.current);
-    setAnalysisState('success','Открыт сохранённый расчёт · обновите данные перед выбором помещения');
+    setAnalysisState('success','Открыт сохранённый расчёт');
+    $('refresh-data').disabled = false;
     updateReportAvailability();updateScenarioAvailability();
     $('map-title').tabIndex=-1;$('map-title').focus({preventScroll:true});
     $('map-card').scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:'start'});
@@ -223,10 +250,11 @@ function bootstrap() {
   function updateParams() {
     if (!state.catalog) return;
     const b = state.catalog.businesses.find(b => b.key === $('business').value);
-    $('business-parameters').textContent = `Радиус доступности ${fmt(b.radius_m)} м · коэффициент конкуренции ${b.alpha.toLocaleString('ru-RU')}. Стартовые эвристики модели, не прогноз выручки.`;
+    $('business-parameters').textContent = `Радиус доступности ${fmt(b.radius_m)} м · коэффициент конкуренции ${b.alpha.toLocaleString('ru-RU')}.`;
     $('kpi-business').textContent = state.current?.business_name || b.name;
   }
   async function loadCatalog() {
+    catalogLoaded = false;
     const controller = beginCatalogRequest();
     $('retry-catalog').hidden = true;
     $('catalog-status').hidden = false;
@@ -246,12 +274,18 @@ function bootstrap() {
       rememberForm();
       updateParams();
       updateCustomUI();
-      run(false);
+      catalogLoaded = true;
+      setAnalysisState('initial', 'Выберите район и категорию, затем нажмите «Найти места».');
+      if (queuedExample) {
+        cancelQueuedExample();
+        calculateSelection(example.dataset.district, example.dataset.business);
+      }
     }
     catch {
-      $('catalog-status').firstChild.textContent = 'Не удалось загрузить настройки. Проверьте соединение и повторите попытку. ';
+      $('catalog-status').firstChild.textContent = 'Не удалось загрузить районы и категории. ';
       $('retry-catalog').hidden = false;
       explorer.catalogUnavailable();
+      if (queuedExample) showExampleStatus('Каталог недоступен. Нажмите «Открыть пример» для повтора.');
       setAnalysisState('error', 'Настройки недоступны · повторите загрузку');
     }
     finally {
@@ -263,6 +297,7 @@ function bootstrap() {
       if (refresh) refreshFeedback('Сначала дождитесь загрузки настроек. При ошибке повторите их загрузку в панели анализа.');
       return;
     }
+    cancelQueuedExample();
     const district = $('district').value;
     if (district === 'custom'&&!state.customPoint) {
       showError('Сначала кликните по карте, чтобы выбрать центр области.');
@@ -297,7 +332,7 @@ function bootstrap() {
       : 'Запрашиваем свежие дома и конкурентов в OpenStreetMap. Это может занять до полутора минут.') : '', refresh);
     $('run').textContent = 'Ищем места…';
     $('loading-hint').hidden = false;
-    $('loading-hint').textContent = preserveResult?'Обновляем расчёт. Пока показан предыдущий успешный результат.': 'Загрузка и расчёт могут занять до полутора минут.';
+    $('loading-hint').textContent = preserveResult ? 'Готовим расчёт. Пока показан предыдущий результат.' : 'Готовим расчёт…';
     setAnalysisState(preserveResult ? 'refreshing' : 'calculating');
     if (!preserveResult) {
       $('result-empty').querySelector('h3').textContent = 'Ищем подходящие места';
@@ -312,7 +347,7 @@ function bootstrap() {
         const reason = sourceVersion && incomingVersion
           ? 'Версия выгрузки изменилась.'
           : 'Подтвердить прежнюю версию выгрузки не удалось.';
-        networkFeedback(`${reason} Сохранён прежний вес. Нажмите «Проверить обновления», затем измените вес.`);
+        networkFeedback(`${reason} Сохранён прежний вес. Откройте «Сведения о данных» и выберите «Обновить данные и пересчитать».`);
         setAnalysisState('success', 'Показан предыдущий расчёт');
         return;
       }
@@ -341,10 +376,11 @@ function bootstrap() {
       if (version !== state.requestVersion)return;
       const message = request.timedOut?'Загрузка заняла слишком много времени. Повторите попытку или выберите готовый район.': err.user?err.message: err instanceof TypeError?'Нет связи с сервером. Проверьте интернет и повторите попытку.': 'Не удалось выполнить расчёт. Повторите попытку позже.';
       if (reweighting) {
-        networkFeedback(`Сохранён прежний вес. ${message} При изменении источника нажмите «Проверить обновления» и повторите.`);
+        networkFeedback(`Сохранён прежний вес. ${message} При смене версии откройте «Сведения о данных» и обновите расчёт.`);
         setAnalysisState('success', 'Показан предыдущий расчёт');
         return;
       }
+      retryRefresh = refresh;
       showError((preserveResult?'Обновить расчёт не удалось. Показан предыдущий успешный результат. ': '')+message);
       if (refresh) refreshFeedback(`${message}${preserveResult ? ' Предыдущий успешный расчёт сохранён.' : ''}`);
       setAnalysisState('error', preserveResult ? 'Обновление не удалось · показан предыдущий расчёт' : 'Расчёт недоступен · повторите попытку');
@@ -360,7 +396,7 @@ function bootstrap() {
         corrections.render();
         renderNetworks();
         $('run').disabled = false;
-        $('refresh-data').disabled = false;
+        $('refresh-data').disabled = !state.current || requestParams().toString() !== state.currentRequestKey;
         $('run').textContent = 'Найти места';
         $('loading-hint').hidden = true;
         updateReportAvailability();
@@ -373,13 +409,12 @@ function bootstrap() {
     if (!event.target.disabled) run(false, event.target.value);
   });
   $('retry-catalog').addEventListener('click', loadCatalog);
-  $('retry-analysis').addEventListener('click', () => state.catalog ? run(false) : loadCatalog());
+  $('retry-analysis').addEventListener('click', () => state.catalog ? run(retryRefresh) : loadCatalog());
   $('district').addEventListener('change', () => {
     if (!acceptParameterChange('district')) return;
     resetSelection({preserveResult:true});
     updateCustomUI({ chooseCenter: true });
     if ($('district').value === 'custom') $('map-context').textContent = 'Выберите центр своей области на карте';
-    else if (!$('mobile-settings-dialog').open) run(false);
   });
   $('business').addEventListener('change', () => {
     if (!acceptParameterChange('business')) return;
@@ -392,6 +427,53 @@ function bootstrap() {
     drawPreview();
   });
   $('refresh-data').addEventListener('click', () => run(true));
+  $('check-data-version').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    const displayed = state.current;
+    const district = state.catalog?.districts[0]?.key;
+    if (!displayed || !district) return;
+    button.disabled = true;
+    refreshFeedback('Сверяем версию городской выгрузки…');
+    try {
+      const response = await fetch('/api/area-explorer?' + new URLSearchParams({ district }), {
+        cache: 'no-store', signal: AbortSignal.timeout(15000)
+      });
+      const { data_delivery: delivery } = await response.json();
+      if (!response.ok || !delivery?.version || delivery.status === 'unavailable') throw new Error();
+      if (state.current !== displayed || state.activeRequest) return;
+      const date = delivery.fetched_at
+        ? ' от ' + new Date(delivery.fetched_at * 1000).toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' }) : '';
+      refreshFeedback(delivery.version === deliveryVersion(displayed)
+        ? 'На сайте доступна та же выгрузка' + date + '.'
+        : 'На сайте доступна другая выгрузка' + date + '. Чтобы применить её, обновите данные и пересчитайте.');
+    } catch {
+      if (state.current === displayed && !state.activeRequest) refreshFeedback('Не удалось проверить версию. Повторите попытку. Текущий расчёт сохранён.');
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $('data-corrections').addEventListener('click', () => {
+    const toggle = $('corrections-toggle');
+    if (toggle.disabled) return;
+    const begin = () => {
+      if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+      $('corrections-panel').scrollIntoView({ block:'nearest' });
+    };
+    const dialog = $('source-dialog');
+    if (!dialog.open) { begin(); return; }
+    dialog.addEventListener('close', () => requestAnimationFrame(begin), { once:true });
+    dialog.close();
+  });
+  document.addEventListener('gm:analysis-rendered', ({ detail: { data } }) => {
+    const recommendation = data.recommendations.find(item => item.rank === state.selectedRank);
+    $('result-audit').replaceChildren(createAuditCopy(data, recommendation ?? {
+      lat: data.center?.[0], lng: data.center?.[1]
+    }));
+  });
+  document.addEventListener('gm:recommendation-selected', ({ detail: { rank } }) => {
+    const recommendation = state.current?.recommendations.find(item => item.rank === rank);
+    if (recommendation) $('result-audit').replaceChildren(createAuditCopy(state.current, recommendation));
+  });
   ['houses', 'competitors', 'centroids', 'zones'].forEach(key => $('layer-'+key).addEventListener('change', e => {clearKpiFocus();toggleLayer(key, e.target.checked);}));
   let raf = null;
   $('thr').addEventListener('input', e => {
@@ -402,6 +484,11 @@ function bootstrap() {
   });
   $('export-csv').addEventListener('click', exportCSV);
   $('print-report').addEventListener('click', printReport);
+  $('comparison-print').addEventListener('click', printReport);
+  $('comparison-research-button').addEventListener('click', () => $('scenario-save').click());
+  new MutationObserver(() => {
+    $('comparison-research-button').disabled = $('scenario-save').disabled;
+  }).observe($('scenario-save'), { attributes:true, attributeFilter:['disabled'] });
   initCorrectionReportActions();
   $('model-button').addEventListener('click', () => openDialog($('model-dialog')));
   $('close-model').addEventListener('click', () => closeDialog($('model-dialog')));

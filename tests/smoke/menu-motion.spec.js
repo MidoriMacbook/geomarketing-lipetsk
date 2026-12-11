@@ -1,7 +1,8 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {test,expect} from '@playwright/test';
 test.use({viewport:{width:375,height:667},isMobile:true,hasTouch:true});
 test('меню проходит промежуточные состояния и отменяет незавершённое открытие',async({page})=>{
- await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+ await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  const panel=page.locator('#mobile-navigation'),toggle=page.locator('#nav-toggle');
  const {opening,interpolation}=await page.evaluate(async()=>{
   const panel=document.querySelector('#mobile-navigation');

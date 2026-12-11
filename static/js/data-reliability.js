@@ -7,7 +7,7 @@ export function dataReliabilityBlock(data, { compact = false } = {}) {
   const level = typeof assessment?.level === 'string' && Object.hasOwn(levels, assessment.level)
     ? assessment.level : null;
   const reason = typeof assessment?.reason === 'string' && assessment.reason.length <= 500
-    ? assessment.reason.trim() : '';
+    ? assessment.reason.trim().replace(/\bOSM\b/g, 'OpenStreetMap') : '';
   const block = node('div', 'data-reliability');
   block.dataset.level = level || 'unknown';
   const text = node('p');
@@ -16,12 +16,12 @@ export function dataReliabilityBlock(data, { compact = false } = {}) {
   if (compact) return block;
   if (reason) text.append(` ${reason}`);
   if (level === 'low' && assessment.code === 'few_city_objects') {
-    text.append(' Проверьте на месте или добавьте поправки.');
+    text.append(' Сверьте заведения на месте или уточните конкурентов.');
   }
 
   if (data.source !== 'demo') {
     const toggle = $('corrections-toggle');
-    const action = button('Мои поправки', 'data-reliability-action', () => {
+    const action = button('Уточнить конкурентов', 'data-reliability-action', () => {
       toggle.dispatchEvent(new Event('gm:open-corrections'));
     });
     action.dataset.openCorrections = '';

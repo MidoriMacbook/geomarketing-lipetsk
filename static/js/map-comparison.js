@@ -1,10 +1,9 @@
 import {createMapAnalysis,findSavedRecommendation,placeLabel} from './map-analysis.js';
-import {isAlternative} from './place-role.js';
 import {state} from './state.js';
 import {node,button,fmt,coords,dateText,motionReduced} from './ui.js';
 import {scoreText} from './result-format.js';
 
-export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSaved=()=>{},onOpenSaved=()=>{},savedAlternativeIcon}={}){
+export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSaved=()=>{},onOpenSaved=()=>{},savedPlaceIcon}={}){
  let data=null,analysis=null,opened=null,frame=0;
  const layer=L.layerGroup().addTo(map),banner=node('section','map-overlap');banner.hidden=true;map.getContainer().append(banner);
  L.DomEvent.disableClickPropagation(banner);L.DomEvent.disableScrollPropagation(banner);
@@ -57,7 +56,6 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
  }
  function openSaved(item){
   const saved=item.recommendation;
-  if(!isAlternative(saved))return;
   const current=findSavedRecommendation(data,item);
   document.dispatchEvent(new Event('gm:map-focus'));
   map.getContainer().scrollIntoView({behavior:'instant',block:'center'});
@@ -67,10 +65,10 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
    title.tabIndex=-1;title.focus({preventScroll:true});
    return;
   }
-  if(!savedAlternativeIcon)return;
+  if(!savedPlaceIcon)return;
   onOpen();onOpenSaved();opened='saved';cancelAnimationFrame(frame);layer.clearLayers();
   const title=placeLabel(saved),latLng=L.latLng(saved.lat,saved.lng);
-  const marker=L.marker(latLng,{icon:savedAlternativeIcon(saved),title,interactive:false,keyboard:false,zIndexOffset:1200}).addTo(layer);
+  const marker=L.marker(latLng,{icon:savedPlaceIcon(saved),title,interactive:false,keyboard:false,zIndexOffset:1200}).addTo(layer);
   marker.getElement().dataset.savedPlaceId=item.id;
   const heading=node('div','map-overlap-heading'),label=node('strong','',title);
   label.tabIndex=-1;

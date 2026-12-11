@@ -1,0 +1,64 @@
+{
+  "width": 375,
+  "began": "2026-12-11T11:57:34.265Z",
+  "engine": "webkit",
+  "timing": {
+    "firstHtml": 8,
+    "htmlToCatalog": 792,
+    "fromRunClick": 338
+  },
+  "data": {
+    "checked_at": 1796990257.8273768,
+    "fetched_at": 1796927869.7341726,
+    "interval_hours": 24,
+    "mode": "daily",
+    "status": "current",
+    "version": "ce5cf4679c379df600fccabce7e433364d2a425c313b150169b43621acba4f36"
+  },
+  "history": [
+    {
+      "path": "/",
+      "status": 200,
+      "at": 36
+    },
+    {
+      "path": "/api/catalog",
+      "status": 200,
+      "at": 815
+    },
+    {
+      "path": "/api/calculate",
+      "status": 200,
+      "at": 3736
+    },
+    {
+      "path": "/api/calculate",
+      "status": 200,
+      "at": 5086
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "at": 8482
+    },
+    {
+      "path": "/api/catalog",
+      "status": 200,
+      "at": 8923
+    },
+    {
+      "path": "/api/area-explorer",
+      "status": 200,
+      "at": 10735
+    },
+    {
+      "path": "/api/area-explorer",
+      "status": 200,
+      "at": 11211
+    }
+  ],
+  "places": 3,
+  "savedRecords": 2,
+  "retainedPin": true,
+  "csv": "geomarketing-lipetsk-2026-12-11.csv"
+}

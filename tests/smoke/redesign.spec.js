@@ -1,3 +1,4 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {test,expect} from '@playwright/test';
 
 test.beforeEach(async({page,baseURL})=>{
@@ -7,6 +8,7 @@ test.beforeEach(async({page,baseURL})=>{
 test('мобильные параметры, меню и три положения результатов',async({page})=>{
  await page.setViewportSize({width:375,height:850});
  await page.goto('/');
+ await requestDefaultCalculation(page);
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await expect(page.locator('#mobile-settings-open')).toBeVisible();
  await expect(page.locator('#mobile-settings-dialog')).not.toBeVisible();
@@ -37,7 +39,6 @@ test('без острова и с уменьшенной анимацией ин
  await page.goto('/');
  await expect(page.locator('#page-title')).toHaveText('ГеоМаркетинг');
  await expect(page.locator('#hero-map-link')).toBeVisible();
- await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await page.locator('#run').click();
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await expect(page.locator('[data-testid=recommendation-card]')).toHaveCount(3);
@@ -45,7 +46,7 @@ test('без острова и с уменьшенной анимацией ин
 
 test('быстрая смена порога прерывает предыдущий crossfade без ошибок',async({page})=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
- await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+ await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await page.locator('#display-options-summary').click();
  await page.locator('#thr').evaluate(async el=>{for(const value of ['70','99','80']){el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));await new Promise(requestAnimationFrame);}});
  await expect(page.locator('#thr-out')).toContainText('80');
@@ -55,6 +56,7 @@ test('быстрая смена порога прерывает предыдущ
 
 test('быстрые переключения, перетаскивание и порог не оставляют зависших состояний',async({page})=>{
  await page.setViewportSize({width:375,height:850});await page.goto('/');
+ await requestDefaultCalculation(page);
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await page.locator('#nav-toggle').evaluate(el=>{el.click();el.click();});
  await expect(page.locator('html')).toHaveAttribute('data-nav-open','false');

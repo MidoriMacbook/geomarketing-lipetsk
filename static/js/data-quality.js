@@ -1,4 +1,4 @@
-import { node, sourceText, initDisclosure, fmt, distance, LIMITATIONS } from './ui.js';
+import { node, sourceText, initDisclosure, fmt, distance } from './ui.js';
 import { localTimestamp, qualityReasons, OSM_LIMITATION } from './result-format.js';
 
 const freshnessLabels = { fresh: 'За последние 24 часа', recent: 'От 24 часов до 7 дней', stale: 'Старше 7 дней', unknown: 'Свежесть неизвестна', demo: 'Демонстрационные данные' };
@@ -79,14 +79,12 @@ export function explanationBlock(rec, { expanded = false, compact = false } = {}
   details.append(node('h4', '', 'Спрос'), node('p', '', demandNote), node('p', '', `Учтено домов в радиусе: ${number(metrics.houses_in_radius)}; плотность учтённых домов: ${number(metrics.houses_per_km2, ' на км²', 1)}; ближайший центр спроса: ${number(metrics.nearest_demand_center_m, ' м')}. Взвешенный спрос модели: ${number(metrics.model_demand)}.`));
   const pressure = metrics.competition_pressure > 0 && metrics.competition_pressure < .005 ? '<0,01' : number(metrics.competition_pressure);
   details.append(node('h4', '', 'Конкуренция'), node('p', '', `${competition[explanation.competition_level] || 'Не оценена'}. Давление: ${pressure}; делитель спроса: ${Number.isFinite(metrics.competition_multiplier) ? metrics.competition_multiplier.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) : 'не оценено'}. Это параметр модели, а не вероятность убытка.`));
-  if (rec.competitors_in_radius === 0) details.append(node('p', '', 'В радиусе этой точки в данных OSM конкуренты не отмечены; это не означает их отсутствия. За пределами радиуса могут быть учтённые конкуренты.'));
   for (const [key, title] of [['strengths', 'Сильные стороны'], ['risks', 'Риски'], ['field_checks', 'Проверить на месте']]) {
     details.append(node('h4', '', title));
     const list = node('ul');
     (explanation[key] || []).filter(text=>!compact||!/конкурент.*OSM/i.test(text)).forEach(text => list.append(node('li', '', text)));
     details.append(list);
   }
-  details.append(node('h4', '', 'Ограничение модели'), node('p', '', LIMITATIONS));
   block.append(details);
   if (!expanded) initDisclosure(details);
   return block;

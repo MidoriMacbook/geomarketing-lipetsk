@@ -1,3 +1,4 @@
+import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { gestureDriver } from './gesture-driver.js';
@@ -10,6 +11,7 @@ const post = response => new URL(response.url()).pathname === '/api/calculate' &
 async function ready(page, baseURL, beforeToggle = () => {}) {
   await page.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await beforeToggle();
   await page.locator('#corrections-toggle').tap();
@@ -78,13 +80,14 @@ test('поправки карты, отмена, архив и печатный 
   await expect.poll(async () => (await current(page)).correction_context.counts.added).toBe(1);
   await page.locator('#correction-done').tap();
 
-  await page.locator('#scenario-save').click();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill('Кофейня с поправкой');
   await page.locator('#scenario-form button[type=submit]').click();
   await expect(page.locator('#scenario-dialog')).toBeHidden();
   await page.reload();
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
-  await page.locator('.mobile-secondary-details > summary').filter({ hasText: 'Архив исследований' }).click();
+  await page.locator('.mobile-secondary-details > summary').filter({ hasText: 'Сохранённые расчёты' }).click();
   const card = page.getByTestId('scenario-card').filter({ hasText: 'Кофейня с поправкой' });
   await card.getByTestId('scenario-open').click();
   await expect(page.locator('#correction-count')).toContainText('Добавлено вручную: 1');
@@ -130,8 +133,9 @@ test('печатное сравнение исследований содерж�
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
-  await page.locator('#scenario-save').click();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill('Кофейня для сравнения');
   await page.locator('#scenario-submit').click();
   await page.getByTestId('scenario-duplicate').click();
@@ -244,7 +248,7 @@ test('совпавшие координаты сохраняют выбор ко
   const way = dialog.getByRole('radio', { name: /Без названия \(OSM way 123\).*пер. Литейный, 3.*way:123/ });
   await expect(node).toBeChecked();
   await expect(way).toBeVisible();
-  const link = dialog.getByRole('link', { name: 'Открыть в OSM', exact: true });
+  const link = dialog.getByRole('link', { name: 'Открыть в OpenStreetMap', exact: true });
   await expect(link).toHaveAttribute('href', 'https://www.openstreetmap.org/node/123');
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -260,8 +264,9 @@ test('совпавшие координаты сохраняют выбор ко
 test('снимок схемы 1 открывается без перезаписи архива', async ({ page, baseURL }) => {
   await page.route('**/*', route => new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort());
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
-  await page.locator('#scenario-save').click();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill('Старое исследование');
   await page.locator('#scenario-note').fill('Заметка из прежней версии');
   await page.locator('#scenario-submit').click();
@@ -275,8 +280,9 @@ test('снимок схемы 1 открывается без перезапис
     return raw;
   });
   await page.reload();
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
-  await page.locator('.mobile-secondary-details > summary').filter({ hasText: 'Архив исследований' }).click();
+  await page.locator('.mobile-secondary-details > summary').filter({ hasText: 'Сохранённые расчёты' }).click();
   const card = page.getByTestId('scenario-card').filter({ hasText: 'Старое исследование' });
   await expect(card).toContainText('Заметка из прежней версии');
   await card.getByTestId('scenario-open').click();
