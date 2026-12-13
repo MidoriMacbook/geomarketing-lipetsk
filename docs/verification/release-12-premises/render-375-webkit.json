@@ -1,0 +1,66 @@
+{
+  "width": 375,
+  "began": "2026-12-13T09:46:25.102Z",
+  "engine": "webkit",
+  "timing": {
+    "firstHtml": 23059,
+    "htmlToCatalog": 762,
+    "fromRunClick": 1555
+  },
+  "data": {
+    "checked_at": 1797154337.1682289,
+    "fetched_at": 1797018861.9160144,
+    "interval_hours": 24,
+    "mode": "daily",
+    "status": "current",
+    "version": "940af62ef0134e90558e7df7bcab2674fcec2fabb250ad2b4e4720410052c5fc"
+  },
+  "history": [
+    {
+      "path": "/",
+      "status": 200,
+      "at": 23072
+    },
+    {
+      "path": "/api/catalog",
+      "status": 200,
+      "at": 23824
+    },
+    {
+      "path": "/api/calculate",
+      "status": 200,
+      "at": 25916
+    },
+    {
+      "path": "/api/calculate",
+      "status": 200,
+      "at": 57714
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "at": 58950
+    },
+    {
+      "path": "/api/catalog",
+      "status": 200,
+      "at": 59534
+    },
+    {
+      "path": "/api/area-explorer",
+      "status": 200,
+      "at": 90706
+    }
+  ],
+  "places": 3,
+  "savedRecords": 1,
+  "retainedPin": false,
+  "assets": "public",
+  "calculations": 2,
+  "savedCoords": [
+    52.61235269506795,
+    39.587569127263855
+  ],
+  "overviewVersion": "940af62ef0134e90558e7df7bcab2674fcec2fabb250ad2b4e4720410052c5fc",
+  "csv": "geomarketing-lipetsk-2026-12-13.csv"
+}

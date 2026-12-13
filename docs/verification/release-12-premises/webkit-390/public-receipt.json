@@ -1,0 +1,24 @@
+{
+  "origin": "https://efficiently-press-basename-they.trycloudflare.com",
+  "engine": "webkit",
+  "width": 390,
+  "height": 844,
+  "district": "Центр (Быханов сад)",
+  "business": "Кофейня",
+  "data": "940af62ef0134e90558e7df7bcab2674fcec2fabb250ad2b4e4720410052c5fc",
+  "comparison": "Показатель\tВаше помещение\tМесто 1\nЖителей ≈\t5 217\t8 037\nКонкуренты в радиусе\t0\t0\nРадиус\t350 м\t350 м\nБлижайший конкурент\t409 м\t479 м\nБалл из 100\t≈ 60 из 100\t100 из 100",
+  "coverage": {
+    "count": 6,
+    "hits": 25,
+    "samples": 25
+  },
+  "successfulOsmRequests": 29,
+  "tileUrl": "https://tile.openstreetmap.org/12/2499/1341.png",
+  "assetFallback": false,
+  "calculations": 2,
+  "tapCoordinates": "52.61183, 39.58574",
+  "roomAfterReload": true,
+  "ordinarySave": true,
+  "csv": "geomarketing-lipetsk-2026-12-13.csv",
+  "legacyUnchanged": true
+}
