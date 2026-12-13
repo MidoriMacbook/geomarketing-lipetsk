@@ -1,3 +1,4 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {test,expect} from '@playwright/test';
 
 test.use({ viewport:{width:375,height:667},isMobile:true,hasTouch:true,reducedMotion:'reduce' });
@@ -7,7 +8,7 @@ for(const [width,height] of [[320,568],[375,667],[390,844]]){
   await page.setViewportSize({width,height});
   await page.route('**/*',route=>new URL(route.request().url()).origin===baseURL?route.continue():route.abort());
   await page.goto('/');
-  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+  await expect(page.locator('#catalog-status')).toBeHidden();
   await page.locator('#hero-map-link').tap();
   const settings=page.locator('#mobile-settings-dialog');
   await expect(settings).toBeVisible();
@@ -44,7 +45,7 @@ for(const [width,height] of [[320,568],[375,667],[390,844]]){
 test('три места сравниваются с возвратом к выбранному пину', async({page,baseURL})=>{
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());
  await page.goto('/');
- await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+ await expect(page.locator('#catalog-status')).toBeHidden();
  await page.locator('#hero-map-link').tap();
  await expect(page.locator('#mobile-settings-dialog')).toBeVisible();
  await page.locator('#run').tap();
@@ -52,7 +53,7 @@ test('три места сравниваются с возвратом к выб
  const layers=page.locator('.mobile-map-layers');
  await layers.locator(':scope > summary').tap();
  await layers.getByText('Дополнительные слои',{exact:true}).tap();
- await expect(layers.getByRole('button',{name:/Скопления жителей/})).toBeVisible();
+ await expect(layers.getByRole('button',{name:/Где сосредоточены жители/})).toBeVisible();
  await layers.locator(':scope > summary').tap();
  await page.locator('#map').evaluate(el=>scrollTo({top:scrollY+el.getBoundingClientRect().top-135,behavior:'instant'}));
  const sheet=page.locator('#recommendations');
@@ -66,7 +67,7 @@ test('три места сравниваются с возвратом к выб
  await pin.tap();
  const popup=page.locator('.map-inspection');
  await expect(popup).toContainText('Место 2');
- await expect(popup).toContainText('конкурентов по данным карты');
+ await expect(popup).toContainText(/конкурент.*учтено|нет отметок этой категории/);
  await expect.poll(()=>page.evaluate(()=>{
   const popup=document.querySelector('.map-inspection').getBoundingClientRect();
   const zoom=document.querySelector('.leaflet-control-zoom').getBoundingClientRect();
@@ -123,6 +124,7 @@ test('ошибка расчёта на телефоне оставляет де�
   return route.fulfill({status:503,json:{}});
  });
  await page.goto('/');
+ await requestDefaultCalculation(page);
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await page.locator('#mobile-settings-open').tap();
  fail=true;

@@ -1,9 +1,11 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {gestureDriver,throttleCPU} from './gesture-driver.js';
 import {test,expect} from '@playwright/test';
 
 test('слои сохраняют состояние, выбранное место видно над плотной застройкой',async({page,baseURL})=>{
  await page.route('**/*',route=>new URL(route.request().url()).origin===baseURL?route.continue():route.abort());
  await page.goto('/');
+ await requestDefaultCalculation(page);
  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await throttleCPU(page);
  const result=await page.evaluate(async()=>{

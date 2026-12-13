@@ -1,10 +1,11 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {gestureDriver,throttleCPU} from './gesture-driver.js';
 import {test,expect} from '@playwright/test';
 
 test('параметры только в листе, свайп и фон закрывают его без скачка страницы',async({page,baseURL})=>{
  await page.route('**/*',route=>new URL(route.request().url()).origin===baseURL?route.continue():route.abort());
  await page.setViewportSize({width:375,height:812});
- await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+ await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await throttleCPU(page);
  await expect(page.locator('#workspace #settings')).toHaveCount(0);
  await page.locator('#mobile-settings-open').click();

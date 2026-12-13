@@ -1,9 +1,10 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import {gestureDriver,throttleCPU} from './gesture-driver.js';
 import {test,expect} from '@playwright/test';
 test.use({viewport:{width:375,height:667},isMobile:true,hasTouch:true});
 test.beforeEach(async({page,baseURL})=>{
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());
- await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+ await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
 });
 const toMap=async page=>{
  await page.locator('#map').evaluate(el=>scrollTo({top:scrollY+el.getBoundingClientRect().top-140,behavior:'instant'}));
@@ -14,7 +15,8 @@ test('20 проходов через карту не раскрывают пан
  test.setTimeout(60000);
  const sheet=page.locator('#recommendations');
  await expect(sheet).toHaveAttribute('data-snap','peek');
- expect(await page.evaluate(()=>scrollY)).toBe(0);
+ await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
+ await expect(sheet).toHaveAttribute('data-sheet-active','false');
  await toMap(page);
  await expect(page.locator('.sheet-summary')).toHaveText('3 места для проверки');
  expect((await page.locator('#map').boundingBox()).height).toBeGreaterThanOrEqual(667*.55);

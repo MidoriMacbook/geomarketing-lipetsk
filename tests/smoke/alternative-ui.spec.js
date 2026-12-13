@@ -1,3 +1,4 @@
+import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
 async function fixture(page, baseURL, mainCount, alternatives, alternativeScore) {
@@ -15,6 +16,7 @@ async function fixture(page, baseURL, mainCount, alternatives, alternativeScore)
   });
   const request = page.waitForRequest(r => new URL(r.url()).pathname === '/api/calculate');
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   return new URL((await request).url()).searchParams;
 }
@@ -28,14 +30,14 @@ test('результат запрашивает запасные места и �
   const query = await fixture(page, baseURL, 1, comparisons);
   expect(query.get('include_alternatives')).toBe('1');
   const result = page.locator('#result');
-  await expect(result).toContainText('Основных мест: 1. Запасных вариантов: 2.');
-  await expect(result.getByRole('heading', { name: 'Запасные варианты', exact: true })).toBeVisible();
+  await expect(result).toContainText('Основных мест: 1. Запасных мест: 2.');
+  await expect(result.getByRole('heading', { name: 'Запасные места', exact: true })).toBeVisible();
   const cards = result.getByTestId('recommendation-card');
-  await expect(cards.locator('.place-select')).toHaveText(['Место 1', 'Запасной вариант 2', 'Запасной вариант 3']);
+  await expect(cards.locator('.place-select')).toHaveText(['Место 1', 'Запасное место № 2', 'Запасное место № 3']);
   await expect(cards.nth(1)).toContainText('25\u00a0%');
   await expect(cards.nth(1)).toContainText('640\u00a0м');
   await expect(cards.nth(2)).toContainText('Доля общих жителей не оценена');
-  const pin = page.getByRole('button', { name: /^Запасной вариант 2, оценка/ });
+  const pin = page.getByRole('button', { name: /^Запасное место № 2, оценка/ });
   const mainPin = page.getByRole('button', { name: /^Место 1, оценка/ });
   expect(await pin.locator('.recommendation-pin').evaluate(el => getComputedStyle(el).borderRadius))
     .not.toBe(await mainPin.locator('.recommendation-pin').evaluate(el => getComputedStyle(el).borderRadius));
@@ -43,32 +45,32 @@ test('результат запрашивает запасные места и �
   await expect(pin).toHaveAttribute('aria-pressed', 'true');
   await pin.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.map-inspection')).toHaveAttribute('aria-label', 'Запасной вариант 2 · оценка');
+  await expect(page.locator('.map-inspection')).toHaveAttribute('aria-label', /Запасное место №\s*2 · оценка/);
   await expect(cards.nth(1)).toHaveClass(/selected/);
 });
 
 test('ноль запасных мест показан без пустой группы', async ({ page, baseURL }) => {
   await fixture(page, baseURL, 3, []);
   const result = page.locator('#result');
-  await expect(result).toContainText('Основных мест: 3. Запасных вариантов: 0.');
-  await expect(result.getByRole('heading', { name: 'Запасные варианты', exact: true })).toHaveCount(0);
-  await page.locator('#scenario-save').click();
+  await expect(result).toContainText('Основных мест: 3. Запасных мест: 0.');
+  await expect(result.getByRole('heading', { name: 'Запасные места', exact: true })).toHaveCount(0);
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill('Исследование без запасных');
   await page.locator('#scenario-submit').click();
   const saved = page.getByTestId('scenario-card').filter({ hasText: 'Исследование без запасных' });
   await saved.getByTestId('scenario-open').click();
   await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();
   await expect(page.locator('#place-count-summary')).toBeVisible();
-  await expect(page.locator('#place-count-summary')).toHaveText('Основных мест: 3. Запасных вариантов: 0.');
+  await expect(page.locator('#place-count-summary')).toHaveText('Основных мест: 3. Запасных мест: 0.');
 });
 
 test('запасная роль объясняется отбором при балле выше основного места', async ({ page, baseURL }) => {
   await fixture(page, baseURL, 2, comparisons.slice(0, 1), 1);
   const cards = page.getByTestId('recommendation-card');
-  const alternative = cards.filter({ has: page.getByText('Запасной вариант 3', { exact: true }) });
+  const alternative = cards.filter({ has: page.getByText('Запасное место № 3', { exact: true }) });
   await expect(alternative.locator('.score')).toHaveText('100 из 100');
   await expect(cards.nth(1).locator('.score')).not.toHaveText('100 из 100');
-  await expect(alternative.locator('.place-difference')).toContainText('Добавлен после основного отбора по расстоянию и охвату.');
+  await expect(alternative.locator('.place-difference')).toContainText('Добавлено после отбора основных мест с отдельными допусками по расстоянию и охвату.');
   await expect(alternative.locator('.place-difference')).toContainText('640 м.');
   await expect(alternative.locator('.place-difference')).toContainText('25 % от числа жителей в меньшем охвате');
 });
@@ -98,7 +100,7 @@ test.describe('мобильные карточки и карта', () => {
     const sheet = page.locator('#recommendations');
     await expect(sheet).toHaveAttribute('data-sheet-active', 'true');
     const rail = sheet.locator('.sheet-rail');
-    const alternative = rail.getByRole('button', { name: /^Запасной вариант 2, оценка/ });
+    const alternative = rail.getByRole('button', { name: /^Запасное место № 2, оценка/ });
     await expect(alternative).toBeVisible();
     await expect.poll(async () => alternative.evaluate(el => {
       const r = el.getBoundingClientRect();
@@ -106,11 +108,11 @@ test.describe('мобильные карточки и карта', () => {
     })).toBe(true);
     await alternative.tap();
     await expect(alternative).toHaveAttribute('aria-pressed', 'true');
-    const pin = page.getByRole('button', { name: /^Запасной вариант 2, оценка/ }).filter({ has: page.locator('.recommendation-pin') });
+    const pin = page.getByRole('button', { name: /^Запасное место № 2, оценка/ }).filter({ has: page.locator('.recommendation-pin') });
     await expect(pin).toHaveAttribute('aria-pressed', 'true');
     await pin.tap();
     const popup = page.locator('.map-inspection');
-    await expect(popup).toContainText('Запасной вариант 2');
+    await expect(popup).toContainText('Запасное место № 2');
     await expect(popup.getByText('25\u00a0% от числа жителей в меньшем охвате', { exact: false })).toBeHidden();
     const info = popup.getByRole('button', { name: 'Пояснение оценки и данных' });
     await info.tap();
@@ -162,13 +164,14 @@ for (const width of [375, 1440]) {
       }
     });
     await page.reload();
+    await requestDefaultCalculation(page);
     await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
     const saved = page.locator('.mobile-secondary-details').filter({ has: page.locator('#saved-section') });
     if (await saved.count() && await saved.getAttribute('open') === null) await saved.locator(':scope > summary').click();
     for (const checkbox of await page.getByTestId('compare-place').all()) await checkbox.check();
     const comparison = page.locator('#comparison');
     await expect(comparison).toBeVisible();
-    await expect(comparison.getByText('Запасной вариант 2', { exact: width < 600 })).toBeVisible();
+    await expect(comparison.getByText('Запасное место № 2', { exact: width < 600 })).toBeVisible();
     await expect(comparison.getByText('Вариант 2', { exact: true })).toHaveCount(0);
     const weight = comparison.getByRole('row', { name: /^Вес сетей/ });
     if (width < 600) {

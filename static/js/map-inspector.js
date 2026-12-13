@@ -114,8 +114,13 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
   reading.append(node('span','map-inspection-place-label',rec.origin==='manual'?'Ваша точка':recommendationLabel(rec)),score);box.append(reading);
   const summary=node('p','map-inspection-mobile-summary');
   const {residents,competitors}=placeCounts(rec);
-  summary.textContent=`В ${fmt(rec.radius_m)} м: ≈ ${residents} · ${competitors} по данным карты`;
-  box.append(summary,node('p','map-inspection-desktop-facts',`≈ ${residents} в ${fmt(rec.radius_m)} м · ${competitors}`),
+  const verifiedZero = rec.competitors_in_radius === 0 && data?.source !== 'demo'
+    && !data?.correction_context?.counts?.removed;
+  const competition = verifiedZero ? 'В OpenStreetMap нет отметок этой категории'
+    : Number.isFinite(rec.competitors_in_radius) ? competitors + ' учтено' : 'Данные о конкурентах недоступны';
+  const people = Number.isFinite(rec.residents_in_radius) ? '≈ ' + residents : 'Оценка жителей недоступна';
+  summary.textContent = 'В ' + fmt(rec.radius_m) + ' м: ' + people + ' · ' + competition;
+  box.append(summary,node('p','map-inspection-desktop-facts', summary.textContent),
    node('p','map-inspection-desktop-facts',`Ближайший конкурент: ${distance(rec.nearest_competitor_m)}`));
   if(!isAlternative(rec)&&Math.round(rec.score*100)<40)reading.append(node('span','map-inspection-weak','слабое место'));
  }
@@ -147,8 +152,8 @@ export function createMapInspector(map,{selectPoint=()=>{},selectRecommendation=
  }
  function relativeNote(box, content=[]) {
   const note=node('p','map-inspection-note',content.length
-   ? 'Оценка предварительная и относительная. Она сравнивает точки внутри этого расчёта.'
-   : 'Оценка относительная: сравнивает точки внутри этого расчёта');
+   ? 'Оценка предварительная.'
+   : 'Балл сравнивает места внутри одного расчёта.');
   const details=node('div',content.length?'map-inspection-context':'');
   details.hidden=true;details.id='map-inspection-context';details.append(note,...content);
   const info=button('i','map-inspection-info',()=>{

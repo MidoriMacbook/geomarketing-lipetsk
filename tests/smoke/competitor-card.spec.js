@@ -1,3 +1,4 @@
+import { requestDefaultCalculation } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
 const longName = '=Кофейня «' + 'Оченьдлинноеназвание'.repeat(5) + '» <img src=x>';
@@ -12,6 +13,7 @@ async function ready(page, baseURL, decorate) {
     await route.fulfill({ response, json: data });
   });
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await page.locator('#map').evaluate(el => scrollTo({ top: scrollY + el.getBoundingClientRect().top - 96, behavior: 'instant' }));
 }
@@ -33,7 +35,7 @@ for (const width of [320, 375, 390, 1440]) {
         await page.keyboard.press('Space');
       }
       const card = page.locator('.competitor-card');
-      const link = card.getByRole('link', { name: 'Открыть в OSM', exact: true });
+      const link = card.getByRole('link', { name: 'Открыть в OpenStreetMap', exact: true });
       const close = card.getByRole('button', { name: 'Закрыть карточку' });
       await expect(card.getByRole('heading')).toHaveText(longName);
       await expect(card.getByText(longAddress)).toBeVisible();
@@ -58,7 +60,7 @@ for (const width of [320, 375, 390, 1440]) {
       await page.locator('[data-competitor-id="relation:123"]').focus();
       await page.keyboard.press('Enter');
       await expect(card.getByRole('heading')).toHaveText('Без названия (OSM relation 123)');
-      await expect(card.getByText('Адрес не указан в OSM')).toBeVisible();
+      await expect(card.getByText('Адрес не указан в OpenStreetMap')).toBeVisible();
       await expect(link).toHaveAttribute('href', 'https://www.openstreetmap.org/relation/123');
     });
   });
@@ -79,10 +81,11 @@ test('демометка и запись со старой выгрузки по
   await page.keyboard.press('Enter');
   const card = page.locator('.competitor-card');
   await expect(card.getByRole('heading')).toHaveText('Конкурент OpenStreetMap');
-  await expect(card.getByText('Адрес не указан в OSM')).toBeVisible();
+  await expect(card.getByText('Адрес не указан в OpenStreetMap')).toBeVisible();
   await expect(card.getByRole('link')).toHaveCount(0);
   sample = true;
   await page.reload();
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await marker.focus();
   await page.keyboard.press('Enter');

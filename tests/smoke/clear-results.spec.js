@@ -1,3 +1,4 @@
+import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import {test, expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
 
@@ -9,6 +10,7 @@ test.beforeEach(async({page,baseURL})=>{
 
 test('место можно открыть сразу после записи и найти после перезагрузки',async({page})=>{
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
   await page.getByTestId('recommendation-marker').first().tap();
   const popover=page.locator('.map-inspection');
@@ -49,6 +51,7 @@ test('неудачная запись показывает ошибку без �
     };
   });
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
   await page.getByTestId('recommendation-marker').first().tap();
   const popover=page.locator('.map-inspection');
@@ -60,6 +63,7 @@ test('неудачная запись показывает ошибку без �
 
 test('настройки карты раскрывают параметры и порог, центры вынесены в дополнительные слои',async({page})=>{
   await page.goto('/');
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
   await page.locator('#hero-map-link').tap();
   const settings=page.locator('#mobile-settings-dialog');
@@ -101,13 +105,14 @@ test('настройки карты раскрывают параметры и �
   await clusters.tap();
   await expect(clusters).toHaveAttribute('aria-pressed',String(old!=='true'));
   await layers.locator(':scope > summary').tap();
-  await page.locator('#scenario-save').tap();
+  await openResultAction(page, '#scenario-save');
   await page.locator('#scenario-name').fill('Настройки карты');
   await page.locator('#scenario-submit').tap();
   await expect(page.getByTestId('scenario-card')).toHaveCount(1);
   await page.reload();
+  await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
-  await page.getByText(/Архив исследований · 1/).tap();
+  await page.getByText(/Сохранённые расчёты · 1/).tap();
   await page.getByTestId('scenario-open').tap();
   await expect(page.locator('#thr')).toHaveValue('80');
   await expect(page.locator('#thr-out')).toHaveText('80');
@@ -124,10 +129,13 @@ test('после ошибки первого расчёта повтор дос�
     return route.fulfill({status:503,json:{message:'Данные пока недоступны.'}});
   });
   await page.goto('/');
-  await expect(page.locator('#analysis-status')).toContainText('Рассчитываем');
+  await requestDefaultCalculation(page, {waitForSettings:false});
+  await expect(page.locator('#analysis-status')).toContainText('Готовим расчёт');
   const retry=page.locator('#map-card').getByRole('button',{name:'Повторить расчёт'});
   await expect(retry).toBeHidden();
   release();
+  await expect(page.locator('#error')).toBeVisible();
+  await page.locator('#mobile-settings-close').click();
   await expect(retry).toBeVisible();
   await retry.tap();
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');

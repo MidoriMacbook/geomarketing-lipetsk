@@ -1,0 +1,12 @@
+{"started":"2026-12-11T11:49:31.419Z","previousAgentBaselineEnded":"2026-12-11T11:32:24Z","origin":"https://geomarketing-lipetsk.onrender.com"}
+{"document":{"status":503,"path":"/","elapsedMs":543}}
+{"unavailable":503,"delayBeforeSingleRetryMs":2000}
+{"event":"domcontentloaded","title":"Render - Application loading","app":0,"elapsedMs":736}
+{"event":"load","title":"Render - Application loading","app":0,"elapsedMs":736}
+{"document":{"status":503,"path":"/","elapsedMs":3198}}
+{"event":"domcontentloaded","title":"Render - Application loading","app":0,"elapsedMs":3313}
+{"event":"load","title":"Render - Application loading","app":0,"elapsedMs":3314}
+{"document":{"status":200,"path":"/","elapsedMs":38543}}
+{"event":"domcontentloaded","title":"ГеоМаркетинг Липецк","app":1,"elapsedMs":39984}
+{"event":"load","title":"ГеоМаркетинг Липецк","app":1,"elapsedMs":40259}
+{"after":{"firstAppHtmlMs":38542,"htmlToCatalogMs":1578,"htmlToAutomaticResultMs":13537},"resultFromClickMs":965,"delivery":{"checked_at":1796989822.7513223,"fetched_at":1796927869.7341726,"interval_hours":24,"mode":"daily","status":"current","version":"ce5cf4679c379df600fccabce7e433364d2a425c313b150169b43621acba4f36"}}

@@ -1,0 +1,66 @@
+{
+  "width": 375,
+  "began": "2026-12-11T11:31:56.570Z",
+  "engine": "webkit",
+  "timing": {
+    "firstHtml": 2018,
+    "htmlToCatalog": 1995,
+    "fromRunClick": 626
+  },
+  "data": {
+    "checked_at": 1796988653.9251363,
+    "fetched_at": 1796927869.7341726,
+    "interval_hours": 24,
+    "mode": "daily",
+    "status": "current",
+    "version": "ce5cf4679c379df600fccabce7e433364d2a425c313b150169b43621acba4f36"
+  },
+  "history": [
+    {
+      "path": "/",
+      "status": 200,
+      "at": 2056
+    },
+    {
+      "path": "/api/catalog",
+      "status": 200,
+      "at": 4007
+    },
+    {
+      "path": "/api/calculate",
+      "status": 200,
+      "at": 4714
+    },
+    {
+      "path": "/api/calculate",
+      "status": 200,
+      "at": 5604
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "at": 6800
+    },
+    {
+      "path": "/api/catalog",
+      "status": 200,
+      "at": 7753
+    },
+    {
+      "path": "/api/calculate",
+      "status": 200,
+      "at": 8818
+    },
+    {
+      "path": "/api/area-explorer",
+      "status": 200,
+      "at": 9499
+    },
+    {
+      "path": "/api/area-explorer",
+      "status": 200,
+      "at": 11206
+    }
+  ],
+  "places": 3
+}

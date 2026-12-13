@@ -239,7 +239,7 @@ export function setAnalysisState(value, message) {
   if ($('analysis-progress')) $('analysis-progress').hidden = !busy;
   $('map')?.setAttribute('aria-busy', String(busy));
   if ($('analysis-status')) $('analysis-status').textContent = message || ({
-    initial: 'Выберите область для анализа', calculating: 'Рассчитываем спрос и конкуренцию…',
+    initial: 'Выберите область для анализа', calculating: 'Готовим расчёт…',
     refreshing: 'Обновляем данные · предыдущий расчёт доступен', success: 'Расчёт готов', error: 'Расчёт недоступен · повторите попытку'
   })[value];
   syncProgress();
@@ -251,7 +251,7 @@ export function setAnalysisState(value, message) {
       : value === 'initial' && summary ? `Параметры изменены · показан предыдущий расчёт. ${summary}`
       : value === 'initial' || value === 'calculating' ? 'Данные ещё не оценены · выполните расчёт'
       : summary || 'Данные ещё не оценены';
-    trust.textContent=trust.dataset.compactSummary||'OpenStreetMap · дата неизвестна';
+    trust.textContent=trust.dataset.compactSummary || 'Данные OpenStreetMap';
   }
 }
 
@@ -342,13 +342,14 @@ export function initMotion() {
   }))).observe(document.body,{childList:true,subtree:true});
   const dataDialog=node('dialog','source-dialog');dataDialog.id='source-dialog';
   dataDialog.setAttribute('aria-labelledby','source-dialog-title');
-  const dataHeading=node('h2','','Источники и ограничения');dataHeading.id='source-dialog-title';
+  const dataHeading=node('h2','','Сведения о данных');dataHeading.id='source-dialog-title';
   const dataClose=button('×','source-dialog-close',()=>dataDialog.close());dataClose.setAttribute('aria-label','Закрыть сведения о данных');
   dataDialog.append(dataHeading,dataClose);document.body.append(dataDialog);
   const content=$('data-details').querySelector('.disclosure-body'),contentHome=document.createComment('data-content');content.before(contentHome);
   let dataOpener=null,dataScroll=0;
   const openData=event=>{
     event.preventDefault();document.dispatchEvent(new Event('gm:leave-results'));
+    $('data-corrections').disabled = $('corrections-toggle').disabled;
     dataOpener=event.currentTarget;dataScroll=scrollY;dataDialog.append(content);
     document.documentElement.style.setProperty('--source-scroll-top',`-${dataScroll}px`);
     document.documentElement.dataset.sourceOpen='true';dataDialog.showModal();dataClose.focus({preventScroll:true});
@@ -361,7 +362,7 @@ export function initMotion() {
     if(event.target!==dataDialog)return;const r=dataDialog.getBoundingClientRect();
     if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dataDialog.close();
   });
-  $('trust-details-link')?.addEventListener('click',openData);
+  $('result-data-open')?.addEventListener('click',openData);
   $('trust-summary')?.addEventListener('click',openData);
 }
 
