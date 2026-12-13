@@ -1,4 +1,4 @@
-import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
+import { requestDefaultCalculation, openResultAction, tapFreeMapPoint } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { gestureDriver } from './gesture-driver.js';
@@ -24,8 +24,8 @@ async function mapBox(page) {
 }
 
 async function add(page, x = .72, y = .51) {
-  const box = await mapBox(page);
-  await page.locator('#map').tap({ position: { x: box.width * x, y: box.height * y } });
+  await mapBox(page);
+  await tapFreeMapPoint(page, x, y);
 }
 
 test('поправки карты, отмена, архив и печатный чек-лист', async ({ page, baseURL }) => {

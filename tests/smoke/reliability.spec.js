@@ -1,4 +1,4 @@
-import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
+import { requestDefaultCalculation, openResultAction, tapFreeMapPoint } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
 const fewObjects = {
@@ -175,11 +175,10 @@ test('поправка пересчитывает место, сохраняя �
   await page.locator('#recommendations .data-reliability button').tap();
   await expect(page.locator('#correction-add')).toBeEnabled();
   await showMap(page);
-  const map = page.locator('#map');
-  const box = await map.boundingBox();
-  const responsePromise = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/calculate');
-  await map.tap({ position: { x: box.width * .72, y: box.height * .51 } });
-  const response = await responsePromise;
+  const [response] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/calculate'),
+    tapFreeMapPoint(page),
+  ]);
   expect(response.request().postDataJSON().data_reliability).toBe('1');
   expect((await response.json()).data_reliability).toEqual(fewObjects);
   await expect(page.locator('#correction-status')).toHaveText('Расчёт обновлён.');

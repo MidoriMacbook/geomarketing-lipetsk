@@ -1,4 +1,4 @@
-import { placeLabel, projectPoint } from './map-analysis.js';
+import { isPremises, placeLabel, projectPoint } from './map-analysis.js';
 import { isAlternative } from './place-role.js';
 import { scoreText, scoreValue } from './result-format.js';
 import { state } from './state.js';
@@ -90,11 +90,13 @@ export function printFieldChecklist(analysis, place) {
   }).sort((a, b) => a.meters - b.meters).slice(0, 3);
   const report = $('print-report-content');
   const address = typeof place.address === 'string' && place.address.trim() ? place.address : '________________________';
+  const score = isPremises(place) ? `Примерный балл по сетке: ≈ ${scoreText(place.score)}.`
+    : `Относительная оценка внутри расчёта: ${scoreText(place.score)}.`;
   report.replaceChildren(
     node('h1', 'field-checklist-heading', 'Чек-лист проверки на месте'),
     node('p', '', `${analysis.district_name} · ${analysis.business_name} · ${placeLabel(place)}`),
     node('p', 'field-checklist-place-address', `Адрес: ${address}`),
-    node('p', '', `Координаты: ${coords(place)}. Относительная оценка внутри расчёта: ${scoreText(place.score)}.`)
+    node('p', '', `Координаты: ${coords(place)}. ${score}`)
   );
   const corrections = correctionSummary(analysis);
   if (corrections) report.append(node('p', '', corrections));

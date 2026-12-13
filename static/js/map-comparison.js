@@ -56,6 +56,7 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
  }
  function openSaved(item){
   const saved=item.recommendation;
+  if(saved.origin==='manual')return;
   const current=findSavedRecommendation(data,item);
   document.dispatchEvent(new Event('gm:map-focus'));
   map.getContainer().scrollIntoView({behavior:'instant',block:'center'});
