@@ -10,7 +10,9 @@
 
 ## Кандидат PR № 10
 
-Ветка обновлена от `main@704fd6b`. Голова `fcdf115875d8f9e8095cc2c3536aa1c1695c3c9b`, дерево `ff124ede911b9cfd47fdf68df110fcfb74571e53`. Пересечения разрешены в разметке, запуске расчёта, обработке точки, сохранённых местах и проверках карты. Тест добавления конкурента выбирает свободный участок, чтобы не принять тап по существующему маркеру за добавление. [PR № 10](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/10) · [CI](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/49094270477) · [Временный HTTPS-preview](https://efficiently-press-basename-they.trycloudflare.com/) · [SHA и данные preview](https://efficiently-press-basename-they.trycloudflare.com/__release_probe)
+Ветка обновлена от `main@704fd6b`. Голова `65606c4585fa7bb7bb03f70f2a4f3d48dfb6a22b`, дерево кандидата и пробного слияния GitHub `ddab18cc6f3d15acc73d09bee2a0929ce758b3c9`. Пересечения разрешены в разметке, запуске расчёта, обработке точки, сохранённых местах и проверках карты. [PR № 10](https://github.com/MidoriMacbook/geomarketing-lipetsk/pull/10) · [CI](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/49095847172) · [Временный HTTPS-preview](https://efficiently-press-basename-they.trycloudflare.com/) · [SHA и данные preview](https://efficiently-press-basename-they.trycloudflare.com/__release_probe)
+
+В первом CI (`fcdf115`) касание для добавления конкурента попало в пин № 2 и открыло выноску места. Два smoke-теста теперь выбирают свободный участок карты и проверяют запрос пересчёта. Коммит `65606c4` затрагивает только три файла тестов. [Исходный CI](https://github.com/MidoriMacbook/geomarketing-lipetsk/actions/runs/49094270477) · [Кадр из WebKit](ci-webkit-pin-instead-of-tap.png)
 
 | Движок | Ширина | Подложка и сравнение | Протокол |
 |---|---:|---|---|
@@ -19,7 +21,7 @@
 | WebKit | 375 | [Карта](webkit-375/mobile-osm-pin.png) · [Сравнение](webkit-375/mobile-comparison.png) · [Повторное открытие](webkit-375/mobile-reopened.png) | [JSON](webkit-375/public-receipt.json) |
 | WebKit | 390 | [Карта](webkit-390/mobile-osm-pin.png) · [Сравнение](webkit-390/mobile-comparison.png) · [Повторное открытие](webkit-390/mobile-reopened.png) | [JSON](webkit-390/public-receipt.json) |
 
-Во всех четырёх прогонах прошёл путь «Центр × Кофейня → `52.6155, 39.5818` → сравнить с местом № 1 → вернуться к пину → сохранить → открыть после перезагрузки». Точка также ставилась обычным тапом в явном режиме. Сохранилась обычная рекомендация, CSV содержал помещение, старая ручная запись открылась без перезаписи. Оригинальные тайлы OSM загрузились и покрыли все 25 контрольных точек видимой части карты в каждом прогоне.
+Во всех четырёх итоговых прогонах прошёл путь «Центр × Кофейня → `52.6155, 39.5818` → сравнить с местом № 1 → вернуться к пину → сохранить → открыть после перезагрузки». Точка также ставилась обычным тапом в явном режиме. Сохранилась обычная рекомендация, CSV содержал помещение, старая ручная запись открылась без перезаписи. Оригинальные тайлы OSM покрыли 25 из 25 контрольных точек видимой части карты в каждом итоговом прогоне. В одной попытке WebKit тайлы не загрузились за время ожидания. При повторе обе мобильные ширины прошли с подложкой. [Ответ preview на итоговом SHA](preview-snapshot.json)
 
 Сравнение дополнительно проверено в Chromium на ширине 1440 px. [Настольный снимок](desktop-comparison.png)
 

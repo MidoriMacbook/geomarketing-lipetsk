@@ -16,7 +16,7 @@
   "tileUrl": "https://tile.openstreetmap.org/12/2498/1341.png",
   "assetFallback": false,
   "calculations": 2,
-  "tapCoordinates": "52.62193, 39.57928",
+  "tapCoordinates": "52.61015, 39.58593",
   "roomAfterReload": true,
   "ordinarySave": true,
   "csv": "geomarketing-lipetsk-2026-12-13.csv",

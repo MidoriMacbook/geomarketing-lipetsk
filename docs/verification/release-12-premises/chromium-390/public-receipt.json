@@ -8,12 +8,12 @@
   "data": "940af62ef0134e90558e7df7bcab2674fcec2fabb250ad2b4e4720410052c5fc",
   "comparison": "Показатель\tВаше помещение\tМесто 1\nЖителей ≈\t5 217\t8 037\nКонкуренты в радиусе\t0\t0\nРадиус\t350 м\t350 м\nБлижайший конкурент\t409 м\t479 м\nБалл из 100\t≈ 60 из 100\t100 из 100",
   "coverage": {
-    "count": 6,
+    "count": 9,
     "hits": 25,
     "samples": 25
   },
-  "successfulOsmRequests": 32,
-  "tileUrl": "https://tile.openstreetmap.org/12/2498/1342.png",
+  "successfulOsmRequests": 30,
+  "tileUrl": "https://tile.openstreetmap.org/12/2499/1341.png",
   "assetFallback": false,
   "calculations": 2,
   "tapCoordinates": "52.61230, 39.58576",
