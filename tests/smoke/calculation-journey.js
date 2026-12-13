@@ -15,3 +15,19 @@ export async function openResultAction(page, selector) {
   }
   await menu.locator(selector).click();
 }
+
+export async function tapFreeMapPoint(page, x = .72, y = .51) {
+  const map = page.locator('#map');
+  const position = await map.evaluate((element, [x, y]) => {
+    const box = element.getBoundingClientRect();
+    for (const [px, py] of [[x, y], [.62, .46], [.42, .53], [.48, .42]]) {
+      const offset = { x: box.width * px, y: box.height * py };
+      const target = document.elementFromPoint(box.left + offset.x, box.top + offset.y);
+      if (target && element.contains(target) &&
+          !target.closest('.leaflet-marker-icon,.leaflet-popup,.leaflet-control,.leaflet-tooltip')) return offset;
+    }
+    return null;
+  }, [x, y]);
+  if (!position) throw new Error('В видимой части карты нет свободной точки');
+  await map.tap({ position });
+}
