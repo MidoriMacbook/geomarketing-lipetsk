@@ -1,3 +1,4 @@
+import './result-sheet.js';
 import { state } from './state.js';
 import { initMobileWorkspace } from './mobile-workspace.js';
 import { initComparisonGuide } from './comparison-guide.js';
@@ -102,9 +103,13 @@ function bootstrap() {
       const heading = $('map-title');
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
-      $('map-card').scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' });
+      $('map-card').scrollIntoView({block:'start',behavior:'instant'});
     });
-    run(false);
+    run(false).then(()=>{
+      if (state.current && location.hash==='#map-title' && !state.activeRequest) {
+        $('map-card').scrollIntoView({block:'start',behavior:'instant'});
+      }
+    });
     return true;
   }
   function showExampleStatus(message = '') {

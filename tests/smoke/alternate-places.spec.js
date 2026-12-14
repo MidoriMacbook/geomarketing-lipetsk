@@ -92,7 +92,7 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
 
     const map = page.locator('#map');
     const sheet = page.locator('#recommendations');
-    const popup = page.locator('#map .map-inspection');
+    const popup = page.locator('.map-inspection');
     const rankPin = rank => map.locator('[role="button"]').filter({
       has: page.locator('.recommendation-pin', { hasText: new RegExp(`^${rank}$`) }),
     });

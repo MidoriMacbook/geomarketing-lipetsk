@@ -7,13 +7,15 @@ import {selectPlace} from './recommendations.js';
 const root=document.documentElement,sheet=document.getElementById('recommendations'),map=document.getElementById('map');
 const mobile=matchMedia('(max-width:600px)'),controls=node('div','sheet-controls');
 controls.innerHTML='<div class="sheet-top"><button class="sheet-handle" type="button" aria-expanded="false"><span class="sheet-summary">Мест нет</span><span class="sheet-more">Показать места <span aria-hidden="true">⌃</span></span></button><button class="sheet-close" type="button" aria-label="Закрыть результаты">×</button></div><div class="sheet-rail" aria-label="Места для проверки"></div>';
+const inspection=node('div','sheet-inspection');
+controls.append(inspection);
 sheet.prepend(controls);
 const handle=controls.querySelector('.sheet-handle'),rail=controls.querySelector('.sheet-rail'),closeButton=controls.querySelector('.sheet-close');
 const scrim=node('button','sheet-scrim');scrim.type='button';scrim.tabIndex=-1;scrim.setAttribute('aria-label','Закрыть результаты');document.body.append(scrim);
 const home=node('div','sheet-home');sheet.before(home);home.append(sheet);
-let snap='peek',layout=false,active=false,ready=false,mapVisible=false,drag=null,skipClick=false,lastTapped=null;
+let snap='peek',layout=false,active=false,ready=false,mapVisible=false,drag=null,skipClick=false;
 let savedScroll=null,isolation=[],key='',settleTimer=0,readyTimer=0,pending=false;
-const peekHeight=()=>116+Math.max(0,parseFloat(getComputedStyle(sheet).paddingBottom)-16);
+const peekHeight=()=>Math.ceil(controls.offsetHeight+5+parseFloat(getComputedStyle(sheet).paddingBottom));
 const offset=()=>Math.max(0,sheet.getBoundingClientRect().height-peekHeight());
 function syncReserve(){
  // Резерв нужен для прокрутки к последнему действию, а не как пустой блок под картой.
@@ -74,9 +76,15 @@ function sync(){
  const large=parseFloat(getComputedStyle(root).fontSize)>22;root.dataset.largeText=String(large);
  const next=mobile.matches&&!large;if(layout!==next)snap='peek';layout=next;setSnap(snap);
 }
-function close(){setSnap('peek');handle.focus({preventScroll:true});}
+let returnFocus;
+function close(){
+ setSnap('peek');
+ const target=returnFocus?.isConnected && !returnFocus.closest('[inert]') ? returnFocus : handle;
+ target.focus({preventScroll:true});returnFocus=null;
+}
 function expand(rank){
  if(!layout)return;
+ returnFocus=document.activeElement;
  setSnap('expanded');
  closeButton.focus({preventScroll:true});
  if(rank){
@@ -88,7 +96,7 @@ function syncRail(){
  rail.querySelectorAll('[data-rank]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.rank)===state.selectedRank)));
 }
 function renderRail(data){
- const places=data.recommendations||[];rail.replaceChildren();lastTapped=null;
+ const places=data.recommendations||[];rail.replaceChildren();
  const summary = controls.querySelector('.sheet-summary');
  summary.textContent = places.length ? `${places.length} ${places.length === 1 ? 'место' : 'места'} для проверки` : 'Мест нет';
  for(const rec of places){
@@ -96,10 +104,10 @@ function renderRail(data){
   const alternative = isAlternative(rec), label = recommendationLabel(rec);
   if (alternative) card.dataset.placeRole = 'alternative';
   card.setAttribute('aria-label',`${label}, оценка ${scoreText(rec.score)}`);
-  card.textContent = label;
+  card.textContent = String(rec.rank);card.title=label;
   card.addEventListener('click',()=>{
-   const repeat=lastTapped===rec.rank&&state.selectedRank===rec.rank;lastTapped=rec.rank;selectPlace(rec.rank,false,true);
-   if(repeat)expand(rec.rank);else document.dispatchEvent(new CustomEvent('gm:show-place',{detail:{rank:rec.rank}}));
+   selectPlace(rec.rank,false,true);
+   document.dispatchEvent(new CustomEvent('gm:show-place',{detail:{rank:rec.rank}}));
   });rail.append(card);
  }
  if(!places.length)rail.append(node('p','sheet-empty','Попробуйте другую область или тип бизнеса.'));
@@ -130,11 +138,11 @@ window.addEventListener('pointermove',event=>{
   document.dispatchEvent(new Event('gm:sheet-drag-start'));
   handle.setPointerCapture(event.pointerId);lockPage(true);
  }
- sheet.style.setProperty('--sheet-offset',`${Math.max(0,Math.min(offset(),drag.offset+drag.delta))}px`);
+ sheet.style.transform=`translateY(${Math.max(0,Math.min(offset(),drag.offset+drag.delta))}px)`;
 });
 function endDrag(event){
  if(!drag||drag.id!==event.pointerId)return;
- const previous=drag;drag=null;delete sheet.dataset.dragging;skipClick=previous.moved&&event.type==='pointerup';
+ const previous=drag;drag=null;sheet.style.removeProperty('transform');delete sheet.dataset.dragging;skipClick=previous.moved&&event.type==='pointerup';
  if(!previous.moved)return;
  key='';setSnap(event.type==='pointerup'&&Math.abs(previous.delta||0)>60?(previous.delta<0?'expanded':'peek'):previous.snap);
 }
@@ -159,6 +167,14 @@ document.addEventListener('gm:analysis-rendered',event=>{
  readyTimer=setTimeout(()=>{ready=true;sync();},175);
 });
 document.addEventListener('gm:recommendation-selected',syncRail);
+document.addEventListener('gm:comparison-changed',()=>{
+ const box=inspection.firstElementChild, save=box?.querySelector('.map-inspection-save');
+ if(!save)return;
+ const saved=state.saved.some(item=>item.id===box.dataset.analysisId+':'+box.dataset.rank);
+ save.disabled=saved;
+ if(!saved)save.hidden=false;
+ save.textContent=saved?'Сохранено ✓':'Сохранить';
+});
 document.addEventListener('gm:place-details',event=>expand(event.detail.rank));
 document.addEventListener('gm:show-place',()=>setSnap('peek'));
 document.addEventListener('gm:map-focus',()=>setSnap('peek'));
@@ -166,8 +182,16 @@ document.addEventListener('gm:settings-open',()=>setSnap('peek'));
 document.addEventListener('gm:leave-results',()=>setSnap('peek'));
 new MutationObserver(()=>{if(root.dataset.analysisState==='error'){clearTimeout(readyTimer);ready=true;controls.querySelector('.sheet-summary').textContent='Расчёт не завершён';setSnap('peek');}}).observe(root,{attributes:true,attributeFilter:['data-analysis-state']});
 window.addEventListener('resize',sync);mobile.addEventListener('change',sync);new ResizeObserver(sync).observe(document.getElementById('site-header'));
-new ResizeObserver(()=>{if(drag?.moved)return;sheet.style.setProperty('--sheet-offset',`${snap==='peek'?offset():0}px`);syncReserve();}).observe(sheet);
+const dimensions=new ResizeObserver(()=>{
+ if(!layout||drag?.moved)return;
+ const visible=snap==='peek'?peekHeight():sheet.offsetHeight;
+ sheet.style.setProperty('--sheet-offset',`${snap==='peek'?offset():0}px`);
+ sheet.style.setProperty('--sheet-visible',visible+'px');
+ syncReserve();
+});
+dimensions.observe(sheet);dimensions.observe(controls);
+window.visualViewport?.addEventListener('resize',()=>{if(!drag)sync();});
 let fontSize=root.style.fontSize;new MutationObserver(()=>{if(fontSize!==root.style.fontSize){fontSize=root.style.fontSize;sync();}}).observe(root,{attributes:true,attributeFilter:['style']});
 window.addEventListener('beforeprint',()=>{layout=false;setSnap('peek');});window.addEventListener('afterprint',sync);
-matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',()=>{drag=null;delete sheet.dataset.dragging;settle();sync();});
+matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',()=>{drag=null;sheet.style.removeProperty('transform');delete sheet.dataset.dragging;settle();sync();});
 sync();

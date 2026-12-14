@@ -12,11 +12,25 @@ export function initMobileWorkspace() {
  const trust=byId('trust-status'),trustHome=document.createComment('trust-home');trust.before(trustHome);
  const legend=map.querySelector('.map-legend'),legendHome=document.createComment('legend-home');legend.before(legendHome);
  const layerDisclosure=document.createElement('details'),layerToggle=document.createElement('summary');
- layerDisclosure.className='mobile-map-layers';layerToggle.textContent='Слои карты';layerDisclosure.append(layerToggle);
+ layerDisclosure.className='mobile-map-layers';layerToggle.textContent='Слои';layerToggle.setAttribute('aria-label','Слои карты');layerDisclosure.append(layerToggle);
  layerDisclosure.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||!layerDisclosure.open)return;
   event.preventDefault();layerDisclosure.open=false;layerToggle.focus({preventScroll:true});
  });
+ const heading=map.querySelector('.map-heading'), tools=heading.querySelector('.map-tools');
+ const actions=heading.querySelector('.map-heading-actions'), actionsHome=document.createComment('tools-home');
+ actions.before(actionsHome);
+
+ const closeTools=()=>{tools.open=false;layerDisclosure.open=false;};
+ tools.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){tools.open=false;tools.querySelector('summary').focus({preventScroll:true});}
+ });
+ document.addEventListener('click',event=>{
+  if(!mobile.matches)return;
+  if(!tools.contains(event.target) || actions.contains(event.target))tools.open=false;
+  if(!layerDisclosure.contains(event.target))layerDisclosure.open=false;
+ });
+ document.addEventListener('gm:map-focus',closeTools);
  const key=map.querySelector('.map-pin-key'),keyHome=document.createComment('map-key-home');key.before(keyHome);
  const footer=document.createElement('div');footer.className='mobile-sheet-actions';dialog.append(footer);
  const home=document.createComment('settings-home'),runHome=document.createComment('run-home'),barHome=document.createComment('mobile-settings-bar-home');
@@ -49,6 +63,8 @@ export function initMobileWorkspace() {
  function syncSummary() {
   const district=byId('district'),business=byId('business');
   byId('mobile-settings-selection').textContent=[district.selectedOptions[0]?.textContent,business.selectedOptions[0]?.textContent].filter(Boolean).join(' · ');
+  const shown=state.current;
+  if(shown && selectionMatchesResult())byId('mobile-settings-selection').textContent=`${shown.district_name.replace(/^мкр\. /,'')} · ${shown.business_name}`;
   const phase=document.documentElement.dataset.analysisState;
   opener.querySelector('.mobile-settings-label').textContent=phase==='error'?'Проверить':state.current?'Изменить':'Настроить';
   byId('mobile-settings-state').textContent=!state.catalog?'Настройте параметры':phase==='calculating'||phase==='refreshing'?'Выполняется расчёт…':district.value==='custom'&&!state.customPoint?'Выберите центр на карте':phase==='error'?'Проверьте параметры и повторите расчёт':state.current&&!selectionMatchesResult()?'Выполните расчёт — параметры изменены':state.openedScenarioId?'Сохранённый расчёт':state.current?'Расчёт готов':'Готово к расчёту';
@@ -98,9 +114,9 @@ export function initMobileWorkspace() {
   closeSettings({immediate:true,restoreFocus:false});
   if(mobile.matches){
    map.querySelector('.map-footer').append(trust);
-   layerDisclosure.append(legend);map.querySelector('.analysis-bar').after(layerDisclosure);
-   map.querySelector('.map-heading').append(key);
-   workspace.prepend(bar,map);byId('mobile-settings-content').append(settings);settings.classList.remove('inline-settings');
+   layerDisclosure.append(legend);tools.before(layerDisclosure);
+   tools.querySelector('.tools-list').append(actions,key);
+   workspace.prepend(map);heading.prepend(bar);byId('mobile-settings-content').append(settings);settings.classList.remove('inline-settings');
    map.after(context,area);
    secondary.append(cards.residents,cards.houses,cards.competitors,cards.places);
    byId('display-options').after(byId('loading-hint'),byId('error'));footer.append(byId('run'));
@@ -111,7 +127,7 @@ export function initMobileWorkspace() {
   } else {
    trustHome.after(trust);
    legendHome.after(legend);layerDisclosure.open=false;layerDisclosure.remove();
-   keyHome.after(key);
+   closeTools();actionsHome.after(actions);keyHome.after(key);
    settings.classList.remove('inline-settings');
    summaryHome.after(context,kpis,area);
    barHome.after(bar);home.after(settings);settings.after(map);

@@ -1,3 +1,4 @@
+import {state} from './state.js';
 import {node,button,fmt,distance,motionReduced} from './ui.js';
 import {createSaveFeedback,savePlace} from './saved-places.js';
 import {scoreText,placeCounts} from './result-format.js';
@@ -8,12 +9,15 @@ import {isAlternative,recommendationLabel,alternativeExplanation} from './place-
 export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
  let popup=null,data=null,anchor=null,opener=null;
  const mobile=matchMedia('(max-width:600px)');
+ const slot=document.querySelector('.sheet-inspection');
  let docked=false;
+ const inSheet=()=>mobile.matches && slot && slot.closest('#recommendations').dataset.sheetLayout==='true';
+ mobile.addEventListener('change',()=>close());
 
  const token=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
  const layer=L.layerGroup().addTo(map);
  map.getPane('popupPane').style.zIndex='1000';
- function close(){if(popup){if(popup.getElement())popup.getElement().inert=true;map.closePopup(popup);}popup=null;anchor=null;opener=null;docked=false;layer.clearLayers();}
+ function close(){slot?.replaceChildren();if(popup){if(popup.getElement())popup.getElement().inert=true;map.closePopup(popup);}popup=null;anchor=null;opener=null;docked=false;layer.clearLayers();}
  function dismiss(){
   const target=opener?.isConnected?opener:map.getContainer();
   close();target.focus({preventScroll:true});
@@ -141,6 +145,11 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
    }
    requestAnimationFrame(keepVisible);
   });
+  const savedId=`${data.analysis_id}:${rec.rank}`;
+  if(state.saved.some(item=>item.id===savedId)){
+    save.textContent='Сохранено ✓';
+    save.disabled=true;
+  }
   const more=button('О месте','button secondary map-place-details',showDetails);
   more.append(node('span','map-details-chevron'));more.lastChild.setAttribute('aria-hidden','true');
   actions.append(save,more);
@@ -178,7 +187,13 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   const explanation = alternativeExplanation(rec, data.recommendations);
   if (explanation) context.push(node('p','map-inspection-difference',explanation));
   relativeNote(box,context);
-  show(rec,box,fromKeyboard);
+  box.dataset.analysisId=data.analysis_id;
+  box.dataset.rank=rec.rank;
+  box.dataset.point=[rec.lat,rec.lng].join(',');
+  if (inSheet()){
+   slot.replaceChildren(box);
+   if (fromKeyboard) box.querySelector('.map-inspection-close').focus({preventScroll:true});
+  } else show(rec,box,fromKeyboard);
  }
  function openDemand(center,index){
   close();const box=card('Скопление жителей');box.append(node('p','',`≈ ${fmt(center.residents)} жителей в этой группе домов`));
@@ -187,8 +202,17 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   else box.append(node('p','map-inspection-note','В этом кластере нет отдельной рекомендации.'));
   show(center,box);
  }
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&popup?.isOpen()){event.preventDefault();dismiss();}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&(popup?.isOpen()||slot?.firstElementChild?.getClientRects().length)){event.preventDefault();dismiss();}});
  document.addEventListener('gm:sheet-settled',keepVisible);
+ document.addEventListener('gm:show-place',event=>{
+  const rec=data?.recommendations.find(item=>item.rank===event.detail.rank);
+  if(inSheet() && rec)openPlace(rec,{trigger:document.activeElement});
+ });
+ document.addEventListener('gm:recommendation-selected',({detail})=>{
+  if(!inSheet() || data?.analysis_id!==detail.analysisId || slot.closest('#recommendations').dataset.snap!=='expanded')return;
+  const rec=data.recommendations.find(item=>item.rank===detail.rank && item.lat===detail.lat && item.lng===detail.lng);
+  if(rec)openPlace(rec);
+ });
  window.addEventListener('resize',()=>requestAnimationFrame(keepVisible));
  return {close,openPlace,openDemand,keepVisible,isOpen:()=>Boolean(popup?.isOpen()),setData(next){close();data=next;}};
 }

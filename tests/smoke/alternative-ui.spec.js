@@ -126,9 +126,10 @@ test.describe('мобильные карточки и карта', () => {
       const actions = await popup.locator('.map-inspection-actions').boundingBox();
       const gaps = {
         left: box.x, right: width - box.x - box.width,
-        beforeZoom: zoomBox.y - box.y - box.height,
+        inSheet: box.y - sheetBox.y,
+        belowZoom: box.y - zoomBox.y - zoomBox.height,
         beforeSheet: sheetBox.y - zoomBox.y - zoomBox.height,
-        visibleActions: box.y + box.height - actions.y - actions.height,
+        visibleActions: Math.min(height,box.y + box.height) - actions.y - actions.height,
       };
       return Object.entries(gaps).filter(([, gap]) => gap < 0);
     }).toEqual([]);

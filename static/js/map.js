@@ -182,6 +182,16 @@ export function initMap() {
     layers[key] = L.layerGroup().addTo(map);
   });
   map.on('zoomend', drawHouses);
+  // Атрибуция остаётся у видимого нижнего края карты.
+  const syncMapEdge=()=>{
+    const rect=map.getContainer().getBoundingClientRect();
+    const height=parseFloat(document.documentElement.style.getPropertyValue('--results-inset'))||0;
+    const inset=Math.min(rect.height*.5,Math.max(0,rect.bottom-innerHeight+height));
+    map.getContainer().style.setProperty('--map-inset',Math.round(inset)+'px');
+  };
+  new ResizeObserver(syncMapEdge).observe($('recommendations').querySelector('.sheet-controls'));
+  document.addEventListener('gm:sheet-settled',syncMapEdge);
+  window.addEventListener('scroll',syncMapEdge,{passive:true});
   const sheetDragging = () => document.documentElement.dataset.sheetGesture === 'true';
   document.addEventListener('gm:sheet-drag-start', () => clearTimeout(viewportTimer));
   document.addEventListener('gm:sheet-position',event=>{
@@ -196,6 +206,7 @@ export function initMap() {
     if (detail.analysisId !== state.current?.analysis_id) return;
     clearTimeout(viewportTimer);
     inspector?.close();
+    manualViewport=false;
     viewportRank=detail.rank;
   });
   // После естественной прокрутки и остановки панели известна видимая часть карты.
@@ -686,8 +697,8 @@ function visiblePadding(){
   const rect=map.getContainer().getBoundingClientRect(),sheet=$('recommendations');
   const header=$('site-header').getBoundingClientRect().bottom;
   const sheetTop=sheet.dataset.sheetActive==='true'?innerHeight-parseFloat(sheet.style.getPropertyValue('--sheet-visible')||'0'):innerHeight;
-  const top=Math.max(28,header-rect.top+24);
-  const bottom=Math.max(28,rect.bottom-sheetTop+28);
+  const top=Math.max(80,header-rect.top+24);
+  const bottom=Math.max(48,rect.bottom-sheetTop+36);
   // При полностью раскрытом списке карту не перекадрируем.
   return {top,bottom,usable:rect.height-top-bottom};
 }
@@ -702,7 +713,7 @@ function centerVisiblePlace(rank){
   const rec=state.current?.recommendations.find(r=>r.rank===rank);if(!rec)return;
   const {top,bottom,usable}=visiblePadding();if(usable<100)return;
   const bounds=L.latLng(rec.lat,rec.lng).toBounds(rec.radius_m*2);
-  map.flyToBounds(bounds,{paddingTopLeft:[28,top],paddingBottomRight:[62,bottom],maxZoom:16,animate:!motionReduced(),duration:.45});
+  map.flyToBounds(bounds,{paddingTopLeft:[28,top],paddingBottomRight:[62,bottom],maxZoom:16,animate:false});
 }
 function schedulePlaceFrame(){
   if(!matchMedia('(max-width:600px)').matches||manualViewport)return;

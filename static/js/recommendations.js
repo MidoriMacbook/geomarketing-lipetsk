@@ -156,6 +156,13 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
   $('recommendations-context').setAttribute('aria-label',`Параметры расчёта: ${data.district_name}, ${data.business_name}. Изменить параметры`);
   $('recommendations-context').append(node('span','context-action','Изменить параметры'));
   const reliability = dataReliabilityBlock(data);
+  const explanation=node('details','reliability-details');
+  const label=reliability.querySelector('strong');
+  const toggle=node('summary','',label.textContent);
+  label.remove();
+  explanation.append(toggle,...reliability.childNodes);
+  explanation.open=!mobileRecommendations.matches;
+  reliability.append(explanation);
   reliability.id = 'calculation-reliability';
   const previousReliability = $(reliability.id);
   if (previousReliability) previousReliability.replaceWith(reliability);

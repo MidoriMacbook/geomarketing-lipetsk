@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="/static/css/icons.css">
 <link rel="stylesheet" href="/static/css/area-explorer.css">
 <link rel="stylesheet" href="/static/css/premises.css">
+<link rel="stylesheet" href="/static/css/journey.css">
 <script src="/static/js/navigation.js" type="module"></script>
 <script src="/static/js/icons-ui.js" type="module"></script>
 <script src="/static/vendor/leaflet/leaflet.js" defer></script>
@@ -164,7 +165,9 @@
       <p class="hint" id="business-parameters">Параметры появятся после загрузки каталога.</p>
       </div></div></details>
     </aside>
-    <section id="map-card" class="card map-card" aria-labelledby="map-title"><div class="map-heading"><div><h2 id="map-title">Карта</h2><p id="map-context">Выберите область для анализа</p></div><div class="map-heading-actions"><button id="premises-open" class="button secondary" type="button" aria-expanded="false" aria-controls="premises">Проверить своё помещение</button><button id="corrections-toggle" class="button secondary" type="button" aria-expanded="false" aria-controls="corrections-panel" disabled>Уточнить конкурентов</button></div>
+    <section id="map-card" class="card map-card" aria-labelledby="map-title"><div class="map-heading">
+      <details class="map-tools"><summary>Ещё</summary><div class="tools-list"></div></details>
+      <div><h2 id="map-title">Карта</h2><p id="map-context">Выберите область для анализа</p></div><div class="map-heading-actions"><button id="premises-open" class="button secondary" type="button" aria-expanded="false" aria-controls="premises">Проверить своё помещение</button><button id="corrections-toggle" class="button secondary" type="button" aria-expanded="false" aria-controls="corrections-panel" disabled>Уточнить конкурентов</button></div>
 <span class="map-badge"><i aria-hidden="true"></i> OpenStreetMap</span><div id="trust-status" class="trust-status" role="status"><button id="trust-summary" type="button" aria-haspopup="dialog" aria-controls="source-dialog">Данные OpenStreetMap</button></div></div><div class="analysis-bar"><span class="status-dot" aria-hidden="true"></span><p id="analysis-status" role="status" aria-live="polite">Город на карте. Следующий шаг — выбрать область.</p><button id="retry-analysis" type="button" class="linkbtn" hidden>Повторить расчёт</button></div><div id="analysis-progress" hidden><md-linear-progress indeterminate aria-label="Выполняется анализ"></md-linear-progress><div class="progress-fallback" role="progressbar" aria-label="Расчёт выполняется"></div></div>
 <section id="network-panel" class="network-panel" aria-label="Сетевые конкуренты" hidden>
   <div class="network-description">
