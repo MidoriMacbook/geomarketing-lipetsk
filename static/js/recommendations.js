@@ -103,6 +103,8 @@ function connectCardPreview(card, rank) {
 }
 
 export function selectPlace(rank, pan = false, feedback = false) {
+  const place = state.current?.recommendations.find(rec => rec.rank === rank);
+  if (!place) return;
   const changed = state.selectedRank !== rank;
   state.selectedRank = rank;
   previewCard?.classList.remove('is-preview');
@@ -116,12 +118,10 @@ export function selectPlace(rank, pan = false, feedback = false) {
     const entry = mobileCards.get(rank);
     if (entry && entry.card.dataset.mobileExpanded !== 'true') expandMobileCard(entry, true, true);
   }
-  document.dispatchEvent(new CustomEvent('gm:recommendation-selected', { detail: { rank } }));
-  const place = state.current?.recommendations.find(rec => rec.rank === rank);
-  if (place) {
-    const selected = isAlternative(place) ? `Выбрано запасное место № ${rank}` : `Выбрано место ${rank}`;
-    $('analysis-status').textContent = `${selected} · ${typeof L === 'undefined' ? 'карта недоступна' : 'выделено на карте'}`;
-  }
+  document.dispatchEvent(new CustomEvent('gm:recommendation-selected', {
+    detail: { rank, analysisId: state.current.analysis_id, lat: place.lat, lng: place.lng }
+  }));
+  $('analysis-status').textContent = recommendationLabel(place);
   selectMarker(rank, pan, changed || feedback);
 }
 

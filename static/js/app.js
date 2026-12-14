@@ -413,7 +413,14 @@ function bootstrap() {
       }
     }
   }
-  $('run').addEventListener('click', () => run(false));
+  $('run').addEventListener('click', async () => {
+    await run(false);
+    if (!matchMedia('(min-width:951px)').matches || state.activeRequest) return;
+    const rect = $('premises-open').getBoundingClientRect();
+    if (rect.top < $('site-header').getBoundingClientRect().bottom + 8 || rect.bottom > innerHeight || rect.top > innerHeight / 3) {
+      $('map-card').scrollIntoView({ block:'start', behavior:'instant' });
+    }
+  });
   $('network-weight').addEventListener('change', event => {
     if (!event.target.disabled) run(false, event.target.value);
   });

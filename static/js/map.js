@@ -56,6 +56,7 @@ function initMapTouchControls() {
   let start = null;
   const toggle = node('button', 'map-touch-toggle', 'Двигать карту');
   toggle.type = 'button';
+  toggle.setAttribute('aria-label', toggle.textContent);
   toggle.setAttribute('aria-controls', 'map');
   toggle.setAttribute('aria-pressed', 'false');
   control.onAdd = () => {
@@ -75,7 +76,8 @@ function initMapTouchControls() {
       map.touchZoom.disable();
     }
     toggle.setAttribute('aria-pressed', String(working));
-    toggle.textContent = working ? 'Закончить перемещение' : 'Двигать карту';
+    toggle.textContent = working ? 'Готово' : 'Двигать карту';
+    toggle.setAttribute('aria-label', toggle.textContent);
   };
   toggle.addEventListener('click', () => { working = !working; syncGestures(); });
   touchLayout.addEventListener('change', () => { working = false; syncGestures(); });
@@ -123,7 +125,7 @@ export function initMap() {
   accessPalette={line:token('--palette-rosewood-deep'),fill:token('--palette-pink')};focusDuration=parseFloat(token('--motion-map-focus'))||400;
   map.attributionControl.setPrefix(false);
   L.control.zoom({
-    position: 'topright'
+    position: 'topright', zoomInTitle:'Приблизить', zoomOutTitle:'Отдалить'
   }).addTo(map);
   initMapTouchControls();
   tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -190,8 +192,11 @@ export function initMap() {
   document.addEventListener('gm:show-place',event=>{
     viewportRank=event.detail.rank;manualViewport=false;schedulePlaceFrame();
   });
-  document.addEventListener('gm:pin-selected',event=>{
-    viewportRank=event.detail.rank;
+  document.addEventListener('gm:recommendation-selected',({detail})=>{
+    if (detail.analysisId !== state.current?.analysis_id) return;
+    clearTimeout(viewportTimer);
+    inspector?.close();
+    viewportRank=detail.rank;
   });
   // После естественной прокрутки и остановки панели известна видимая часть карты.
   window.addEventListener('scroll',schedulePlaceFrame,{passive:true});
@@ -425,9 +430,9 @@ export function drawMap(data, { preserveViewport = false } = {}) {
       -12]
     }).addTo(layers.recommendations);
     marker.on('click', event => {
+      if (state.current !== data || markers.get(r.rank) !== marker) return;
       marker.closeTooltip();
       selectPlace(r.rank, false);
-      document.dispatchEvent(new CustomEvent('gm:pin-selected',{detail:{rank:r.rank}}));
       inspector.openPlace(r,{trigger:marker.getElement(),fromKeyboard:!event.originalEvent});
     });
     markers.set(r.rank, marker);
@@ -701,7 +706,9 @@ function centerVisiblePlace(rank){
 }
 function schedulePlaceFrame(){
   if(!matchMedia('(max-width:600px)').matches||manualViewport)return;
+  const calculation=state.current, rank=viewportRank;
   clearTimeout(viewportTimer);viewportTimer=setTimeout(()=>{
+    if (calculation!==state.current || rank!==viewportRank || (rank!==null && rank!==state.selectedRank)) return;
     if(document.documentElement.dataset.sheetGesture==='true'||inspector?.isOpen()||comparison?.isOpen())return;
     if(viewportRank===null)fitMobilePlaces();else centerVisiblePlace(viewportRank);
   },160);

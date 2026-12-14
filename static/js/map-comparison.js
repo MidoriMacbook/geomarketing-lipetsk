@@ -84,6 +84,14 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
   frame=requestAnimationFrame(()=>{if(opened==='saved')frameCircles(latLng.toBounds(saved.radius_m*2));});
  }
  document.addEventListener('gm:comparison-changed',sync);document.addEventListener('gm:recommendation-selected',()=>{if(opened)clear();});
- document.addEventListener('gm:saved-place-open',event=>openSaved(event.detail.item));
+ document.addEventListener('gm:saved-place-open',({detail:{item}})=>{
+  if (!state.current) {
+   const context = `Сохранённое место · ${item.district_name} · ${item.business_name}`;
+   document.getElementById('analysis-status').textContent=context;
+   document.getElementById('map-context').textContent=context;
+   document.getElementById('result-empty').hidden=true;
+  }
+  openSaved(item);
+ });
  return {clear,isOpen:()=>opened!==null,setData(next){clear();data=next;analysis=next?createMapAnalysis(next):null;sync();}};
 }

@@ -130,9 +130,9 @@ test.describe('Карта и страница на телефоне', () => {
     }
     await move.click();
     await expect(map).not.toHaveClass(/map-page-scroll/);
-    await expect(map.getByRole('button',{name:'Закончить перемещение'})).toHaveAttribute('aria-pressed','true');
+    await expect(map.getByRole('button',{name:'Готово'})).toHaveAttribute('aria-pressed','true');
     await expect(map.locator('.leaflet-control-zoom-in')).toBeInViewport();
-    await map.getByRole('button',{name:'Закончить перемещение'}).click();
+    await map.getByRole('button',{name:'Готово'}).click();
     await expect(map).toHaveClass(/map-page-scroll/);
   });
 });

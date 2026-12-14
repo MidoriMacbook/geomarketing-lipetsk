@@ -275,3 +275,5 @@ html[data-analysis-state=error] #map-card .analysis-bar p { flex:1 1 11rem; }
  .hero-example .hero-text-action { margin-block-end:calc(-1 * var(--space-2)); }
  #map-card .map-legend .map-additional-layers > summary { min-height:44px; }
 }
+
+#workspace, #map-card, #area-explorer { scroll-margin-top:calc(var(--header-offset,80px) + 8px); }

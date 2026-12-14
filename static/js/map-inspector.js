@@ -126,6 +126,7 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   const actions=node('div','map-inspection-actions');
   const feedback=createSaveFeedback();
   const save=button(label,'button primary map-inspection-save',async()=>{
+   if (!data?.recommendations.includes(rec)) return;
    save.disabled=true;
    const result=await savePlace(rec,{compare:true,feedback});
    if(!box.isConnected)return;
@@ -164,10 +165,12 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   box.append(details);
  }
  function openPlace(rec,{trigger=null,fromKeyboard=false}={}){
+  if (!data?.recommendations.includes(rec)) return;
   close();opener=trigger;const box=card(`${recommendationLabel(rec)} · оценка`);facts(box,rec);
   if (isAlternative(rec)) box.dataset.placeRole = 'alternative';
   box.append(dataReliabilityBlock(data,{compact:true}));
   saveAction(box,rec,'Сохранить',()=>{
+   if (!box.isConnected || !data?.recommendations.includes(rec)) return;
    close();document.dispatchEvent(new CustomEvent('gm:place-details',{detail:{rank:rec.rank}}));
    if(!matchMedia('(max-width:600px)').matches){const card=document.querySelector(`#recommendation-list [data-rank="${rec.rank}"]`);card?.scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:'nearest'});}
   });

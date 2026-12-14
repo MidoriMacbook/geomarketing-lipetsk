@@ -3,7 +3,7 @@ export function focusWorkspaceMap() {
   const target=document.getElementById('map-title');
   if(!target)return;
   target.tabIndex=-1;target.focus({preventScroll:true});
-  target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+  document.getElementById('map-card').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
 }
 
 const header = document.getElementById('site-header');
@@ -137,7 +137,8 @@ if (header && menu && toggle) {
       else {
         if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
         target.focus({ preventScroll:true });
-        target.scrollIntoView({ behavior:reduce.matches ? 'instant' : 'smooth', block:'start' });
+        const anchor = target.id === 'settings' ? document.getElementById('workspace') : target;
+        anchor.scrollIntoView({ behavior:reduce.matches ? 'instant' : 'smooth', block:'start' });
       }
       if (links.includes(link)) setActive(link);
     };
@@ -153,11 +154,12 @@ if (header && menu && toggle) {
   document.getElementById('hero-model-button')?.addEventListener('click', () => document.getElementById('model-button')?.click());
   const updateSection = () => {
     const edge = header.getBoundingClientRect().bottom + innerHeight * .25;
-    let active = links[0];
+    let active = links[0], best = -Infinity;
     for (const link of links) {
       const section = document.getElementById(link.hash.slice(1));
-      if (!link.hidden && section && !section.hidden && section.getBoundingClientRect().top <= edge &&
-          (!active || section.getBoundingClientRect().top > document.getElementById(active.hash.slice(1)).getBoundingClientRect().top)) active = link;
+      if (link.hidden || !section?.getClientRects().length) continue;
+      const top = section.getBoundingClientRect().top;
+      if (top <= edge && top > best) { active = link; best = top; }
     }
     setActive(active);
   };
@@ -171,5 +173,9 @@ if (header && menu && toggle) {
   window.visualViewport?.addEventListener('resize',syncViewport);
   window.visualViewport?.addEventListener('scroll',syncViewport);
   window.addEventListener('scroll', updateSection, {passive:true});
-  document.fonts?.ready.then(updateIndicator);
+  for (const event of ['pageshow','hashchange','popstate','resize']) {
+    window.addEventListener(event, () => requestAnimationFrame(updateSection));
+  }
+  document.fonts?.ready.then(updateSection);
+  updateSection();
 }

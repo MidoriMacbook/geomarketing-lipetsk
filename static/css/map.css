@@ -140,13 +140,19 @@ md-linear-progress:defined + .progress-fallback { display:none; }
 #analysis-status { flex:1; min-width:0; min-height:var(--size-analysis-status,0px); }
 
 #map.map-page-scroll { touch-action:pan-y; }
-.map-touch-toggle {
+#map .map-touch-toggle {
+  min-width:44px;
+  display:inline-flex;align-items:center;gap:6px;
   min-height:44px;
   padding-inline:var(--space-3);
   border:1px solid var(--color-line);
   border-radius:var(--radius-control);
   background:var(--color-page);
-  color:var(--color-ink);
+  color:var(--palette-ink);
   font-weight:600;
 }
-.map-touch-toggle[aria-pressed=true] { border-color:var(--color-primary); background:var(--color-featured); }
+#map .map-touch-toggle[hidden] {display:none}
+#map .map-touch-toggle::before {content:'✥';font-size:18px;line-height:1}
+#map .map-touch-toggle:focus-visible {outline:3px solid var(--palette-rosewood-deep);outline-offset:3px}
+#map .map-touch-toggle[aria-pressed=true]::before {content:'✓'}
+#map .map-touch-toggle[aria-pressed=true] { border-color:var(--palette-rosewood-deep); background:var(--color-featured); }
