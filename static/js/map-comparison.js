@@ -24,8 +24,11 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
   if(rows.length===3){
    action.setAttribute('aria-expanded','false');action.setAttribute('aria-controls','coverage-pairs');
    for(const [a,b] of [[0,1],[0,2],[1,2]]){
-    const pair=[rows[a],rows[b]],chip=button(`${a+1} и ${b+1}`,'coverage-pair',()=>open(pair));
-    chip.setAttribute('aria-label',`Сравнить варианты ${a+1} и ${b+1}`);chip.disabled=!valid(pair);pairs.append(chip);
+    const pair=[rows[a],rows[b]];
+    const names=pair.map(({recommendation:rec})=>rec.origin==='manual'?'Помещение':String(rec.rank));
+    const label=names[0]===names[1]?pair.map(item=>coords(item.recommendation)).join(' и '):names.join(' и ');
+    const chip=button(label,'coverage-pair',()=>open(pair));
+    chip.setAttribute('aria-label',`Сравнить варианты ${label}`);chip.disabled=!valid(pair);pairs.append(chip);
    }
   }else{action.removeAttribute('aria-expanded');action.removeAttribute('aria-controls');}
   hint.textContent=rows.length<2?'Выберите ещё одно место для сравнения.':!valid(rows)?'Откройте исходное исследование выбранной пары: для общего охвата нужны дома того же расчёта.':'Общая аудитория считается по домам в обоих радиусах.';

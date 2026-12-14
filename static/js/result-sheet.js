@@ -74,7 +74,12 @@ function setSnap(next){
 }
 function sync(){
  const large=parseFloat(getComputedStyle(root).fontSize)>22;root.dataset.largeText=String(large);
- const next=mobile.matches&&!large;if(layout!==next)snap='peek';layout=next;setSnap(snap);
+ const next=mobile.matches&&!large;
+ if(layout!==next){
+  snap='peek';
+  document.dispatchEvent(new Event('gm:sheet-layout-change'));
+ }
+ layout=next;setSnap(snap);
 }
 let returnFocus;
 function close(){
@@ -111,7 +116,7 @@ function renderRail(data){
    document.dispatchEvent(new CustomEvent('gm:show-place',{detail:{rank:rec.rank}}));
   });rail.append(card);
  }
- if(!places.length)rail.append(node('p','sheet-empty','Попробуйте другую область или тип бизнеса.'));
+ if(!places.length)rail.append(node('p','sheet-empty','Попробуйте другой район или вид бизнеса.'));
  syncRail();
 }
 new IntersectionObserver(([entry])=>{
@@ -168,13 +173,8 @@ document.addEventListener('gm:analysis-rendered',event=>{
  readyTimer=setTimeout(()=>{ready=true;sync();},175);
 });
 document.addEventListener('gm:recommendation-selected',syncRail);
-document.addEventListener('gm:comparison-changed',()=>{
- const box=inspection.firstElementChild, save=box?.querySelector('.map-inspection-save');
- if(!save)return;
- const saved=state.saved.some(item=>item.id===box.dataset.analysisId+':'+box.dataset.rank);
- save.disabled=saved;
- if(!saved)save.hidden=false;
- save.textContent=saved?'Сохранено ✓':'Сохранить';
+document.addEventListener('gm:marker-active',({detail})=>{
+ rail.querySelectorAll('[data-rank]').forEach(el=>el.setAttribute('aria-pressed',String(Number(el.dataset.rank)===detail.rank)));
 });
 document.addEventListener('gm:place-details',event=>expand(event.detail.rank));
 document.addEventListener('gm:show-place',()=>setSnap('peek'));

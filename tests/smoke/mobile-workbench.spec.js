@@ -80,7 +80,7 @@ test('три места сравниваются с возвратом к выб
  await popup.getByRole('button',{name:'О месте'}).tap();
  await expect(sheet).toHaveAttribute('data-snap','expanded');
  const cards=page.getByTestId('recommendation-card');
- for(const card of await cards.all()){
+ for(const card of [cards.nth(2), cards.nth(0), cards.nth(1)]){
   const disclosure=card.locator('.mobile-rec-toggle');
   if(await disclosure.getAttribute('aria-expanded')==='false')await disclosure.tap();
   await card.getByTestId('save-place').tap();
@@ -106,7 +106,7 @@ test('три места сравниваются с возвратом к выб
  expect(await table.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  await page.locator('#compare-coverage').tap();
  await expect(page.locator('.coverage-pair')).toHaveCount(3);
- for(const label of ['Сравнить варианты 1 и 2','Сравнить варианты 1 и 3','Сравнить варианты 2 и 3']){
+ for(const label of ['Сравнить варианты 3 и 1','Сравнить варианты 3 и 2','Сравнить варианты 1 и 2']){
   await page.getByRole('button',{name:label,exact:true}).tap();
   await expect(page.locator('.map-overlap')).toBeVisible();
   await page.getByRole('button',{name:'Закрыть сравнение на карте'}).tap();

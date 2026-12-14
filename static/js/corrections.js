@@ -165,7 +165,7 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
   $('correction-remove').addEventListener('click', () => setMode('remove'));
   $('correction-done').addEventListener('click', () => {
     setMode(null);
-    const trigger = toggle.getClientRects().length ? toggle : document.querySelector('.map-tools > summary');
+    const trigger = toggle.closest('.map-tools:not([open])')?.querySelector('summary') ?? toggle;
     trigger?.focus({ preventScroll: true });
   });
   $('correction-undo').addEventListener('click', () => { if (draft.undo()) afterEdit(); });

@@ -123,3 +123,48 @@
  #saved-section .saved-card-actions {gap:4px;flex-wrap:wrap;}
  #comparison .comparison-transposed :is(th,td) {padding:8px 4px;overflow-wrap:anywhere;white-space:normal;}
 }
+
+/* Три маршрута и локальная подпись для выезда. */
+#hero-premises {display:flex;align-items:center;gap:8px;min-height:44px;background:transparent;
+ border:0;padding:0;text-align:left;color:var(--palette-rosewood-deep);white-space:normal;}
+.intro .hero-explore {display:grid;justify-items:start;}
+.intro .hero-explore a {min-height:44px;}
+.saved-name-form {display:grid;gap:8px;margin-block:8px;}
+.saved-name-form label {display:grid;gap:4px;}
+.saved-name-form input {width:100%;min-width:0;font:inherit;font-size:1rem;min-height:44px;}
+.saved-card h3,.comparison-transposed th {overflow-wrap:anywhere;}
+.external-point {display:inline-flex;align-items:center;min-height:44px;color:var(--palette-rosewood-deep);}
+#recommendations .map-inspection-save:disabled {opacity:1;color:var(--palette-ink);background:var(--palette-cream);}
+@media (max-width:600px) {
+ .intro .atlas-coordinates {display:none;}
+ #hero-map-link {max-width:100%;white-space:normal;}
+}
+@media (max-width:600px) and (max-height:700px) { .intro .eyebrow {display:none;} }
+@media (min-width:951px) {
+ .intro .hero-art .atlas-city {mask-image:linear-gradient(to right,transparent 1%,var(--palette-ink) 29% 78%,transparent);}
+}
+
+.intro .hero-explore {grid-template-columns:minmax(0,1fr);}
+.intro .hero-explore > * {min-width:0;max-width:100%;overflow-wrap:anywhere;}
+@media (max-width:600px), (max-width:950px) and (max-height:500px) and (pointer:coarse) {
+ #mobile-settings-open {min-height:44px;display:block;padding:4px;}
+ #mobile-settings-bar :is(.mobile-settings-label,#mobile-settings-state) {
+   position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;
+ }
+ #mobile-settings-open #mobile-settings-selection {overflow-wrap:anywhere;white-space:normal;}
+ #recommendations .sheet-handle {min-height:50px;}
+ #recommendations[data-closing=true] .sheet-rail {position:static;background:transparent;}
+}
+
+@media (max-width:600px) {
+ .intro .hero-art {
+   position:absolute;top:calc(35px + 1.5rem);right:0;left:auto;bottom:auto;
+   margin:0;width:63%;height:clamp(66px,19vw,108px);pointer-events:none;
+ }
+ .intro .hero-art .atlas-city {overflow:hidden;}
+ .sheet-inspection .map-inspection-compact[data-place-role=alternative] .map-inspection-reading {column-gap:12px;}
+ #recommendations .button:disabled[data-testid=save-place] {opacity:1;color:var(--color-muted);border-color:var(--panel-line);}
+}
+@media (max-width:600px) and (max-height:700px) {
+ .intro .hero-art {top:25px;}
+}

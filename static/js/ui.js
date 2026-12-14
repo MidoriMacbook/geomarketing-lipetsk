@@ -328,7 +328,7 @@ export function initMotion() {
     new IntersectionObserver(([entry]) => header.classList.toggle('is-scrolled', !entry.isIntersecting)).observe(sentinel);
   }
   setAnalysisState('initial');
-  ['settings', 'map-card', 'recommendations', 'saved-section', 'data-section'].forEach((id, index) => reveal($(id), 'section', { duration: 'slow', easing: 'emphasized', delay: Math.min(index * 30, 90) }));
+  ['settings', 'map-card', 'recommendations', 'saved-section', 'data-section'].forEach(id => reveal($(id), 'section', { duration: 'base', easing: 'emphasized' }));
   document.querySelectorAll('details').forEach(details => initDisclosure(details));
   // Динамические стандартные details сохраняют обработку клавиатуры и раскрытия.
   // Синхронизируется только состояние доступности, второй обработчик раскрытия не добавляется.

@@ -13,11 +13,17 @@ test('название помещается, а точка отделена от
   await expect(page.locator('#page-title em')).toHaveCSS('color','rgb(143, 74, 83)');
   const title=await page.locator('#page-title em').boundingBox();
   const pin=await page.locator('.atlas-place-pin').boundingBox();
-  expect(pin.y).toBeGreaterThanOrEqual(title.y+title.height);
+  if(width>600)expect(pin.y).toBeGreaterThanOrEqual(title.y+title.height);
   if(width<=600){
    const geo=await page.locator('#page-title .hero-title-word').first().boundingBox();
    const action=await page.locator('#hero-map-link').boundingBox();
    const description=await page.locator('#hero-description').boundingBox();
+   const right=await page.locator('#page-title .hero-title-word').first().evaluate(el=>{
+    const range=document.createRange();range.selectNodeContents(el);
+    return range.getBoundingClientRect().right;
+   });
+   expect(pin.x).toBeGreaterThan(right+8);
+   expect(pin.y+pin.height).toBeLessThan(title.y);
    expect(title.y).toBeGreaterThan(geo.y);
    expect(description.y).toBeLessThan(action.y);
   }

@@ -1,5 +1,5 @@
 import {icon,businessIcon} from './icons.js';
-import { $, node, animateUI, cancelUI, cancelRevealsWithin, clearSnapshot, exitSnapshot, motionStagger } from './ui.js';
+import { $, node, animateUI, cancelUI, cancelRevealsWithin, clearSnapshot, exitSnapshot } from './ui.js';
 
 let initialized=false,current=null;
 
@@ -88,7 +88,6 @@ function enhance(select) {
     trigger.setAttribute('aria-expanded','true');
     setActive(Math.max(0,options.findIndex(option=>option.value===select.value&&!option.disabled)));
     animateUI(menu,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],'choice-open',{duration:'base',easing:'emphasized'});
-    rows.forEach((row,index)=>animateUI(row,[{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],'choice-row',{duration:'fast',delay:index*motionStagger()/2}));
   }
   function choose(index,focus=true) {
     const option=options[index];

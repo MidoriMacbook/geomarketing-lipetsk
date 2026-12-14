@@ -211,6 +211,44 @@ export function updateSaveButtons(feedback = false) {
   });
 }
 
+function savedName(item) {
+  return typeof item.custom_name === 'string' ? item.custom_name.trim().slice(0, 60) : '';
+}
+
+function placeNameForm(item) {
+  const form = node('form', 'saved-name-form');
+  const label = node('label', '', 'Название для себя');
+  const input = node('input');
+  input.type = 'text';
+  input.maxLength = 60;
+  input.value = savedName(item);
+  input.autocomplete = 'off';
+  label.append(input);
+  const submit = node('button', 'button secondary', 'Сохранить название');
+  submit.type = 'submit';
+  const notice = node('span', 'hint');
+  notice.setAttribute('role','status');
+  form.append(label, submit, notice);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = input.value.trim();
+    submit.disabled = true;
+    await mutateSaved(latest => {
+      if (!latest.some(row => row.id === item.id)) return {message:'Место уже удалено.'};
+      return {
+        next:latest.map(row => row.id === item.id ? {...row, custom_name:name} : row),
+        message:name ? 'Название сохранено' : 'Название удалено'
+      };
+    }, false, null, message => { notice.textContent = message; });
+    submit.disabled = false;
+  });
+  return form;
+}
+
+function savedTitle(item) {
+  return [savedName(item), item.business_name, placeLabel(item.recommendation)].filter(Boolean).join(' · ');
+}
+
 export function renderSaved() {
   if (feedbackPlaceId && !state.saved.some(item => item.id === feedbackPlaceId)) clearSaveFeedback();
   const previous = new Map([...$('saved-list').children].map(card => [card.dataset.savedId, { card, rect: card.getBoundingClientRect() }]));
@@ -227,21 +265,29 @@ export function renderSaved() {
     // узлы раскрытия и ввода при событиях хранилища, чтобы не терять фокус.
     if (previous.has(item.id)) {
       const card = previous.get(item.id).card;
+      card.querySelector('h3').textContent = savedTitle(item);
+      const input = card.querySelector('.saved-name-form input');
+      if (!input.form.closest('details').open) input.value = savedName(item);
       card.querySelector('[data-testid="compare-place"]').checked = state.comparison.has(item.id);
       return;
     }
     const rec = item.recommendation, card = node('article', 'saved-card');
     card.dataset.testid = 'saved-card';
     card.dataset.savedId = item.id;
-    card.append(node('h3', '', `${item.business_name} · ${placeLabel(rec)}`), node('p', '', item.district_name));
-    const marks=marksInRadius(rec,{...item,legacy:typeof item.adjusted!=='boolean'});
+    card.append(node('h3', '', savedTitle(item)), node('p', '', item.district_name));
+    const marks=marksInRadius(rec,item);
     card.append(node('p', 'saved-stats', `≈ ${placeCounts(rec).residents} · ${marks}`));
     if (isPremises(rec) && rec.premises.partial_residents) card.append(node('p', 'hint', 'Часть радиуса выходит за границу выборки домов.'));
     card.append(node('p','saved-score',`${scoreText(rec.score)} — только внутри своего расчёта`));
     const metadata=node('details','saved-metadata');
-    metadata.append(node('summary','','Координаты и даты'),node('p','',coords(rec)),
+    metadata.append(node('summary','','Название, координаты и даты'),node('p','',coords(rec)),
       node('p','',`Данные: ${dateText(item.data_date)} · ${sourceText(item.source)}`),
       node('p','',`Сохранено: ${dateText(item.saved_at)}`));
+    const external = node('a', 'external-point', 'Открыть в OpenStreetMap ↗');
+    external.href = `https://www.openstreetmap.org/?mlat=${rec.lat}&mlon=${rec.lng}#map=18/${rec.lat}/${rec.lng}`;
+    external.target = '_blank';
+    external.rel = 'noopener noreferrer';
+    metadata.append(external, placeNameForm(item));
     if(item.warning)metadata.append(node('p','',item.warning));
     const actions = node('div', 'saved-card-actions'), label = node('label'), checkbox = node('input');
     checkbox.type = 'checkbox';
@@ -295,7 +341,7 @@ export function comparisonRows() {
 export function renderComparison() {
   const rows = comparisonRows();
   const comparison = $('comparison'), wasVisible = !comparison.hidden;
-  const focusHidden=!rows.length&&comparison.contains(document.activeElement);
+  const focusHidden=rows.length<2&&comparison.contains(document.activeElement);
   setRevealed(comparison, rows.length>=2, 'comparison');
   $('saved-next').textContent=rows.length===1?'Выберите ещё одно место.':'';
   $('saved-next').hidden=rows.length!==1;
@@ -358,6 +404,7 @@ function fillComparison(rows) {
   const summary=$('comparison-differences');
   summary.replaceChildren();
   const first=rows[0].recommendation;
+  const pointName=rec=>rec.origin==='manual'?placeLabel(rec):'№ '+rec.rank;
   if(comparable){
     for(const item of rows.slice(1)){
       const other=item.recommendation;
@@ -372,7 +419,7 @@ function fillComparison(rows) {
       }
       if(delta.competitors)changes.push(`отметок ${delta.competitors>0?'больше':'меньше'} на ${fmt(Math.abs(delta.competitors))}`);
       if(delta.nearest)changes.push(`ближайшая отметка на ${fmt(Math.abs(delta.nearest))} м ${delta.nearest>0?'дальше':'ближе'}`);
-      if(changes.length)summary.append(node('p','',`${placeLabel(first)} по сравнению с «${placeLabel(other)}» — ${changes.join(', ')}.`));
+      if(changes.length)summary.append(node('p','',`${pointName(first)} и ${pointName(other)}. ${first.origin==='manual'?'У помещения':'У точки '+pointName(first)} ${changes.join(', ')}.`));
     }
   } else summary.append(node('p','','Разные расчёты. Сверьте параметры и даты. Баллы сопоставимы только внутри одного расчёта.'));
   const caption=table.caption??table.createCaption();
@@ -385,6 +432,7 @@ function fillComparison(rows) {
   for(const item of rows){
     const name=placeLabel(item.recommendation);
     const cell=node('th','',name);cell.scope='col';
+    if(savedName(item))cell.append(node('small','',savedName(item)));
     if(rows.filter(row=>placeLabel(row.recommendation)===name).length>1)cell.append(node('small','',coords(item.recommendation)));
     header.append(cell);
   }

@@ -154,7 +154,7 @@ function reportAnalysis(context) {
     node('h3', '', `${context.district_name} · ${context.business_name}`),
     node('p', '', `Центр области: ${center.map(value => value.toFixed(5)).join(', ')}. Радиус области: ${fmt(areaRadius)} м. Радиус модели: ${fmt(context.parameters.radius_m)} м; коэффициент конкуренции: ${context.parameters.alpha.toLocaleString('ru-RU')}.`),
     node('p', '', `Дата расчёта: ${context.calculated_at ? new Date(context.calculated_at).toLocaleString('ru-RU') : 'Не указана'}. ID расчёта: ${context.analysis_id}.`),
-    node('p', '', `В выборке: ≈ ${fmt(context.stats.residents)} жителей, ${fmt(context.stats.houses)} домов, ${fmt(context.stats.competitors)} конкурентов, включая соседние территории.`),
+    node('p', '', `Жителей в районе — ≈ ${fmt(context.stats.residents)}. Домов — ${fmt(context.stats.houses)}. Учтено заведений, включая окрестности — ${fmt(context.stats.competitors)}.`),
     qualityBlock(context)
   );
   const corrections = correctionSummary(context);
@@ -176,9 +176,14 @@ export function printReport() {
   }
   const items = comparisonRows();
   if (items.length) {
-    report.append(node('h2', '', 'Сравнение сохранённых мест'));
-    const table = $('comparison').querySelector('table').cloneNode(true);
-    report.append(table);
+    if (items.length >= 2) {
+      report.append(node('h2', '', 'Сравнение сохранённых мест'),
+        node('p', '', $('comparison-context').textContent),
+        node('p', '', $('comparison-differences').innerText),
+        $('comparison').querySelector('table').cloneNode(true));
+    } else {
+      report.append(node('h2', '', 'Сохранённое место'));
+    }
     items.forEach(i => report.append(reportPlace(i.recommendation, i)));
   }
   report.append(node('h2', '', 'Ограничения и интерпретация'), node('p', '', LIMITATIONS), node('p', '', 'Перед открытием бизнеса проверьте место на местности. Карта в печатный отчёт не включена.'));

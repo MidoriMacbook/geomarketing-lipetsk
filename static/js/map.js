@@ -233,7 +233,7 @@ export function initMap() {
   inspector=createMapInspector(map,{selectRecommendation:rec=>selectPlace(rec.rank,false)});
   competitorPopup = createCompetitorPopup(map);
   comparison=createMapComparison(map,{
-    onOpen:()=>{clearTimeout(viewportTimer);inspector.close();competitorPopup.close();selection.select(null);layers.accessibility.clearLayers();},
+    onOpen:()=>{clearTimeout(viewportTimer);inspector.close();competitorPopup.close();selectMarker(null,false);},
     onClose:()=>selectMarker(state.selectedRank, false),
     onOpenSaved:()=>selectMarker(null, false),
     onSelectSaved:rec=>selectPlace(rec.rank, true),
@@ -341,26 +341,30 @@ export function showPremisesPin(point, { radius, onOpen, partial = false } = {})
     selectMarker(state.selectedRank, false);
     return;
   }
-  if (comparison.isOpen()) comparison.clear();
-  inspector.close();
-  competitorPopup.close();
-  selectMarker(null, false);
   manualViewport = true;
   clearTimeout(viewportTimer);
   const latLng = [point.lat, point.lng];
-  if (radius) L.circle(latLng, { pane: 'accessibility', radius, interactive: false,
-    color: accessPalette.line, dashArray: partial ? '4 5' : null,
-    weight: 2, opacity: .8, fillColor: accessPalette.fill, fillOpacity: .1 }).addTo(layers.premises);
+  const activate = () => {
+    if (comparison.isOpen()) comparison.clear();
+    inspector.close();
+    competitorPopup.close();
+    selectMarker(null, false);
+    if (radius) L.circle(latLng, { pane: 'accessibility', radius, interactive: false,
+      color: accessPalette.line, dashArray: partial ? '4 5' : null,
+      weight: 2, opacity: .8, fillColor: accessPalette.fill, fillOpacity: .1 }).addTo(layers.accessibility);
+    premisesMarker.getElement().setAttribute('aria-pressed', 'true');
+  };
+  const open = () => { activate(); onOpen(); };
   premisesMarker = L.marker(latLng, { pane: 'premises', bubblingMouseEvents: false,
     title: 'Пин помещения', icon: L.divIcon({ className: 'premises-pin', iconSize: [44, 44],
       html: '<span aria-hidden="true"></span>' }) }).addTo(layers.premises);
-  premisesMarker.on('click', onOpen);
+  premisesMarker.on('click', open);
   const element = premisesMarker.getElement();
   element.setAttribute('role', 'button');
   element.setAttribute('aria-label', 'Пин помещения');
-  element.setAttribute('aria-pressed', 'true');
+  activate();
   element.addEventListener('keydown', event => {
-    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); onOpen(); }
+    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); open(); }
   });
   animateUI(element.firstElementChild, [{ transform: 'scale(.82)' }, { transform: 'scale(1)' }], 'marker-pulse', { duration: 'fast' });
 }
@@ -744,6 +748,8 @@ export function clearPreview() {
 }
 
 export function selectMarker(rank, pan, changed = false) {
+  premisesMarker?.getElement()?.setAttribute('aria-pressed', 'false');
+  document.dispatchEvent(new CustomEvent('gm:marker-active', {detail:{rank}}));
   previewRank=null;
   markers.forEach((marker, r) => {
     const element = marker.getElement();
@@ -761,7 +767,7 @@ export function selectMarker(rank, pan, changed = false) {
   }
   const rec = state.current?.recommendations.find(r => r.rank === rank);
   if (map&&rec&&pan) map.panTo([rec.lat, rec.lng], {
-    animate: !motionReduced(),duration:.5,easeLinearity:.25
+    animate: !motionReduced(),duration:.28,easeLinearity:.25
   });
   syncMapLayers();
 }

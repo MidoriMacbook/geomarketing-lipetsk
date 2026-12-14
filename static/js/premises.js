@@ -211,7 +211,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
       const date = sourceDate === 'Не указана' ? 'дата данных неизвестна' : `данные от ${sourceDate}`;
       const { added = 0, removed = 0 } = snapshot?.recommendation.premises || correctionCounts(data);
       const corrections = added || removed ? ` · поправки +${added}/−${removed}` : '';
-      context.textContent = `${snapshot ? 'Сохранённый расчёт · ' : ''}${data.district_name} · ${data.business_name} · ${date}${Number.isFinite(weight) ? ` · вес сетей ${weight.toLocaleString('ru-RU')}` : ''}${corrections}`;
+      context.textContent = `${snapshot ? 'Сохранённый расчёт · ' : ''}${data.district_name} · ${data.business_name} · ${date}${weight === 0 ? ' · Сети исключены из оценки' : weight === .5 ? ' · Сети учитываются с половинным весом' : ''}${corrections}`;
     }
     output.replaceChildren();
     if (!point) return;
@@ -241,9 +241,13 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     metric(facts, 'Ближайший известный конкурент', Number.isFinite(nearest) ? distance(nearest)
       : Number.isFinite(competitors) ? 'Нет отметок в выборке' : 'Нет данных');
     output.append(facts, node('p', 'hint', `Радиус доступности ${fmt(radius)} м · ${result ? `примерный балл по сетке ≈ ${scoreText(result.score)}` : 'балл по сетке недоступен'}`));
+    const locate = button('Показать пин помещения', secondary, () => {
+      markPoint();
+      focusPremisesPin();
+    });
     if (snapshot) {
       if (current) actions.append(button('Проверить в текущем расчёте', secondary, () => choosePoint(point)));
-      actions.append(button('Показать пин помещения', secondary, () => focusPremisesPin()));
+      actions.append(locate);
       output.append(actions);
       return;
     }
@@ -258,6 +262,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
       render()?.focus({ preventScroll: true });
     }));
     if (result && !view.data.recommendations.length) output.append(node('p', 'hint', 'В этом расчёте нет мест для сравнения.'));
+    actions.append(locate);
     if (result && view.data === state.current && !calculating && !correctionMode()) saveButton(result, actions);
     else output.append(actions);
   }
@@ -271,6 +276,19 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     }
   }
   settings.addEventListener('click', onSettings);
+  const hero = $('hero-premises');
+  hero.addEventListener('click', () => {
+    if (canUse()) launch.click();
+    else {
+      hero.dataset.awaitingCalculation = 'true';
+      $('hero-map-link').click();
+    }
+  });
+  document.addEventListener('gm:premises-ready', () => {
+    if (!hero.dataset.awaitingCalculation || !canUse()) return;
+    delete hero.dataset.awaitingCalculation;
+    launch.click();
+  });
   launch.addEventListener('click', () => {
     if (correctionMode()) status.textContent = 'Нажмите «Готово» в разделе «Изменить список заведений», чтобы выбрать помещение.';
     if (point && !snapshot && canUse() && view?.data !== state.current) view = liveView(state.current);
@@ -285,7 +303,8 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     panel.hidden = true;
     showPremisesPin(null);
     launch.setAttribute('aria-expanded', 'false');
-    launch.focus({ preventScroll: true });
+    const trigger = launch.closest('.map-tools:not([open])')?.querySelector('summary') ?? launch;
+    trigger.focus({ preventScroll: true });
   });
   pick.addEventListener('click', () => {
     if (!canUse() || correctionMode()) return;

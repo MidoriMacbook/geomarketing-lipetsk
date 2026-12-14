@@ -39,13 +39,13 @@ test('из района к сравнению категорий и к расч�
   await expect(panel.locator('.explorer-next')).toContainText('Кофейня');
   await expect(panel.locator('.explorer-next')).toContainText('Фитнес');
   const comparison = panel.locator('.explorer-next-item').filter({ hasText: 'Кофейня' });
-  await expect(comparison.getByText('Ниже ориентира по отметкам OpenStreetMap', {exact:true})).toBeVisible();
+  await expect(comparison.getByText('На 1 000 жителей здесь отмечено меньше заведений этой категории, чем обычно в других районах проекта.', {exact:true})).toBeVisible();
   await expect(comparison).toContainText('0,6');
   await expect(comparison).toContainText('1,2');
   await expect(comparison).toContainText('Обычно в других районах проекта');
   const uncertain = panel.locator('.explorer-next-item').filter({ hasText: 'Фитнес' });
   await expect(uncertain).toContainText('В OpenStreetMap нет отметок этой категории');
-  const verify = uncertain.getByText('Сверить заведения', {exact:true});
+  const verify = uncertain.getByText('Как проверить заведения', {exact:true});
   await expect.poll(() => verify.evaluate(summary => {
     const icon = summary.querySelector('.ui-icon');
     if (!icon) return 0;
@@ -61,7 +61,7 @@ test('из района к сравнению категорий и к расч�
   await expect(fitness).toContainText('В OpenStreetMap нет отметок этой категории');
   await fitness.locator('.explorer-reliability > summary').click();
   await expect(fitness).toContainText('В OpenStreetMap в круге поиска нет объектов');
-  await expect(fitness.getByText('Сверить заведения',{exact:true})).toBeVisible();
+  await expect(fitness.getByText('Как проверить заведения',{exact:true})).toBeVisible();
   const unavailable = panel.locator('#explorer-rows [data-category="pharmacy"]');
   await expect(unavailable).toContainText('Данные об отметках в круге недоступны');
   await expect(unavailable.locator('.explorer-count')).not.toContainText('0');
@@ -70,12 +70,12 @@ test('из района к сравнению категорий и к расч�
   await expect(bakery).toContainText('Нет оценки');
   await expect(bakery).toContainText('Ориентир недоступен');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await comparison.getByRole('button', {name:/Открыть карту/}).click();
+  await comparison.getByRole('button', {name:/Найти места/}).click();
   await expect.poll(async () => [(await result())?.district, (await result())?.business]).toEqual(['center','cafe']);
   await expect(page.locator('#map-title')).toBeFocused();
   await page.goBack();
   await expect(panel).toBeVisible();
-  await uncertain.getByRole('button', {name:/Открыть расчёт/}).click();
+  await uncertain.getByRole('button', {name:/Найти места/}).click();
   await expect.poll(async () => [(await result())?.district, (await result())?.business]).toEqual(['center','fitness']);
   await page.goBack();
   await expect(panel).toBeVisible();

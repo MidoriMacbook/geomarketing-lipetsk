@@ -116,6 +116,11 @@ function bootstrap() {
     $('hero-example-status').textContent = message;
     $('hero-example-status').hidden = !message;
   }
+  document.addEventListener('click', event => {
+    if (event.isTrusted && event.target.closest('a[href="#settings"], #hero-example-link, a[href="#area-explorer"]')) {
+      delete $('hero-premises').dataset.awaitingCalculation;
+    }
+  }, true);
   example.addEventListener('click', event => {
     event.preventDefault();
     if (catalogLoaded) calculateSelection(example.dataset.district, example.dataset.business);
@@ -299,7 +304,7 @@ function bootstrap() {
       $('catalog-status').firstChild.textContent = 'Не удалось загрузить районы и категории. ';
       $('retry-catalog').hidden = false;
       explorer.catalogUnavailable();
-      if (queuedExample) showExampleStatus('Каталог недоступен. Нажмите «Открыть пример» для повтора.');
+      if (queuedExample) showExampleStatus('Каталог недоступен. Нажмите «Повторить на текущих данных» для повтора.');
       setAnalysisState('error', 'Настройки недоступны · повторите загрузку');
     }
     finally {
@@ -420,7 +425,12 @@ function bootstrap() {
   }
   $('run').addEventListener('click', async () => {
     await run(false);
-    if (!matchMedia('(min-width:951px)').matches || state.activeRequest) return;
+    if (state.activeRequest || $('mobile-settings-dialog').open) return;
+    if ($('hero-premises').dataset.awaitingCalculation && document.documentElement.dataset.analysisState === 'success') {
+      document.dispatchEvent(new Event('gm:premises-ready'));
+      return;
+    }
+    if (!matchMedia('(min-width:951px)').matches) return;
     const rect = $('premises-open').getBoundingClientRect();
     if (rect.top < $('site-header').getBoundingClientRect().bottom + 8 || rect.bottom > innerHeight || rect.top > innerHeight / 3) {
       $('map-card').scrollIntoView({ block:'start', behavior:'instant' });

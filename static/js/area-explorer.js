@@ -33,14 +33,14 @@ function buildCheck({ row, canCompare }, onCalculate) {
   const item = node('li', 'explorer-next-item');
   item.append(node('h4', 'explorer-check-category', row.label));
 
-  const openLabel = canCompare ? 'Открыть карту' : 'Открыть расчёт';
+  const openLabel = 'Найти места';
   const open = button(openLabel, canCompare ? 'button secondary' : 'explorer-secondary-action', onCalculate);
   open.setAttribute('aria-label', openLabel + ' · ' + row.label);
 
   if (canCompare) {
     const here = density(row.per_1000), reference = density(row.reference_per_1000);
     const label = row.per_1000 < row.reference_per_1000 && here !== reference
-      ? 'Ниже ориентира по отметкам OpenStreetMap' : 'Сравнение отметок OpenStreetMap';
+      ? 'На 1 000 жителей здесь отмечено меньше заведений этой категории, чем обычно в других районах проекта.' : 'Сравнение отметок OpenStreetMap';
     item.append(
       node('p', 'explorer-check-label', label),
       node('p', '', 'Отмеченные заведения на 1 000 жителей'),
@@ -60,7 +60,7 @@ function buildCheck({ row, canCompare }, onCalculate) {
 function verification() {
   const verify = node('details', 'explorer-verify');
   verify.append(
-    node('summary', 'button secondary', 'Сверить заведения'),
+    node('summary', 'button secondary', 'Как проверить заведения'),
     node('p', '', 'Сопоставьте названия и адреса в местном справочнике с отметками OpenStreetMap. Спорные адреса проверьте на месте.'),
   );
   return verify;
@@ -100,10 +100,10 @@ function buildRow(row, onCalculate) {
   const action = button('Найти места', 'button secondary explorer-map-action', onCalculate);
   action.setAttribute('aria-label', 'Найти места · ' + row.label);
   item.append(heading, count, figures(row), details, action);
-  if (row.count === 0) {
+  if (row.count === 0 || !level || row.reliability.level === 'low') {
     const verify = verification();
     verify.classList.add('explorer-row-check');
-    item.append(verify);
+    action.before(verify);
   }
   return item;
 }

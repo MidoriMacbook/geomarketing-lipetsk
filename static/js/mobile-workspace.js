@@ -83,12 +83,16 @@ export function initMobileWorkspace() {
   if(mobile.matches)byId('mobile-settings-content').append(settings);
   delete document.documentElement.dataset.mobileSheetOpen;
   opener.setAttribute('aria-expanded','false');
-  if(mobile.matches&&closeOptions.focusMap)focusWorkspaceMap();
+  if(mobile.matches&&closeOptions.focusMap){
+   if(byId('hero-premises').dataset.awaitingCalculation)document.dispatchEvent(new Event('gm:premises-ready'));
+   else focusWorkspaceMap();
+  }
   else if(closeOptions.restoreFocus&&mobile.matches&&returnTo?.isConnected)returnTo.focus({preventScroll:true});
  }
  function closeSettings({immediate=false,restoreFocus=true,focusMap=false}={}) {
   if(!dialog.open)return;
   closeChoiceMenus();collapseAfterRun=false;closing=true;
+  if(!focusMap && restoreFocus)delete byId('hero-premises').dataset.awaitingCalculation;
   closeOptions={restoreFocus,focusMap};
   dialog.dataset.closing='true';
   const token=++revision;cancelUI(dialog);

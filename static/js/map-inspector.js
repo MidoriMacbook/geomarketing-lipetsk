@@ -13,6 +13,19 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
  let docked=false;
  const inSheet=()=>mobile.matches && slot && slot.closest('#recommendations').dataset.sheetLayout==='true';
  mobile.addEventListener('change',()=>close());
+ document.addEventListener('gm:sheet-layout-change',()=>close());
+ document.addEventListener('gm:comparison-changed',()=>{
+  const box=slot?.firstElementChild || popup?.getContent();
+  const save=box?.querySelector?.('.map-inspection-save');
+  if(!save)return;
+  const saved=state.saved.some(item=>item.id===box.dataset.analysisId+':'+box.dataset.rank);
+  save.disabled=saved;
+  if(!saved){
+   save.hidden=false;
+   save.parentElement.classList.remove('map-inspection-saved');
+  }
+  save.textContent=saved?'Сохранено ✓':'Сохранить';
+ });
 
  const token=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
  const layer=L.layerGroup().addTo(map);
@@ -178,7 +191,14 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   saveAction(box,rec,'Сохранить',()=>{
    if (!box.isConnected || !data?.recommendations.includes(rec)) return;
    close();document.dispatchEvent(new CustomEvent('gm:place-details',{detail:{rank:rec.rank}}));
-   if(!matchMedia('(max-width:600px)').matches){const card=document.querySelector(`#recommendation-list [data-rank="${rec.rank}"]`);card?.scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:'nearest'});}
+   if(!inSheet()){
+    const item=document.querySelector(`#recommendation-list [data-rank="${rec.rank}"]`);
+    const toggle=item?.querySelector('.mobile-rec-toggle');
+    const mobileCard=toggle?.getClientRects().length;
+    if(mobileCard && toggle.getAttribute('aria-expanded')==='false')toggle.click();
+    (mobileCard?toggle:item?.querySelector('.place-select'))?.focus({preventScroll:true});
+    item?.scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:'start'});
+   }
   });
   const context=[dataReliabilityBlock(data)];
   const explanation = alternativeExplanation(rec, data.recommendations);

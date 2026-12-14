@@ -17,7 +17,7 @@ test('До явного действия есть датированный пр�
   await expect(page.locator('#hero-map-link')).toHaveAttribute('href','#settings');
   expect(calls).toHaveLength(0);
 
-  await page.getByRole('link', { name:'Открыть пример' }).click();
+  await page.getByRole('link', { name:'Повторить на текущих данных' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
   expect(calls).toHaveLength(1);
   const request = new URL(calls[0]);
@@ -135,4 +135,65 @@ test.describe('Карта и страница на телефоне', () => {
     await map.getByRole('button',{name:'Готово'}).click();
     await expect(map).toHaveClass(/map-page-scroll/);
   });
+});
+
+test('Название выводится текстом, обновляется после перезагрузки и не меняет точку', async ({page}) => {
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  await page.getByTestId('save-place').first().click();
+  const saved = page.getByTestId('saved-card');
+  const expand = saved.locator('.saved-metadata > summary');
+  await expand.click();
+  const text = '<b>У парка</b> & «А»';
+  const link = saved.locator('.external-point');
+  const url = await link.getAttribute('href');
+  expect(url).toMatch(/^https:\/\/www\.openstreetmap\.org\/\?mlat=52\./);
+  await saved.getByLabel('Название для себя').fill(text);
+  await saved.getByRole('button',{name:'Сохранить название'}).click();
+  await expect(saved.locator('h3')).toContainText(text);
+  await page.reload();
+  await expect(saved.locator('h3')).toContainText(text);
+  await expect(saved.locator('h3 b')).toHaveCount(0);
+  await expand.click();
+  await expect(link).toHaveAttribute('href',url);
+  await saved.getByLabel('Название для себя').fill('');
+  await saved.getByRole('button',{name:'Сохранить название'}).click();
+  await expect(saved.locator('h3')).not.toContainText(text);
+});
+
+test.describe('Прямой вход с обложки', () => {
+  test.use({viewport:{width:375,height:667},isMobile:true,hasTouch:true});
+  test('Помещение открывает параметры, затем выбор точки. Отмена сбрасывает намерение', async ({page}) => {
+    await page.goto('/');
+    const hero=page.locator('#hero-premises');
+    await hero.tap();
+    await expect(page.locator('#mobile-settings-dialog')).toBeVisible();
+    await page.locator('#mobile-settings-close').tap();
+    await expect(page.locator('#mobile-settings-dialog')).toBeHidden();
+    await expect(hero).not.toHaveAttribute('data-awaiting-calculation','true');
+    await hero.tap();
+    await page.locator('#run').tap();
+    await expect(page.locator('#premises-pick')).toBeInViewport();
+    await expect(page.locator('#premises-coordinates-toggle')).toBeVisible();
+  });
+});
+
+test('Печать одной записи не возвращает снятую со сравнения точку', async ({page}) => {
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  for(const idx of [0,1]) await page.getByTestId('save-place').nth(idx).click();
+  const checks=page.getByTestId('compare-place');
+  await checks.first().check();
+  await checks.last().check();
+  const print=()=>page.evaluate(async()=>{
+    window.print=()=>{};
+    (await import('/static/js/report.js')).printReport();
+  });
+  const report=page.locator('#print-report-content');
+  await print();
+  await expect(report.locator('table.comparison-transposed')).toHaveCount(1);
+  await checks.last().uncheck();
+  await print();
+  await expect(report.locator('table.comparison-transposed')).toHaveCount(0);
+  await expect(report).toContainText('Сохранённое место');
 });

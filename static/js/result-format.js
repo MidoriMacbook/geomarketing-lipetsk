@@ -66,7 +66,7 @@ export function marksInRadius(rec, context) {
    return `С вашими поправками в радиусе ${radius} учтено ${countLabel(n,{one:'заведение',few:'заведения',many:'заведений'})}`;
  }
  const names=Object.hasOwn(categories,context.business) && categories[context.business];
- if (!names || !['osm','cache'].includes(context.source) || context.legacy) return `Отметок в радиусе ${radius} — ${quantity}`;
+ if (!names || !['osm','cache'].includes(context.source) || context.legacy || (context.saved_at && typeof context.adjusted !== 'boolean')) return `Отметок в радиусе ${radius} — ${quantity}`;
  const [one,few,many,verb='отмечена']=names;
  const phrase=form==='one' ? verb : form==='few' ? 'отмечены' : 'отмечено';
  return `В радиусе ${radius} `+(n===0 ? 'в OSM нет отметок '+many : `${phrase} ${quantity} ${{one,few,many}[form]}`);

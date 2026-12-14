@@ -24,7 +24,8 @@ function syncComparisonGuide(){
   const count=state.comparison.size;
   panel.hidden=state.saved.length<2;
   panel.dataset.ready=String(count>=2);
-  document.getElementById('comparison-guide-open').textContent=count>=2 ? `Сравнить ${count} места`
+  const label=document.getElementById('comparison-guide-count') ?? document.getElementById('comparison-guide-open');
+  label.textContent=count>=2 ? `Сравнить ${count} места`
     : count===1 ? 'Выбрать ещё одно место' : state.saved.length===2 ? 'Сравнить эти два места' : 'Выбрать места для сравнения';
 }
 
