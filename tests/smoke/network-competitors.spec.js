@@ -1,3 +1,4 @@
+import { revealMapTools } from './calculation-journey.js';
 import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
@@ -31,7 +32,7 @@ test('сетевой вес сохраняется вместе с поправ�
     await expect(marker).toHaveCount(1);
     expect((await current(page)).grid.scores).not.toEqual(original.grid.scores);
   }
-  await page.locator('#corrections-toggle').tap();
+  await revealMapTools(page); await page.locator('#corrections-toggle').tap();
   await expect(page.locator('#correction-add')).toBeEnabled();
   await page.route('**/api/calculate', route => route.fulfill({
     status: 503, json: { message: 'Нет ответа для пересчёта' },

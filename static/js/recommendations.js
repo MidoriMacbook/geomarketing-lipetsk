@@ -1,4 +1,4 @@
-import { scoreText, placeDifference, placeCounts } from './result-format.js';
+import { scoreText, placeDifference, placeCounts, marksInRadius } from './result-format.js';
 import { state } from './state.js';
 import { isAlternative, recommendationLabel, alternativeExplanation } from './place-role.js';
 import { deliverySummary } from './data-delivery.js';
@@ -205,15 +205,13 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     if (alternative) rankLabel.setAttribute('aria-hidden', 'true');
     const counts = placeCounts(rec);
     toggle.append(rankLabel, node('span', 'mobile-rec-name', label),
-      score, node('span', 'mobile-rec-difference', `≈ ${counts.residents} · ${counts.competitors}`));
-    const weaker=!alternative&&Number.isFinite(rec.score)&&rec.score>=0&&Math.round(rec.score*100)<40;
-    if(weaker)toggle.append(node('span','place-strength','слабее лучшего'));
+      score, node('span', 'mobile-rec-difference', `≈ ${counts.residents} · ${marksInRadius(rec,data)}`));
     const reasons = node('section', 'mobile-reasons decision-reasons');
     reasons.hidden = alternative;
     if (!alternative) {
       const reasonList = node('ul');
       reasons.append(node('h3', '', 'Почему это место'), node('p', 'decision-headline',
-        weaker ? 'Заметно слабее лучшего места' : recommendationBrief(rec).demand), reasonList);
+        rec.rank===1 ? 'Лучшее в этом расчёте' : recommendationBrief(rec).demand), reasonList);
       for (const reason of decision.reasons.filter(text => !text.startsWith('≈ '))) reasonList.append(node('li', '', reason));
     }
     const heading = node('div', 'place-title'), select = button(label, 'place-select', () => selectPlace(rec.rank));
@@ -222,16 +220,21 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     const scoreGroup = node('span', 'score-group');
     scoreGroup.append(node('span', 'score', scoreText(rec.score)));
     heading.append(rankLabel.cloneNode(true), select, scoreGroup);
-    if(weaker)heading.append(node('span','place-strength','слабее лучшего'));
+    if (rec.rank===1 && data.data_reliability?.level==='low') {
+      const note='Мало данных о заведениях. Проверьте их на месте.';
+      heading.append(node('span','low-note',note));
+      toggle.append(node('span','low-note',note));
+    }
     const coordinate = node('p', 'coords', coords(rec));
     if (!index)coordinate.id = 'coords';
     const metrics = node('div', 'place-metrics'), people = node('div'), competition = node('div');
     people.append(node('strong', '', Number.isFinite(rec.residents_in_radius) ? '≈ ' + fmt(rec.residents_in_radius) : 'Оценка недоступна'),
       node('small', '', 'Жители в радиусе ' + fmt(rec.radius_m) + ' м'));
-    const confirmedOSMZero = rec.competitors_in_radius === 0 && data.source !== 'demo'
-      && !data.correction_context?.counts?.removed;
-    competition.append(node('strong', '', Number.isFinite(rec.competitors_in_radius) ? fmt(rec.competitors_in_radius) : 'Данные недоступны'),
-      node('small', '', confirmedOSMZero ? 'В OpenStreetMap нет отметок этой категории в радиусе' : 'Учтено конкурентов в радиусе'));
+    const marks=marksInRadius(rec,data);
+    competition.append(node('strong', '', Number.isFinite(rec.competitors_in_radius) ? fmt(rec.competitors_in_radius) : '—'),
+      node('small', '', rec.competitors_in_radius===0 || !Number.isFinite(rec.competitors_in_radius)
+        ? marks : data.correction_context?.counts?.added || data.correction_context?.counts?.removed
+          ? 'Заведений с поправками в радиусе' : 'Отметок в том же радиусе'));
     metrics.append(people, competition);
     const showOnMap = button('Показать на карте', 'button secondary mobile-show-place', () => {
       selectPlace(rec.rank, false);
@@ -240,7 +243,7 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
       if (map) { if(!map.hasAttribute('tabindex'))map.tabIndex=-1;map.focus({ preventScroll: true });$('map-card').scrollIntoView({ behavior: motionReduced() ? 'instant' : 'smooth', block: 'start' }); }
     });
     const brief = node('dl', 'recommendation-brief'), summary = recommendationBrief(rec);
-    for (const [key, label] of [['competition', 'Влияние конкурентов'], ['nearest', 'Ближайший конкурент'], ['check', 'Проверить на месте']]) {
+    for (const [key, label] of [['competition', 'Как заведения влияют на балл'], ['nearest', 'До ближайшей отметки']]) {
       const row = node('div');
       row.append(node('dt', '', label), node('dd', key === 'nearest' ? 'nearest' : '', summary[key]));
       brief.append(row);
@@ -286,14 +289,12 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     const briefDetails = node('details', 'mobile-rec-details');
     briefDetails.append(node('summary', '', 'Подробнее о месте'));
     const explanation = explanationBlock(rec,{compact:true});
-    const check = node('p','mobile-field-check',recommendationBrief(rec).check);
-    briefDetails.append(node('h3','','Проверить на месте'),check);
     const secondaryActions=node('div','mobile-save-secondary'),compare=button('Сравнить','compare-saved-link',openSavedComparison);compare.hidden=true;secondaryActions.append(compare);
     const savedId=`${data.analysis_id}:${rec.rank}`;if(state.saved.some(item=>item.id===savedId))card.dataset.savedFeedbackId=savedId;
     card.append(toggle, body);
     const comparisonText = alternative ? alternativeExplanation(rec, data.recommendations) : placeDifference(rec);
     const difference = node('p', 'place-difference', alternative && comparisonText
-      ? `Добавлено после отбора основных мест с отдельными допусками по расстоянию и охвату. ${comparisonText}` : comparisonText);
+      ? `Сначала выбираем основные места с разным охватом. У запасных мест охват может пересекаться сильнее, даже если балл выше. ${comparisonText}` : comparisonText);
     difference.hidden = !comparisonText;
     if (!alternative) difference.title='Доля общих жителей рассчитана от жителей в радиусе этого места.';
     const correctionDelta = node('p', 'correction-delta');
@@ -337,7 +338,7 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
   const ageNotice = $('result-data-age');
   const stale = Number.isFinite(deliveryDate) && Date.now() - deliveryDate * 1000 > 172800000;
   ageNotice.hidden = !stale && data.data_delivery?.status !== 'unavailable';
-  ageNotice.textContent = stale ? 'Выгрузке больше двух суток. Сверьте заведения перед выездом.'
+  ageNotice.textContent = stale ? `Данные от ${new Date(deliveryDate*1000).toLocaleDateString('ru-RU',{timeZone:'Europe/Moscow'})}. Выгрузке больше двух суток. Сверьте заведения перед выездом.`
     : 'Обновление недоступно. Показана последняя полная выгрузка.';
   $('source').textContent = quality.source + ' · ' + quality.freshness;
   const summary = `${state.openedScenarioId ? 'Сохранённый расчёт · ' : ''}${quality.source} · ${quality.freshness} · ${quality.completeness}`;

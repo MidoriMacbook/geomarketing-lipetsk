@@ -1,3 +1,4 @@
+import { revealMapTools } from './calculation-journey.js';
 import { requestDefaultCalculation } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
@@ -8,7 +9,7 @@ async function openPremises(page, baseURL, width = 375) {
   await page.goto('/');
   await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
-  await page.getByRole('button', { name: 'Проверить своё помещение' }).click();
+  await revealMapTools(page); await page.getByRole('button', { name: 'Проверить своё помещение' }).click();
   return page.locator('#premises');
 }
 
@@ -128,9 +129,9 @@ test('режимы карты, обычный пин и жест не созда
   await expect(page.locator('.map-inspection')).toBeVisible();
   await expect(page.locator('.premises-pin')).toHaveCount(0);
   await page.getByRole('button', { name: 'Закрыть выноску' }).click();
-  await page.locator('#corrections-toggle').click();
+  await revealMapTools(page); await page.locator('#corrections-toggle').click();
   await expect(map).not.toHaveClass(/is-picking-premises/);
-  await expect(panel).toContainText('Сейчас открыты «Уточнить конкурентов»');
+  await expect(panel).toContainText('Сейчас открыты «Изменить список заведений»');
   await page.locator('#correction-done').click();
   await panel.getByRole('button', { name: 'Выбрать на карте' }).click();
   await panel.getByRole('button', { name: 'Отмена' }).click();
@@ -184,7 +185,7 @@ test('смена веса, категории и поправок обновля
   await expect(panel.locator('#premises-context')).toContainText('вес сетей 0,5');
   await expect(panel.locator('.premises-position')).toHaveText(position);
 
-  await page.locator('#corrections-toggle').click();
+  await revealMapTools(page); await page.locator('#corrections-toggle').click();
   await expect(page.locator('#correction-add')).toBeEnabled();
   const map = page.locator('#map');
   await map.scrollIntoViewIfNeeded();

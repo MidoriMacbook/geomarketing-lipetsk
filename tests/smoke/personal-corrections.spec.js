@@ -1,3 +1,4 @@
+import { revealMapTools } from './calculation-journey.js';
 import { requestDefaultCalculation, openResultAction, tapFreeMapPoint } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -14,7 +15,7 @@ async function ready(page, baseURL, beforeToggle = () => {}) {
   await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await beforeToggle();
-  await page.locator('#corrections-toggle').tap();
+  await revealMapTools(page); await page.locator('#corrections-toggle').tap();
   await expect(page.locator('#correction-add')).toBeEnabled();
 }
 

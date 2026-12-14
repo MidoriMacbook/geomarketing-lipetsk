@@ -106,6 +106,7 @@ function renderRail(data){
   card.setAttribute('aria-label',`${label}, оценка ${scoreText(rec.score)}`);
   card.textContent = String(rec.rank);card.title=label;
   card.addEventListener('click',()=>{
+   if(inspection.firstElementChild?.dataset.rank===String(rec.rank)){expand(rec.rank);return;}
    selectPlace(rec.rank,false,true);
    document.dispatchEvent(new CustomEvent('gm:show-place',{detail:{rank:rec.rank}}));
   });rail.append(card);

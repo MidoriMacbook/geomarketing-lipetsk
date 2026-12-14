@@ -1,3 +1,4 @@
+import { revealMapTools } from './calculation-journey.js';
 import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
@@ -48,7 +49,7 @@ test('подготовка поправок сохраняет выдачу ис
   await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();
   const before = await current(page);
   expect(before.places).toHaveLength(2);
-  await page.locator('#corrections-toggle').click();
+  await revealMapTools(page); await page.locator('#corrections-toggle').click();
   await expect(page.locator('#correction-add')).toBeEnabled();
   expect(await current(page)).toEqual(before);
   await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();

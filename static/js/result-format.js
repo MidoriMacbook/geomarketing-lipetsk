@@ -1,6 +1,7 @@
 export const SCORE_NOTE = 'Баллы сравнивают точки только внутри этого расчёта.';
 const countPlural = new Intl.PluralRules('ru-RU');
 const countLabel = (value, units) => {
+  if (!Number.isFinite(value)) return 'Нет данных';
   const count = Math.round(value);
   return `${count.toLocaleString('ru-RU')} ${units[countPlural.select(count)] || units.many}`;
 };
@@ -43,4 +44,30 @@ export function qualityReasons(coded=[],extra=[],freshness) {
   const key=text.toLocaleLowerCase('ru').replace(/\s+/gu,' ').replace(/[.!;\s]+$/u,'');
   if(seen.has(key))return false;seen.add(key);return true;
  });
+}
+
+const categories = {
+ cafe:['кофейня','кофейни','кофеен'], pharmacy:['аптека','аптеки','аптек'],
+ grocery:['продуктовый магазин','продуктовых магазина','продуктовых магазинов','отмечен'],
+ bakery:['пекарня','пекарни','пекарен'], dentist:['стоматология','стоматологии','стоматологий'],
+ beauty:['салон красоты','салона красоты','салонов красоты','отмечен'],
+ fast_food:['точка быстрого питания','точки быстрого питания','точек быстрого питания'],
+ florist:['цветочный магазин','цветочных магазина','цветочных магазинов','отмечен'],
+ pet:['зоомагазин','зоомагазина','зоомагазинов','отмечен'], fitness:['фитнес-студия','фитнес-студии','фитнес-студий']
+};
+export function marksInRadius(rec, context) {
+ const n=rec.competitors_in_radius;
+ if (!Number.isSafeInteger(n) || n<0 || !(rec.radius_m>0)) return 'Нет данных об отметках';
+ const radius=rec.radius_m.toLocaleString('ru-RU')+' м';
+ const counts=context.correction_context?.counts;
+ const quantity=n.toLocaleString('ru-RU');
+ const form=countPlural.select(n);
+ if (context.adjusted || counts?.added || counts?.removed) {
+   return `С вашими поправками в радиусе ${radius} учтено ${countLabel(n,{one:'заведение',few:'заведения',many:'заведений'})}`;
+ }
+ const names=Object.hasOwn(categories,context.business) && categories[context.business];
+ if (!names || !['osm','cache'].includes(context.source) || context.legacy) return `Отметок в радиусе ${radius} — ${quantity}`;
+ const [one,few,many,verb='отмечена']=names;
+ const phrase=form==='one' ? verb : form==='few' ? 'отмечены' : 'отмечено';
+ return `В радиусе ${radius} `+(n===0 ? 'в OSM нет отметок '+many : `${phrase} ${quantity} ${{one,few,many}[form]}`);
 }

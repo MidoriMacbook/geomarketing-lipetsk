@@ -1,7 +1,7 @@
 import {state} from './state.js';
 import {node,button,fmt,distance,motionReduced} from './ui.js';
 import {createSaveFeedback,savePlace} from './saved-places.js';
-import {scoreText,placeCounts} from './result-format.js';
+import {scoreText,placeCounts,marksInRadius} from './result-format.js';
 import {dataReliabilityBlock} from './data-reliability.js';
 import {isAlternative,recommendationLabel,alternativeExplanation} from './place-role.js';
 
@@ -115,16 +115,11 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   const reading=node('div','map-inspection-reading');
   reading.append(node('span','map-inspection-place-label',recommendationLabel(rec)),score);box.append(reading);
   const summary=node('p','map-inspection-mobile-summary');
-  const {residents,competitors}=placeCounts(rec);
-  const verifiedZero = rec.competitors_in_radius === 0 && data?.source !== 'demo'
-    && !data?.correction_context?.counts?.removed;
-  const competition = verifiedZero ? 'В OpenStreetMap нет отметок этой категории'
-    : Number.isFinite(rec.competitors_in_radius) ? competitors + ' учтено' : 'Данные о конкурентах недоступны';
+  const {residents}=placeCounts(rec);
   const people = Number.isFinite(rec.residents_in_radius) ? '≈ ' + residents : 'Оценка жителей недоступна';
-  summary.textContent = 'В ' + fmt(rec.radius_m) + ' м: ' + people + ' · ' + competition;
+  summary.textContent = people + ' · ' + marksInRadius(rec,data);
   box.append(summary,node('p','map-inspection-desktop-facts', summary.textContent),
    node('p','map-inspection-desktop-facts',`Ближайший конкурент: ${distance(rec.nearest_competitor_m)}`));
-  if(!isAlternative(rec)&&Math.round(rec.score*100)<40)reading.append(node('span','map-inspection-weak','слабое место'));
  }
  function saveAction(box,rec,label,showDetails){
   const actions=node('div','map-inspection-actions');
@@ -177,7 +172,9 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   if (!data?.recommendations.includes(rec)) return;
   close();opener=trigger;const box=card(`${recommendationLabel(rec)} · оценка`);facts(box,rec);
   if (isAlternative(rec)) box.dataset.placeRole = 'alternative';
-  box.append(dataReliabilityBlock(data,{compact:true}));
+  if(rec.rank===1)box.append(node('p','best-label','Лучшее в этом расчёте'));
+  if(data.data_reliability?.level==='low')box.append(node('p','low-note','Низкая полнота. Мало данных о заведениях. Проверьте их на месте.'));
+  else box.append(dataReliabilityBlock(data,{compact:true}));
   saveAction(box,rec,'Сохранить',()=>{
    if (!box.isConnected || !data?.recommendations.includes(rec)) return;
    close();document.dispatchEvent(new CustomEvent('gm:place-details',{detail:{rank:rec.rank}}));

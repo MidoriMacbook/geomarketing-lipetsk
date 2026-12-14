@@ -1,4 +1,4 @@
-import { scoreText } from './result-format.js';
+import { scoreText, marksInRadius, placeCounts } from './result-format.js';
 import { isPremises, manualPlaceId, placeLabel } from './map-analysis.js';
 import { isAlternative, recommendationLabel, validPlaceRole } from './place-role.js';
 import { state } from './state.js';
@@ -153,6 +153,7 @@ export async function savePlace(rec, {compare=false, feedback=null}={}) {
     id,
     analysis_id: state.current.analysis_id,
     business: state.current.business,
+    adjusted: Boolean(state.current.correction_context?.counts?.added || state.current.correction_context?.counts?.removed),
     business_name: state.current.business_name,
     district: state.current.district,
     district_name: state.current.district_name,
@@ -234,7 +235,8 @@ export function renderSaved() {
     card.dataset.testid = 'saved-card';
     card.dataset.savedId = item.id;
     card.append(node('h3', '', `${item.business_name} · ${placeLabel(rec)}`), node('p', '', item.district_name));
-    card.append(node('p', 'saved-stats', `≈ ${fmt(rec.residents_in_radius)} жителей · ${fmt(rec.competitors_in_radius)} конкурентов в ${fmt(rec.radius_m)} м`));
+    const marks=marksInRadius(rec,{...item,legacy:typeof item.adjusted!=='boolean'});
+    card.append(node('p', 'saved-stats', `≈ ${placeCounts(rec).residents} · ${marks}`));
     if (isPremises(rec) && rec.premises.partial_residents) card.append(node('p', 'hint', 'Часть радиуса выходит за границу выборки домов.'));
     card.append(node('p','saved-score',`${scoreText(rec.score)} — только внутри своего расчёта`));
     const metadata=node('details','saved-metadata');

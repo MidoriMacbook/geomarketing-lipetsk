@@ -19,7 +19,7 @@ test('decision prioritises observed competition, residents and centre facts with
  assert.equal(typeof recommendationDecision,'function','Нет краткого объяснения решения');
  const value=recommendationDecision(recommendation({competitors_in_radius:0}));
  assert.equal(value.headline,'Спрос выше среди точек расчёта; нет учтённых конкурентов');
- assert.deepEqual(value.reasons,['≈ 1 200 жителей в радиусе','Центр спроса в 40 м']);
+ assert.deepEqual(value.reasons,['≈ 1 200 жителей в радиусе','Центр скопления жителей в 40 м']);
 });
 test('decision does not invent assessed demand for old or damaged enrichment',()=>{
  for(const value of [undefined,explanation({metrics:{houses_in_radius:-1}})]){
@@ -34,7 +34,7 @@ test('decision does not invent assessed demand for old or damaged enrichment',()
 test('decision keeps priorities and does not classify missing facts or invent low competition',()=>{
  assert.equal(recommendationDecision(recommendation({competitors_in_radius:1})).headline,'Учтено конкурентов в радиусе: 1');
  const rec=recommendation({competitors_in_radius:NaN,residents_in_radius:null});
- assert.deepEqual(recommendationDecision(rec),{headline:'Центр спроса в 40 м',reasons:['Плотность домов: 60 на км²']});
+ assert.deepEqual(recommendationDecision(rec),{headline:'Центр скопления жителей в 40 м',reasons:['Плотность домов: 60 на км²']});
  assert.deepEqual(recommendationDecision({competitors_in_radius:0}),{headline:'Нет учтённых конкурентов в радиусе',reasons:[]});
  assert.deepEqual(recommendationDecision({residents_in_radius:0}),{headline:'≈ 0 жителей в радиусе',reasons:[]});
  const value=recommendationDecision(recommendation({explanation:explanation({demand_level:'lower'}),competitors_in_radius:0}));

@@ -1,6 +1,6 @@
 import { isPremises, placeLabel, projectPoint } from './map-analysis.js';
 import { isAlternative } from './place-role.js';
-import { scoreText, scoreValue } from './result-format.js';
+import { scoreText, scoreValue, marksInRadius } from './result-format.js';
 import { state } from './state.js';
 import { $, fmt, coords, distance, LIMITATIONS, node, dateText, sourceText, dataDate } from './ui.js';
 import { comparisonRows } from './saved-places.js';
@@ -133,7 +133,7 @@ export function reportPlace(rec, context, { includeContext = true } = {}) {
   const block = node('article', 'report-place');
   block.append(
     node('h3', '', includeContext ? `${context.business_name} · ${placeLabel(rec)} · ${context.district_name}` : placeLabel(rec)),
-    node('p', '', `Координаты: ${coords(rec)}. Жителей в радиусе ${fmt(rec.radius_m)} м: ≈ ${fmt(rec.residents_in_radius)}. Конкурентов в радиусе: ${fmt(rec.competitors_in_radius)}. Ближайший конкурент: ${distance(rec.nearest_competitor_m)}.`),
+    node('p', '', `Координаты: ${coords(rec)}. Жителей в радиусе ${fmt(rec.radius_m)} м: ≈ ${fmt(rec.residents_in_radius)}. ${marksInRadius(rec,context)}. До ближайшей отметки: ${distance(rec.nearest_competitor_m)}.`),
     node('p', '', `Относительная оценка внутри расчёта: ${scoreText(rec.score)}.${includeContext ? ` Радиус модели: ${context.parameters.radius_m} м; коэффициент конкуренции: ${context.parameters.alpha.toLocaleString('ru-RU')}. ID расчёта: ${context.analysis_id}.` : ''}`)
   );
   if (includeContext) {

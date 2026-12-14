@@ -151,14 +151,14 @@
   </section>
   <div class="analysis-context-row" hidden><span class="eyebrow">Область в цифрах</span><p id="analysis-context">Выберите район и категорию бизнеса</p></div>
   <section class="kpis" aria-label="Данные выбранной области" hidden><div class="kpi-card"><span>Жителей в области</span><strong id="kpi-residents">—</strong><small>Оценка по жилым домам</small></div><div class="kpi-card"><span>Учтено домов</span><strong id="kpi-houses">—</strong><small>Объекты OpenStreetMap</small></div><div class="kpi-card"><span>Конкурентов</span><strong id="kpi-competitors">—</strong><small>Учтено в расчёте, включая окрестности</small><small id="kpi-business">Для выбранной категории</small></div><div class="kpi-card"><span>Мест для проверки</span><strong id="kpi-places">—</strong><small>До трёх рекомендаций</small></div></section>
-  <details id="area-details" class="mobile-only" hidden><summary>Детали области</summary><div class="area-details-grid"></div></details>
+  <details id="area-details" class="mobile-only" hidden><summary>Детали района</summary><div class="area-details-grid"></div></details>
   <div id="workspace" class="workspace">
-    <div id="mobile-settings-bar" class="mobile-only"><button id="mobile-settings-open" type="button" aria-haspopup="dialog" aria-controls="mobile-settings-dialog" aria-expanded="false"><span class="mobile-settings-label">Настроить анализ</span><span id="mobile-settings-selection">Область и тип бизнеса</span><span id="mobile-settings-state">Настройте параметры</span></button></div>
+    <div id="mobile-settings-bar" class="mobile-only"><button id="mobile-settings-open" type="button" aria-haspopup="dialog" aria-controls="mobile-settings-dialog" aria-expanded="false"><span class="mobile-settings-label">Выбрать район и бизнес</span><span id="mobile-settings-selection">Область и тип бизнеса</span><span id="mobile-settings-state">Настройте параметры</span></button></div>
     <aside id="settings" class="card settings" aria-labelledby="settings-title"><div class="section-heading"><span class="step">01</span><h2 id="settings-title" tabindex="-1">Настройки анализа</h2></div>
       <div id="catalog-status" role="status" class="notice">Загружаем районы и категории… <button id="retry-catalog" type="button" class="linkbtn" hidden>Повторить</button></div>
-      <section class="settings-group" aria-labelledby="area-group-title"><label id="area-group-title" class="field-label" for="district">Область поиска</label><select id="district" disabled aria-describedby="area-hint"><option>Загрузка районов…</option></select><p class="hint" id="area-hint">Готовые области — круги поиска вокруг жилой застройки, а не административные границы. Можно выбрать свою область на карте.</p>
+      <section class="settings-group" aria-labelledby="area-group-title"><label id="area-group-title" class="field-label" for="district">Район поиска</label><select id="district" disabled aria-describedby="area-hint"><option>Загрузка районов…</option></select><p class="hint" id="area-hint">Готовые области — круги поиска вокруг жилой застройки, а не административные границы. Можно выбрать свою область на карте.</p>
       <div id="custom-box" class="custom-box" hidden><label class="field-label" for="radius">Радиус области</label><select id="radius"><option value="700">700 м</option><option value="1000" selected>1 000 м</option><option value="1500">1 500 м</option></select><p class="hint" id="custom-hint">Кликните по карте, чтобы выбрать центр области.</p><button id="mobile-custom-map" class="button secondary mobile-only" type="button">Выбрать центр на карте</button></div>
-      </section><section class="settings-group" aria-labelledby="business-group-title"><label id="business-group-title" class="field-label" for="business">Тип бизнеса</label><select id="business" data-testid="business-select" disabled><option>Загрузка категорий…</option></select></section>
+      </section><section class="settings-group" aria-labelledby="business-group-title"><label id="business-group-title" class="field-label" for="business">Вид бизнеса</label><select id="business" data-testid="business-select" disabled><option>Загрузка категорий…</option></select></section>
       <button class="button primary" id="run" disabled type="button">Найти места</button><p class="hint timing" id="loading-hint" role="status" hidden>Готовим расчёт…</p><div id="error" class="notice error" role="alert" hidden></div>
       <details id="display-options" class="settings-group display-group" aria-labelledby="display-group-title" data-workspace-disclosure><summary id="display-options-summary"><h3 id="display-group-title" class="group-heading">Настройки карты</h3></summary><div class="workspace-disclosure-body"><div class="workspace-disclosure-content">
       <div class="threshold"><label for="thr">Показывать зоны с баллом от <output id="thr-out" for="thr">90</output></label><input type="range" id="thr" min="70" max="99" value="90"></div>
@@ -167,7 +167,7 @@
     </aside>
     <section id="map-card" class="card map-card" aria-labelledby="map-title"><div class="map-heading">
       <details class="map-tools"><summary>Ещё</summary><div class="tools-list"></div></details>
-      <div><h2 id="map-title">Карта</h2><p id="map-context">Выберите область для анализа</p></div><div class="map-heading-actions"><button id="premises-open" class="button secondary" type="button" aria-expanded="false" aria-controls="premises">Проверить своё помещение</button><button id="corrections-toggle" class="button secondary" type="button" aria-expanded="false" aria-controls="corrections-panel" disabled>Уточнить конкурентов</button></div>
+      <div><h2 id="map-title">Карта</h2><p id="map-context">Выберите область для анализа</p></div><div class="map-heading-actions"><button id="premises-open" class="button secondary" type="button" aria-expanded="false" aria-controls="premises">Проверить своё помещение</button><button id="corrections-toggle" class="button secondary" type="button" aria-expanded="false" aria-controls="corrections-panel" disabled>Изменить список заведений</button></div>
 <span class="map-badge"><i aria-hidden="true"></i> OpenStreetMap</span><div id="trust-status" class="trust-status" role="status"><button id="trust-summary" type="button" aria-haspopup="dialog" aria-controls="source-dialog">Данные OpenStreetMap</button></div></div><div class="analysis-bar"><span class="status-dot" aria-hidden="true"></span><p id="analysis-status" role="status" aria-live="polite">Город на карте. Следующий шаг — выбрать область.</p><button id="retry-analysis" type="button" class="linkbtn" hidden>Повторить расчёт</button></div><div id="analysis-progress" hidden><md-linear-progress indeterminate aria-label="Выполняется анализ"></md-linear-progress><div class="progress-fallback" role="progressbar" aria-label="Расчёт выполняется"></div></div>
 <section id="network-panel" class="network-panel" aria-label="Сетевые конкуренты" hidden>
   <div class="network-description">
@@ -184,7 +184,7 @@
     </select>
   </div>
 </section>
-<div id="corrections-panel" class="corrections-panel" tabindex="-1" role="region" aria-label="Уточнить конкурентов" hidden>
+<div id="corrections-panel" class="corrections-panel" tabindex="-1" role="region" aria-label="Изменить список заведений" hidden>
   <div id="corrections-controls" hidden>
     <div class="correction-mode" role="group" aria-label="Действие на карте">
       <button id="correction-add" class="button secondary" type="button" aria-pressed="false">Добавить конкурента</button>
@@ -276,14 +276,14 @@
         <button id="refresh-data" class="button secondary" type="button" aria-describedby="refresh-status"><span id="refresh-label">Обновить данные и пересчитать</span></button>
         <p id="refresh-status" class="refresh-status" role="status" aria-live="polite" hidden></p>
         <div id="result-audit"></div>
-        <button id="data-corrections" class="button secondary" type="button">Уточнить конкурентов</button>
+        <button id="data-corrections" class="button secondary" type="button">Изменить список заведений</button>
       </details>
     </div>
   </details>
 </section>
 <footer class="page-footer"><span>ГеоМаркетинг Липецк</span></footer>
 </main>
-<dialog id="mobile-settings-dialog" class="mobile-only" aria-labelledby="mobile-settings-title"><div class="mobile-sheet-heading"><h2 id="mobile-settings-title">Настроить анализ</h2><button id="mobile-settings-close" class="icon-button" type="button" aria-label="Закрыть настройки">×</button></div><div id="mobile-settings-content" class="mobile-sheet-content"></div></dialog>
+<dialog id="mobile-settings-dialog" class="mobile-only" aria-labelledby="mobile-settings-title"><div class="mobile-sheet-heading"><h2 id="mobile-settings-title">Выбрать район и бизнес</h2><button id="mobile-settings-close" class="icon-button" type="button" aria-label="Закрыть настройки">×</button></div><div id="mobile-settings-content" class="mobile-sheet-content"></div></dialog>
 <dialog id="model-dialog" aria-labelledby="model-title"><div class="dialog-heading"><h2 id="model-title">Подробная методика</h2><button class="icon-button" id="close-model" type="button" aria-label="Закрыть объяснение">×</button></div>
 <p>Число жителей оцениваем по квартирам либо площади и этажности домов. Вклад жителей падает с расстоянием. Близкие конкуренты снижают балл с учётом радиуса доступности и коэффициента выбранной категории.</p>
 <p>Взвешенный алгоритм K-средних выделяет до трёх скоплений жителей. Точки сетки относятся к ближайшим центроидам. Основные места отбираются по баллу, расстоянию и доле общих жителей в охвате. Для запасных мест действуют отдельные допуски. Общих жителей считаем по учтённым домам.</p>

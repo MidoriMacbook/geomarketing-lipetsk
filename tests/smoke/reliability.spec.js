@@ -84,11 +84,12 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
     await showMap(page);
     const sheet = page.locator('#recommendations');
     if (width <= 600) await sheet.locator('.sheet-handle').tap();
-    const summary = sheet.locator('.data-reliability');
+    const summary = sheet.locator('#calculation-reliability');
+    if(width<=600)await summary.locator('summary').tap();
     const expected = width === 320 ? `Надёжность данных: низкая. ${incomplete.reason}` : fewObjectsText;
-    await expect(summary).toHaveText(`${expected}Уточнить конкурентов`);
+    await expect(summary).toHaveText(`${expected}Изменить список заведений`);
     if (width === 1440) await expect(page.locator('#data-warning')).toHaveText('Выгрузка OpenStreetMap старше 7 дней.');
-    const summaryAction = summary.getByRole('button', { name: 'Уточнить конкурентов' });
+    const summaryAction = summary.getByRole('button', { name: 'Изменить список заведений' });
     await expect(summaryAction).toBeEnabled();
     const summaryBox = await summaryAction.boundingBox();
     expect(summaryBox.height).toBeGreaterThanOrEqual(44);
@@ -98,7 +99,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
     const pin = page.locator('#map .leaflet-marker-icon[aria-label^="Место 2, оценка"]');
     await pin.tap();
     const popup = page.getByRole('region', { name: 'Место 2 · оценка' });
-    await expect(popup.locator(':scope > .data-reliability > p')).toHaveText('Надёжность данных: низкая.');
+    await expect(popup.locator('.low-note')).toContainText('Проверьте их на месте');
     const popupInfo = popup.getByRole('button', { name: 'Пояснение оценки и данных' });
     const popupReason = popup.locator('.map-inspection-context .data-reliability > p');
     await expect(popupReason).toBeHidden();
@@ -107,8 +108,8 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
       await expect(sheet).toHaveAttribute('data-snap', 'peek');
       await expect.poll(async () => {
         const box = await popup.boundingBox();
-        const bottom = (await sheet.boundingBox()).y;
-        return box.y >= 0 && box.y + box.height <= bottom;
+        const top = (await sheet.boundingBox()).y;
+        return box.y >= top && box.y + box.height <= height+1;
       }).toBe(true);
       if (width > 320) {
         await expect.poll(() => popup.evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true);
@@ -124,12 +125,12 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
       before = await view(page);
       await summaryAction.tap();
     } else {
-      if (width <= 600) await expect(page.locator('.map-inspection-docked')).toBeVisible();
+      if (width <= 600) await expect(page.locator('.sheet-inspection')).toBeVisible();
       else await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       await popupInfo.tap();
       await expect(popupReason).toBeVisible();
       await expect(popupReason).toHaveText(expected);
-      const popupAction = popup.getByRole('button', { name: 'Уточнить конкурентов' });
+      const popupAction = popup.getByRole('button', { name: 'Изменить список заведений' });
       await popupAction.scrollIntoViewIfNeeded();
       before = await view(page);
       expect((await popupAction.boundingBox()).height).toBeGreaterThanOrEqual(44);
@@ -153,8 +154,8 @@ test('средняя и высокая оценки и отсутствующи�
     { level: null, code: 'incomplete_metrics', reason: 'Не удалось оценить плотность продуктовых магазинов.' },
   ];
   await prepare(page, baseURL, examples[0]);
-  const summary = page.locator('#calculation-reliability > p');
-  await expect(summary).toHaveText(`Надёжность данных: средняя. ${examples[0].reason}`);
+  const summary = page.locator('#calculation-reliability .reliability-details');
+  await expect(summary).toContainText(`Надёжность данных: средняя. ${examples[0].reason}`);
   for (const [index, label] of [[1, 'высокая'], [2, 'нет сведений']]) {
     await page.route(/\/api\/calculate(?:\?|$)/, async route => {
       const response = await route.fetch();
@@ -163,7 +164,7 @@ test('средняя и высокая оценки и отсутствующи�
       await route.fulfill({ response, json: data });
     }, { times: 1 });
     await page.locator('#run').click();
-    await expect(summary).toHaveText(`Надёжность данных: ${label}. ${examples[index].reason}`);
+    await expect(summary).toContainText(`Надёжность данных: ${label}. ${examples[index].reason}`);
   }
 });
 
@@ -172,7 +173,8 @@ test('поправка пересчитывает место, сохраняя �
   await prepare(page, baseURL, fewObjects);
   await showMap(page);
   await page.locator('.sheet-handle').tap();
-  await page.locator('#recommendations .data-reliability button').tap();
+  await page.locator('#calculation-reliability summary').tap();
+  await page.locator('#calculation-reliability button').tap();
   await expect(page.locator('#correction-add')).toBeEnabled();
   await showMap(page);
   const [response] = await Promise.all([
@@ -185,7 +187,7 @@ test('поправка пересчитывает место, сохраняя �
   await page.locator('#correction-done').tap();
   await showMap(page);
   await page.locator('.sheet-handle').tap();
-  await expect(page.locator('#recommendations .data-reliability > p')).toHaveText(fewObjectsText);
+  await expect(page.locator('#calculation-reliability .reliability-details')).toContainText(fewObjectsText);
 });
 
 test('старое исследование открывается без сведений о полноте и сохраняет архив', async ({ page, baseURL }) => {
@@ -211,13 +213,13 @@ test('старое исследование открывается без све
   const notice = page.locator('#scenario-snapshot-notice');
   await expect(notice).toBeVisible();
   const openedNotice = await notice.textContent();
-  const summary = page.locator('#recommendations .data-reliability');
-  await expect(summary.locator('p')).toHaveText('Надёжность данных: нет сведений.');
-  await summary.getByRole('button', { name: 'Уточнить конкурентов' }).click();
+  const summary = page.locator('#calculation-reliability');
+  await expect(summary.locator('summary')).toHaveText('Надёжность данных: нет сведений.');
+  await summary.getByRole('button', { name: 'Изменить список заведений' }).click();
   await expect(page.locator('#correction-add')).toBeEnabled();
   await expect(notice).toBeVisible();
   await expect(notice).toHaveText(openedNotice);
-  await expect(summary.locator('p')).toHaveText('Надёжность данных: нет сведений.');
+  await expect(summary.locator('summary')).toHaveText('Надёжность данных: нет сведений.');
   expect(await page.evaluate(() => localStorage.getItem('geomarketing.scenarios.v1'))).toBe(archive);
 });
 
@@ -236,11 +238,12 @@ for (const [change, options] of [
     });
     const original = await current();
     const before = await view(page);
-    await page.locator('#calculation-reliability').getByRole('button', { name: 'Уточнить конкурентов' }).click();
+    if(await page.locator('#calculation-reliability details:not([open])').count())await page.locator('#calculation-reliability summary').click();
+    await page.locator('#calculation-reliability').getByRole('button', { name: 'Изменить список заведений' }).click();
     await expect(page.locator('#correction-status')).toContainText('Проверьте обновления данных');
     await expect(page.locator('#correction-retry')).toBeEnabled();
     expect(await current()).toEqual(original);
     await expectSameView(page, before);
-    await expect(page.locator('#calculation-reliability > p')).toHaveText(fewObjectsText);
+    await expect(page.locator('#calculation-reliability .reliability-details')).toContainText(fewObjectsText);
   });
 }

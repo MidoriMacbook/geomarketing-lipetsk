@@ -131,7 +131,7 @@ export function initMobileWorkspace() {
    settings.classList.remove('inline-settings');
    summaryHome.after(context,kpis,area);
    barHome.after(bar);home.after(settings);settings.after(map);
-   kpis.append(cards.residents,cards.houses,cards.competitors,cards.places);
+   kpis.append(cards.residents,cards.competitors);secondary.append(cards.houses,cards.places);
    runHome.after(byId('run'),byId('loading-hint'),byId('error'));
    for(const item of sections){item.marker.after(item.section);item.details.remove();}
    if(dialog.contains(document.activeElement))byId('settings-title').focus({preventScroll:true});

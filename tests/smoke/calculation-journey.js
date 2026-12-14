@@ -31,3 +31,8 @@ export async function tapFreeMapPoint(page, x = .72, y = .51) {
   if (!position) throw new Error('В видимой части карты нет свободной точки');
   await map.tap({ position });
 }
+
+export async function revealMapTools(page) {
+ const tools=page.locator('.map-tools');
+ if (await tools.isVisible() && await tools.getAttribute('open')===null) await tools.locator(':scope > summary').click();
+}

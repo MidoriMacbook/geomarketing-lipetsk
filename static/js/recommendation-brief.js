@@ -37,7 +37,7 @@ export function recommendationDecision(rec) {
     ? !isAlternative(rec) && explanation?.demand_level==='higher'?'Спрос выше среди точек расчёта; нет учтённых конкурентов':'Нет учтённых конкурентов в радиусе'
     :`Учтено конкурентов в радиусе: ${format(count)}`);
   if(Number.isFinite(rec?.residents_in_radius)&&rec.residents_in_radius>=0)facts.push(`≈ ${format(rec.residents_in_radius)} жителей в радиусе`);
-  if(Number.isFinite(metrics?.nearest_demand_center_m)&&metrics.nearest_demand_center_m>=0)facts.push(`Центр спроса в ${format(metrics.nearest_demand_center_m)} м`);
+  if(Number.isFinite(metrics?.nearest_demand_center_m)&&metrics.nearest_demand_center_m>=0)facts.push(`Центр скопления жителей в ${format(metrics.nearest_demand_center_m)} м`);
   if(Number.isFinite(metrics?.houses_per_km2)&&metrics.houses_per_km2>=0)facts.push(`Плотность домов: ${format(metrics.houses_per_km2)} на км²`);
   return {headline:facts[0]||'Причина не определена по доступным данным',reasons:facts.slice(1,3)};
 }

@@ -200,7 +200,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     const data = snapshot || view?.data || state.current;
     const calculating = phase === 'calculating' || phase === 'refreshing';
     title.textContent = point ? 'Ваше помещение' : 'Укажите помещение';
-    pick.textContent = point ? 'Переставить пин на карте' : 'Выбрать на карте';
+    pick.textContent = point ? 'Переместить точку' : 'Выбрать на карте';
     methods.hidden = !current || correctionMode() || compare;
     settings.hidden = current || calculating || Boolean(snapshot);
     retry.hidden = phase !== 'error' || state.activeRequest !== null || Boolean(snapshot);
@@ -272,7 +272,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
   }
   settings.addEventListener('click', onSettings);
   launch.addEventListener('click', () => {
-    if (correctionMode()) status.textContent = 'Нажмите «Готово» в разделе «Уточнить конкурентов», чтобы выбрать помещение.';
+    if (correctionMode()) status.textContent = 'Нажмите «Готово» в разделе «Изменить список заведений», чтобы выбрать помещение.';
     if (point && !snapshot && canUse() && view?.data !== state.current) view = liveView(state.current);
     render();
     showPanel();
@@ -359,7 +359,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     correctionChanged(active) {
       if (panel.hidden) return;
       if (active) setPicking(false);
-      status.textContent = active ? 'Сейчас открыты «Уточнить конкурентов».' : '';
+      status.textContent = active ? 'Сейчас открыты «Изменить список заведений».' : '';
       render();
     },
   };
