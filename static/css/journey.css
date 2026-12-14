@@ -103,3 +103,23 @@
  .recommendation .place-metrics {min-height:110px;}
  .recommendation .place-actions {margin-top:auto;}
 }
+
+#comparison-guide:not([hidden]) {display:block;margin-block:4px;padding-block:0;}
+#comparison-guide-open {width:100%;min-height:44px;}
+.saved-card-actions label {min-height:44px;padding:8px 12px;border-radius:var(--radius-control);gap:8px;}
+#saved-compare {margin-block:12px;}
+#comparison-differences p {margin:8px 0;}
+#comparison .comparison-transposed {table-layout:fixed;width:100%;min-width:0;}
+#comparison .comparison-transposed thead th {position:sticky;top:var(--header-offset,90px);background:var(--panel-fill);z-index:2;white-space:normal;}
+#comparison .comparison-transposed td {overflow-wrap:anywhere;white-space:normal;}
+@media (max-width:600px) {
+ #saved-section .saved-heading>div:first-child {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+ #saved-section .saved-heading,#saved-section .saved-export {display:flex;flex-flow:row wrap;gap:4px 8px;align-items:center;margin-bottom:8px;padding:0;}
+ #saved-section .saved-export {width:100%;justify-content:space-between;}
+ #saved-section #export-csv {width:auto;min-height:44px;font-size:.8125rem;padding:4px 8px;}
+ #saved-export-hint {margin:0;font-size:.75rem;max-width:9em;}
+ #saved-section .saved-card {padding:12px;gap:4px;}
+ #saved-section .saved-card p {margin:4px 0;}
+ #saved-section .saved-card-actions {gap:4px;flex-wrap:wrap;}
+ #comparison .comparison-transposed :is(th,td) {padding:8px 4px;overflow-wrap:anywhere;white-space:normal;}
+}

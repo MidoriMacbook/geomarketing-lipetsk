@@ -70,7 +70,7 @@ test('запасная роль объясняется отбором при б�
   const alternative = cards.filter({ has: page.getByText('Запасное место № 3', { exact: true }) });
   await expect(alternative.locator('.score')).toHaveText('100 из 100');
   await expect(cards.nth(1).locator('.score')).not.toHaveText('100 из 100');
-  await expect(alternative.locator('.place-difference')).toContainText('Добавлено после отбора основных мест с отдельными допусками по расстоянию и охвату.');
+  await expect(alternative.locator('.place-difference')).toContainText('Сначала выбираем основные места с разным охватом.');
   await expect(alternative.locator('.place-difference')).toContainText('640 м.');
   await expect(alternative.locator('.place-difference')).toContainText('25 % от числа жителей в меньшем охвате');
 });
@@ -174,14 +174,49 @@ for (const width of [375, 1440]) {
     await expect(comparison).toBeVisible();
     await expect(comparison.getByText('Запасное место № 2', { exact: width < 600 })).toBeVisible();
     await expect(comparison.getByText('Вариант 2', { exact: true })).toHaveCount(0);
-    const weight = comparison.getByRole('row', { name: /^Вес сетей/ });
-    if (width < 600) {
-      await expect(weight.getByRole('cell')).toHaveText(['—', '0,5', '0']);
-    } else {
-      await expect(comparison.getByText('Вес сетей 0,5', { exact: true })).toBeVisible();
-      await expect(comparison.getByText('Вес сетей 0', { exact: true })).toBeVisible();
-    }
+    const weight = comparison.getByRole('row', { name: /^Учёт сетей/ });
+    await expect(weight.getByRole('cell')).toHaveText(['—','С половинным весом','Исключены из оценки']);
+    await expect(comparison.getByText('Балл из 100')).toHaveCount(0);
     await expect(comparison).toContainText('Конкуренты — число меток в радиусе. Вес сетей меняет их вклад в балл.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
+
+test.describe('Одна карточка для выбранного места',()=>{
+  test.use({isMobile:true,hasTouch:true,viewport:{width:375,height:667}});
+  for(const [first,last] of [[1,3],[3,1]])test(`Пин ${first} → список → ${last} → сравнение и возврат`,async({page,baseURL})=>{
+    await fixture(page,baseURL,2,[comparisons[0]],.56);
+    const sheet=page.locator('#recommendations');
+    await expect(sheet).toHaveAttribute('data-sheet-active','true');
+    const pin=rank=>page.locator('#map .recommendation-pin').filter({hasText:new RegExp('^'+rank+'$')});
+    await pin(first).tap();
+    const box=sheet.locator('.map-inspection');
+    await box.getByRole('button',{name:'Сохранить',exact:true}).tap();
+    await expect(box.getByRole('status')).toHaveText('Место сохранено');
+    await sheet.locator('.sheet-handle').tap();
+    const card=sheet.locator('article[data-rank="'+last+'"]');
+    const toggle=card.locator('.mobile-rec-toggle');
+    await toggle.tap();
+    if(await toggle.getAttribute('aria-expanded')==='false')await toggle.tap();
+    await card.getByTestId('save-place').tap();
+    const inputs=page.getByTestId('compare-place');
+    await expect(inputs).toHaveCount(2);
+    for(const input of await inputs.all())await expect(input).not.toBeChecked();
+    await page.locator('#comparison-guide-open').tap();
+    for(const input of await inputs.all())await expect(input).toBeChecked();
+    await page.locator('#comparison-map-link').tap();
+    const data=await page.evaluate(async()=> (await import('/static/js/state.js')).state.current);
+    const chosen=data.recommendations.find(r=>r.rank===last);
+    await expect(pin(last)).toHaveClass(/is-selected/);
+    await expect(page.locator('#map .map-inspection')).toHaveCount(0);
+    await expect(box).toHaveAttribute('data-analysis-id',data.analysis_id);
+    await expect(box).toHaveAttribute('data-point',[chosen.lat,chosen.lng].join(','));
+    await expect(box.locator('.map-inspection-score')).toContainText(Math.round(chosen.score*100)+' из 100');
+    await expect(box.locator('.map-inspection-mobile-summary')).toContainText(chosen.residents_in_radius.toLocaleString('ru-RU'));
+    await expect(box.locator('.map-inspection-save')).toBeDisabled();
+    await expect(box.locator('.map-inspection-place-label')).toContainText(last===3?'Запасное место № 3':'Место 1');
+    await box.getByRole('button',{name:'О месте'}).tap();
+    await expect(card).toHaveClass(/selected/);
+    await expect(card.locator('.mobile-rec-toggle')).toBeInViewport();
+  });
+});

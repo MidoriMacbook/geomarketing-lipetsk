@@ -142,7 +142,7 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
     if (width <= 600) await expect(sheet).toHaveAttribute('data-snap', 'peek');
     await expectSameView(page, before);
     await page.locator('#correction-done').tap();
-    await expect(page.locator('#corrections-toggle')).toBeFocused();
+    await expect(page.locator(width<=600 ? '.map-tools > summary' : '#corrections-toggle')).toBeFocused();
     await expectSameView(page, before);
   });
 }

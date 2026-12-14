@@ -127,7 +127,7 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   const save=button(label,'button primary map-inspection-save',async()=>{
    if (!data?.recommendations.includes(rec)) return;
    save.disabled=true;
-   const result=await savePlace(rec,{compare:true,feedback});
+   const result=await savePlace(rec,{feedback});
    if(!box.isConnected)return;
    save.disabled=false;
    if(result?.success&&result.saved){

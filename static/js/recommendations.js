@@ -9,7 +9,7 @@ import { updateReportAvailability } from './report.js';
 import { qualityBlock, qualitySummary, explanationBlock } from './data-quality.js';
 import { dataReliabilityBlock } from './data-reliability.js';
 import { recommendationBrief, recommendationDecision } from './recommendation-brief.js';
-import { offerSavedComparison, openSavedComparison } from './comparison-guide.js';
+
 
 let renderedAnalysisId = null;
 let previewCard = null;
@@ -252,16 +252,7 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     const actions = node('div', 'place-actions'), save = button('Сохранить', 'button secondary save', async () => {
       const analysisId = state.current?.analysis_id, savedId = `${analysisId}:${rec.rank}`;
       if (!analysisId || analysisId !== data.analysis_id) return;
-      if (mobileRecommendations.matches && state.saved.some(item => item.id === savedId)) {
-        offerSavedComparison(card, savedId);
-        return;
-      }
-      const result = await savePlace(rec, {feedback});
-      if (result?.success && result.saved && state.current?.analysis_id === analysisId && card.isConnected) {
-        card.dataset.savedFeedbackId = savedId;
-        if (mobileRecommendations.matches) offerSavedComparison(card, savedId);
-        else document.dispatchEvent(new Event('gm:comparison-changed'));
-      }
+      await savePlace(rec, {feedback});
     });
     save.dataset.testid = 'save-place';
     save.dataset.rank = rec.rank;
@@ -289,8 +280,7 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
     const briefDetails = node('details', 'mobile-rec-details');
     briefDetails.append(node('summary', '', 'Подробнее о месте'));
     const explanation = explanationBlock(rec,{compact:true});
-    const secondaryActions=node('div','mobile-save-secondary'),compare=button('Сравнить','compare-saved-link',openSavedComparison);compare.hidden=true;secondaryActions.append(compare);
-    const savedId=`${data.analysis_id}:${rec.rank}`;if(state.saved.some(item=>item.id===savedId))card.dataset.savedFeedbackId=savedId;
+    const secondaryActions=node('div','mobile-save-secondary');
     card.append(toggle, body);
     const comparisonText = alternative ? alternativeExplanation(rec, data.recommendations) : placeDifference(rec);
     const difference = node('p', 'place-difference', alternative && comparisonText

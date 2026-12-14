@@ -12,7 +12,7 @@ test('Мобильные рекомендации объясняют разли�
  await page.locator('#map-card').scrollIntoViewIfNeeded();
  await page.locator('.sheet-handle').click();
  await expect(cards.nth(1).locator('.mobile-rec-difference')).toContainText('жителей');
- await expect(cards.nth(1).locator('.mobile-rec-difference')).toContainText('конкурент');
+ await expect(cards.nth(1).locator('.mobile-rec-difference')).toContainText(/отмечен|нет отметок|Отметок в радиусе/);
  await cards.nth(1).locator('.mobile-rec-toggle').click();
  await expect(cards.nth(1).locator('.mobile-rec-difference')).toBeHidden();
  await expect(cards.nth(1).locator('.recommendation-brief')).toBeHidden();
@@ -23,7 +23,7 @@ test('Мобильные рекомендации объясняют разли�
  await expect(page.locator('.recommendation-pin.is-selected')).toHaveText('2');
  await page.locator('.sheet-handle').click();
  await cards.nth(1).getByTestId('save-place').click();
- await expect(page.locator('#comparison-guide-count')).toContainText('1 из 3');
+ await expect(page.getByTestId('compare-place').first()).not.toBeChecked();
  await cards.first().getByTestId('save-place').click();await page.locator('#comparison-guide-open').click();
  await expect(page.locator('#comparison thead th')).toHaveCount(3);
  await expect(page.locator('#comparison tbody tr').first()).toContainText('Жителей');

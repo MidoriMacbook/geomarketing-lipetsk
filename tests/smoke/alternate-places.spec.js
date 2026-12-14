@@ -143,6 +143,7 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
     const comparison = page.locator('#comparison');
     const savedSection = page.locator('#saved-section');
     await openMobileSection(savedSection);
+    await page.locator('#saved-compare').click();
     await expect(comparison).toContainText('Запасное место');
     await expect(comparison).toContainText(/место 1/i);
     await page.locator('#comparison-map-link').click();
