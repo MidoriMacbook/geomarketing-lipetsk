@@ -231,5 +231,10 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   if(rec)openPlace(rec);
  });
  window.addEventListener('resize',()=>requestAnimationFrame(keepVisible));
- return {close,openPlace,openDemand,keepVisible,isOpen:()=>Boolean(popup?.isOpen()),setData(next){close();data=next;}};
+ // У мобильной сводки нет Leaflet popup. Пока человек читает пояснение,
+ // запоздалый кадр листа не должен сдвинуть карту под кнопкой поправок.
+ function blocksAutoFrame(){
+  return Boolean(popup?.isOpen() || slot?.querySelector('.map-inspection-info[aria-expanded="true"]'));
+ }
+ return {close,openPlace,openDemand,keepVisible,blocksAutoFrame,setData(next){close();data=next;}};
 }

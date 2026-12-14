@@ -132,7 +132,18 @@ for (const [width, height] of [[320, 568], [375, 667], [390, 844], [1440, 1000]]
       await expect(popupReason).toHaveText(expected);
       const popupAction = popup.getByRole('button', { name: 'Изменить список заведений' });
       await popupAction.scrollIntoViewIfNeeded();
+      if (width === 375) {
+        // Позднее завершение движения листа приходит, когда пользователь уже читает пояснение.
+        await page.evaluate(() => {
+          window.testMap.setZoom(14, { animate:false });
+          document.dispatchEvent(new CustomEvent('gm:sheet-settled', {detail:{active:true,snap:'peek'}}));
+        });
+      }
       before = await view(page);
+      if (width === 375) {
+        await page.waitForTimeout(300);
+        await expectSameView(page, before);
+      }
       expect((await popupAction.boundingBox()).height).toBeGreaterThanOrEqual(44);
       await popupAction.tap();
     }

@@ -196,7 +196,7 @@ export function initMap() {
   document.addEventListener('gm:sheet-drag-start', () => clearTimeout(viewportTimer));
   document.addEventListener('gm:sheet-position',event=>{
     if(event.detail.active&&event.detail.snap==='peek'&&viewportRank===null)requestAnimationFrame(()=>{
-      if (!manualViewport && !sheetDragging()) fitMobilePlaces();
+      if (viewportRank===null && !manualViewport && !sheetDragging() && !inspector?.blocksAutoFrame() && !comparison?.isOpen()) fitMobilePlaces();
     });
   });
   document.addEventListener('gm:show-place',event=>{
@@ -723,8 +723,8 @@ function schedulePlaceFrame(){
   if(!matchMedia('(max-width:600px)').matches||manualViewport)return;
   const calculation=state.current, rank=viewportRank;
   clearTimeout(viewportTimer);viewportTimer=setTimeout(()=>{
-    if (calculation!==state.current || rank!==viewportRank || (rank!==null && rank!==state.selectedRank)) return;
-    if(document.documentElement.dataset.sheetGesture==='true'||inspector?.isOpen()||comparison?.isOpen())return;
+    if (manualViewport || calculation!==state.current || rank!==viewportRank || (rank!==null && rank!==state.selectedRank)) return;
+    if(document.documentElement.dataset.sheetGesture==='true'||inspector?.blocksAutoFrame()||comparison?.isOpen())return;
     if(viewportRank===null)fitMobilePlaces();else centerVisiblePlace(viewportRank);
   },160);
 }
