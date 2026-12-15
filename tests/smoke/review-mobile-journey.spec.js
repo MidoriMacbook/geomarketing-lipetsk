@@ -101,6 +101,18 @@ test('Обычное место можно открыть на карте пос
   const map = page.locator('#map');
   await expect(map.getByRole('region',{name:'Сохранённое место'})).toBeVisible();
   await expect(map.locator('[data-saved-place-id] .recommendation-pin')).toHaveText('1');
+
+  await page.setViewportSize({width:390,height:844});
+  await page.reload();
+  await page.locator('#nav-toggle').click();
+  await page.locator('#nav-menu a[href="#saved-section"]').click();
+  await saved.getByTestId('saved-place-open').click();
+  await expect(map.getByRole('region',{name:'Сохранённое место'})).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>{
+    const rect=id=>document.getElementById(id).getBoundingClientRect();
+    const top=rect('map-card').top,header=rect('site-header').bottom;
+    return top>=header && top<=header+12 && rect('hero-example-link').bottom<=header;
+  })).toBe(true);
   expect(calls).toHaveLength(0);
 });
 

@@ -54,7 +54,7 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
   const heading=node('div','map-overlap-heading');heading.append(node('strong','',`Общих жителей: ${fraction}`),button('×','map-inspection-close',clear));heading.lastChild.setAttribute('aria-label','Закрыть сравнение на карте');
   banner.append(heading,node('p','',`${placeLabel(a)} и ${placeLabel(b)} · ≈ ${fmt(overlap.residents)} общих жителей`),node('small','',`Жителей в объединённом охвате: ${fmt(overlap.union)}. Общих домов: ${fmt(overlap.houses)}.`));
   if(overlap.percent>50)banner.append(node('p','map-overlap-warning','Эти места почти не отличаются по аудитории.'));
-  banner.hidden=false;document.dispatchEvent(new Event('gm:map-focus'));map.getContainer().scrollIntoView({behavior:'instant',block:'center'});
+  banner.hidden=false;document.dispatchEvent(new Event('gm:map-focus'));document.getElementById('map-card').scrollIntoView({behavior:'instant',block:'start'});
   frame=requestAnimationFrame(()=>{if(opened==='comparison')frameCircles(bounds);});
  }
  function openSaved(item){
@@ -62,7 +62,7 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
   if(saved.origin==='manual')return;
   const current=findSavedRecommendation(data,item);
   document.dispatchEvent(new Event('gm:map-focus'));
-  map.getContainer().scrollIntoView({behavior:'instant',block:'center'});
+  document.getElementById('map-card').scrollIntoView({behavior:'instant',block:'start'});
   if(current){
    onSelectSaved(current);
    const title=document.getElementById('map-title');
