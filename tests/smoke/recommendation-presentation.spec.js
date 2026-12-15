@@ -1,13 +1,13 @@
 import { requestDefaultCalculation } from './calculation-journey.js';
 import {test,expect} from '@playwright/test';
-test('слабый вариант обозначен по показанному баллу, координаты не перекрыты',async({page,baseURL})=>{
+test('оценка показана без ярлыка, координаты не перекрыты',async({page,baseURL})=>{
  await page.setViewportSize({width:1440,height:1000});
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());
  await page.route('**/api/calculate?**',async route=>{const response=await route.fetch(),data=await response.json();data.recommendations[1].score=.39;data.recommendations[2].score=.399;await route.fulfill({response,json:data});});
  await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  const second=page.getByTestId('recommendation-card').nth(1),third=page.getByTestId('recommendation-card').nth(2);
- await expect(second.locator('.place-title .place-strength')).toHaveText('слабее лучшего');await expect(third.locator('.place-strength')).toHaveCount(0);
- await expect(second.locator('.decision-headline')).toHaveText('Заметно слабее лучшего места');
+ await expect(second.locator('.place-title .place-strength')).toHaveCount(0);await expect(third.locator('.place-strength')).toHaveCount(0);
+ await expect(page.locator('.decision-headline').first()).toHaveText('Лучшее в этом расчёте');
  // Read both rectangles in one frame: reveal animation can move the card between two protocol calls.
  expect(await second.evaluate(el=>el.querySelector('.coords').getBoundingClientRect().top-el.querySelector('.place-title').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
  await expect(page.locator('#result .score-note')).toHaveText('Балл сравнивает места внутри одного расчёта.');

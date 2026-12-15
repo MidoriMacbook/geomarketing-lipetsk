@@ -5,12 +5,11 @@ import { focusPremisesPin, setPremisesPicking, showPremisesPin } from './map.js'
 import { isAlternative, recommendationLabel } from './place-role.js';
 import { appendComparisonRows, createSaveFeedback, placeComparisonMetrics, savePlace } from './saved-places.js';
 import { printFieldChecklist } from './report.js';
-import { parsePremisesCoordinates, premisesDifferences, residentsCoverage } from './premises-data.js';
-import { competitorCountText, scoreText } from './result-format.js';
+import { parsePremisesCoordinates, residentsCoverage } from './premises-data.js';
+import { comparisonLines, scoreText } from './result-format.js';
 
 const primary = 'button primary', secondary = 'button secondary';
 const coverageNote = 'Часть радиуса выходит за границу выборки домов. Жители за этой границей не учтены.';
-const signed = value => `${value < 0 ? '−' : '+'}${fmt(Math.abs(value))}`;
 
 function metric(list, label, value, note = '') {
   const row = node('div');
@@ -166,25 +165,15 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
       [own, view.coverage !== 'complete'],
       [recommendation, residentsCoverage(data, recommendation, recommendation.radius_m) !== 'complete'],
     ]);
-    output.append(comparisonTable(own, recommendation, partial));
-    const differences = premisesDifferences(own, recommendation, {
-      fullCoverage: ![...partial.values()].some(Boolean), sameCalculation: true,
-    });
-    const lines = [
-      differences.residents === null ? '' : differences.residents === 0 ? 'Оценка жителей одинаковая.'
-        : `У помещения примерно на ${fmt(Math.abs(differences.residents))} ${differences.residents > 0 ? 'больше' : 'меньше'} жителей в том же радиусе.`,
-      differences.competitors === null ? '' : differences.competitors === 0 ? 'Учтено одинаковое число конкурентов в радиусе.'
-        : `В радиусе помещения учтено на ${competitorCountText(Math.abs(differences.competitors))} ${differences.competitors > 0 ? 'больше' : 'меньше'}.`,
-      differences.nearest === null || differences.nearest === 0 ? ''
-        : `Ближайший конкурент к помещению на ${fmt(Math.abs(differences.nearest))} м ${differences.nearest > 0 ? 'дальше' : 'ближе'}.`,
-      differences.score ? `Примерная разница баллов в этом расчёте: ${signed(differences.score)}.` : '',
-    ].filter(Boolean);
+    const lines = comparisonLines(own,recommendation,data);
     if (lines.length) {
       const list = node('ul', 'premises-differences');
       list.append(...lines.slice(0, 3).map(text => node('li', '', text)));
       output.append(list);
     }
     if ([...partial.values()].some(Boolean)) output.append(node('p', 'hint', coverageNote));
+    output.append(comparisonTable(own,recommendation,partial));
+    output.append(node('p','hint','Расстояния по прямой. Балл помещения приблизительный, по расчётной сетке.'));
     actions.append(button('Вернуться к пину помещения', secondary, () => {
       compare = false;
       render();
@@ -200,7 +189,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     const data = snapshot || view?.data || state.current;
     const calculating = phase === 'calculating' || phase === 'refreshing';
     title.textContent = point ? 'Ваше помещение' : 'Укажите помещение';
-    pick.textContent = point ? 'Переставить пин на карте' : 'Выбрать на карте';
+    pick.textContent = point ? 'Переместить точку' : 'Выбрать на карте';
     methods.hidden = !current || correctionMode() || compare;
     settings.hidden = current || calculating || Boolean(snapshot);
     retry.hidden = phase !== 'error' || state.activeRequest !== null || Boolean(snapshot);
@@ -211,7 +200,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
       const date = sourceDate === 'Не указана' ? 'дата данных неизвестна' : `данные от ${sourceDate}`;
       const { added = 0, removed = 0 } = snapshot?.recommendation.premises || correctionCounts(data);
       const corrections = added || removed ? ` · поправки +${added}/−${removed}` : '';
-      context.textContent = `${snapshot ? 'Сохранённый расчёт · ' : ''}${data.district_name} · ${data.business_name} · ${date}${Number.isFinite(weight) ? ` · вес сетей ${weight.toLocaleString('ru-RU')}` : ''}${corrections}`;
+      context.textContent = `${snapshot ? 'Сохранённый расчёт · ' : ''}${data.district_name} · ${data.business_name} · ${date}${weight === 0 ? ' · Сети исключены из оценки' : weight === .5 ? ' · Сети учитываются с половинным весом' : ''}${corrections}`;
     }
     output.replaceChildren();
     if (!point) return;
@@ -236,14 +225,18 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     const nearest = result?.nearest_competitor_m ?? view?.values?.nearestDistance;
     const partial = view?.coverage === 'partial' || result?.premises?.partial_residents === true;
     metric(facts, 'Жителей в радиусе', Number.isFinite(residents) ? `≈ ${fmt(residents)}` : 'Нет данных', partial ? coverageNote : '');
-    metric(facts, 'Учтённых конкурентов в радиусе', Number.isFinite(competitors) ? fmt(competitors) : 'Нет данных',
+    metric(facts, 'Учтено заведений в радиусе', Number.isFinite(competitors) ? fmt(competitors) : 'Нет данных',
       competitors === 0 ? (view?.excluded ? 'Отмеченные конкуренты исключены поправками.' : 'В OSM не отмечены конкуренты в этом радиусе') : '');
-    metric(facts, 'Ближайший известный конкурент', Number.isFinite(nearest) ? distance(nearest)
+    metric(facts, 'До ближайшей отметки по прямой', Number.isFinite(nearest) ? distance(nearest)
       : Number.isFinite(competitors) ? 'Нет отметок в выборке' : 'Нет данных');
-    output.append(facts, node('p', 'hint', `Радиус доступности ${fmt(radius)} м · ${result ? `примерный балл по сетке ≈ ${scoreText(result.score)}` : 'балл по сетке недоступен'}`));
+    output.append(facts, node('p', 'hint', `Радиус расчёта ${fmt(radius)} м · ${result ? `примерный балл по сетке ≈ ${scoreText(result.score)}` : 'балл по сетке недоступен'}`));
+    const locate = button('Показать пин помещения', secondary, () => {
+      markPoint();
+      focusPremisesPin();
+    });
     if (snapshot) {
       if (current) actions.append(button('Проверить в текущем расчёте', secondary, () => choosePoint(point)));
-      actions.append(button('Показать пин помещения', secondary, () => focusPremisesPin()));
+      actions.append(locate);
       output.append(actions);
       return;
     }
@@ -258,6 +251,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
       render()?.focus({ preventScroll: true });
     }));
     if (result && !view.data.recommendations.length) output.append(node('p', 'hint', 'В этом расчёте нет мест для сравнения.'));
+    actions.append(locate);
     if (result && view.data === state.current && !calculating && !correctionMode()) saveButton(result, actions);
     else output.append(actions);
   }
@@ -271,8 +265,21 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     }
   }
   settings.addEventListener('click', onSettings);
+  const hero = $('hero-premises');
+  hero.addEventListener('click', () => {
+    if (canUse()) launch.click();
+    else {
+      hero.dataset.awaitingCalculation = 'true';
+      $('hero-map-link').click();
+    }
+  });
+  document.addEventListener('gm:premises-ready', () => {
+    if (!hero.dataset.awaitingCalculation || !canUse()) return;
+    delete hero.dataset.awaitingCalculation;
+    launch.click();
+  });
   launch.addEventListener('click', () => {
-    if (correctionMode()) status.textContent = 'Нажмите «Готово» в разделе «Уточнить конкурентов», чтобы выбрать помещение.';
+    if (correctionMode()) status.textContent = 'Нажмите «Готово» в разделе «Изменить список заведений», чтобы выбрать помещение.';
     if (point && !snapshot && canUse() && view?.data !== state.current) view = liveView(state.current);
     render();
     showPanel();
@@ -285,7 +292,8 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     panel.hidden = true;
     showPremisesPin(null);
     launch.setAttribute('aria-expanded', 'false');
-    launch.focus({ preventScroll: true });
+    const trigger = launch.closest('.map-tools:not([open])')?.querySelector('summary') ?? launch;
+    trigger.focus({ preventScroll: true });
   });
   pick.addEventListener('click', () => {
     if (!canUse() || correctionMode()) return;
@@ -359,7 +367,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     correctionChanged(active) {
       if (panel.hidden) return;
       if (active) setPicking(false);
-      status.textContent = active ? 'Сейчас открыты «Уточнить конкурентов».' : '';
+      status.textContent = active ? 'Сейчас открыты «Изменить список заведений».' : '';
       render();
     },
   };

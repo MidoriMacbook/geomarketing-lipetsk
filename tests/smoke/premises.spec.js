@@ -1,3 +1,5 @@
+import { visibleComparison } from './comparison-layout.js';
+import { revealMapTools } from './calculation-journey.js';
 import { requestDefaultCalculation } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
@@ -8,7 +10,7 @@ async function openPremises(page, baseURL, width = 375) {
   await page.goto('/');
   await requestDefaultCalculation(page);
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
-  await page.getByRole('button', { name: 'Проверить своё помещение' }).click();
+  await revealMapTools(page); await page.getByRole('button', { name: 'Проверить своё помещение' }).click();
   return page.locator('#premises');
 }
 
@@ -35,6 +37,7 @@ for (const width of [320, 375, 390, 1440]) {
     const second = await pair.locator('option').nth(1).textContent();
     await pair.selectOption({ index: 1 });
     await expect(panel.getByRole('table')).toContainText(second);
+    await visibleComparison(panel.getByRole('table'));
     await page.evaluate(() => { window.print = () => {}; });
     await panel.getByRole('button', { name: 'Открыть чек-лист' }).click();
     await expect(page.locator('#print-report-content')).toContainText('Примерный балл по сетке');
@@ -128,9 +131,9 @@ test('режимы карты, обычный пин и жест не созда
   await expect(page.locator('.map-inspection')).toBeVisible();
   await expect(page.locator('.premises-pin')).toHaveCount(0);
   await page.getByRole('button', { name: 'Закрыть выноску' }).click();
-  await page.locator('#corrections-toggle').click();
+  await revealMapTools(page); await page.locator('#corrections-toggle').click();
   await expect(map).not.toHaveClass(/is-picking-premises/);
-  await expect(panel).toContainText('Сейчас открыты «Уточнить конкурентов»');
+  await expect(panel).toContainText('Сейчас открыты «Изменить список заведений»');
   await page.locator('#correction-done').click();
   await panel.getByRole('button', { name: 'Выбрать на карте' }).click();
   await panel.getByRole('button', { name: 'Отмена' }).click();
@@ -181,10 +184,10 @@ test('смена веса, категории и поправок обновля
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state', 'success');
   await expect(panel.locator('#premises-context')).toContainText('Продуктовый магазин');
   await page.locator('#network-weight').selectOption('0.5');
-  await expect(panel.locator('#premises-context')).toContainText('вес сетей 0,5');
+  await expect(panel.locator('#premises-context')).toContainText('Сети учитываются с половинным весом');
   await expect(panel.locator('.premises-position')).toHaveText(position);
 
-  await page.locator('#corrections-toggle').click();
+  await revealMapTools(page); await page.locator('#corrections-toggle').click();
   await expect(page.locator('#correction-add')).toBeEnabled();
   const map = page.locator('#map');
   await map.scrollIntoViewIfNeeded();
@@ -208,4 +211,25 @@ test('смена веса, категории и поправок обновля
   await expect(panel.locator('.premises-save-feedback')).toContainText('Место сохранено');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('geomarketing.saved.v1')));
   expect(saved[0]).toMatchObject({ network_weight: .5, recommendation: { premises: {added: 1, removed: 0} } });
+});
+
+test('При смене роли только один пин и его круг активны', async ({page,baseURL})=>{
+  const panel=await openPremises(page,baseURL,375);
+  await panel.locator('#premises-coordinates-toggle').click();
+  const center=await page.evaluate(async ()=>(await import('/static/js/state.js')).state.current.center);
+  await panel.locator('#premises-coordinates').fill(center.join(', '));
+  await panel.getByRole('button',{name:'Проверить координаты'}).click();
+  const own=page.locator('.premises-pin'), selected=page.locator('.recommendation-pin.is-selected');
+  await expect(own).toHaveAttribute('aria-pressed','true');
+  await expect(selected).toHaveCount(0);
+  await page.locator('#map .recommendation-pin').filter({hasText:'2'}).first().click();
+  await expect(own).toHaveAttribute('aria-pressed','false');
+  await expect(selected).toHaveText('2');
+  await panel.getByRole('button',{name:'Показать пин помещения'}).click();
+  await expect(own).toBeInViewport();
+  await own.click();
+  await expect(own).toHaveAttribute('aria-pressed','true');
+  await expect(selected).toHaveCount(0);
+  await expect(page.locator('.sheet-place[aria-pressed=true]')).toHaveCount(0);
+  await expect(page.locator('.leaflet-accessibility-pane path')).toHaveCount(1);
 });

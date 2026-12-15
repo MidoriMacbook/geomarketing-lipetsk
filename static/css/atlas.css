@@ -45,7 +45,7 @@
 .city-block.block-0 { fill:var(--palette-sage); }
 .city-block.block-1 { fill:var(--palette-sky); }
 .city-block.block-2 { fill:var(--palette-pink); }
-.city-motion-intro .hero-art .hero-radius-ring { transform-box:fill-box; transform-origin:center; animation:city-radius-breathe 3.6s ease-in-out infinite paused; }
+.city-motion-intro .hero-art .hero-radius-ring { transform-box:fill-box; transform-origin:center; animation:city-radius-breathe 1.2s ease-in-out paused; }
 .city-motion-active .hero-art .hero-radius-ring { animation-play-state:running; }
 @keyframes city-radius-breathe { 0%,100% { opacity:.65; transform:scale(.97); } 50% { opacity:1; transform:scale(1.04); } }
 .hero-art .atlas-city { width:100%; height:100%; max-height:none; }
@@ -142,7 +142,7 @@
 .leaflet-container .leaflet-control-attribution a { color:var(--palette-ink); text-decoration:underline; }
 #map .recommendation-pin { position:relative; background:var(--palette-ink); color:var(--palette-cream); border:3px solid var(--palette-cream); box-shadow:0 3px 10px var(--color-shadow-strong); }
 #map .recommendation-pin.is-selected { background:var(--palette-rosewood-deep); color:var(--palette-cream); border-color:var(--palette-cream); outline:0; transform:scale(1.15); }
-#map .recommendation-pin.is-selected::after { content:""; position:absolute; inset:-7px; border:2px solid var(--palette-rosewood-deep); border-radius:50%; pointer-events:none; animation:place-radius 2.8s ease-out infinite; }
+#map .recommendation-pin.is-selected::after { content:""; position:absolute; inset:-7px; border:2px solid var(--palette-rosewood-deep); border-radius:50%; pointer-events:none; animation:place-radius 320ms ease-out forwards; }
 #map .recommendation-pin.is-alternative { border:2px dashed var(--palette-ink); border-radius:var(--radius-sm); background:var(--palette-sky-soft); color:var(--palette-ink); box-shadow:0 0 0 2px var(--palette-cream),var(--shadow-control); }
 #map .recommendation-pin.is-alternative.is-selected { background:var(--palette-sky); outline:2px solid var(--palette-ink); }
 #map .recommendation-pin.is-alternative.is-selected::after { border-color:var(--palette-ink); border-radius:var(--radius-md); }

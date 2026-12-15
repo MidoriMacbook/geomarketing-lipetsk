@@ -56,6 +56,7 @@ function initMapTouchControls() {
   let start = null;
   const toggle = node('button', 'map-touch-toggle', 'Двигать карту');
   toggle.type = 'button';
+  toggle.setAttribute('aria-label', toggle.textContent);
   toggle.setAttribute('aria-controls', 'map');
   toggle.setAttribute('aria-pressed', 'false');
   control.onAdd = () => {
@@ -75,7 +76,8 @@ function initMapTouchControls() {
       map.touchZoom.disable();
     }
     toggle.setAttribute('aria-pressed', String(working));
-    toggle.textContent = working ? 'Закончить перемещение' : 'Двигать карту';
+    toggle.textContent = working ? 'Готово' : 'Двигать карту';
+    toggle.setAttribute('aria-label', toggle.textContent);
   };
   toggle.addEventListener('click', () => { working = !working; syncGestures(); });
   touchLayout.addEventListener('change', () => { working = false; syncGestures(); });
@@ -123,7 +125,7 @@ export function initMap() {
   accessPalette={line:token('--palette-rosewood-deep'),fill:token('--palette-pink')};focusDuration=parseFloat(token('--motion-map-focus'))||400;
   map.attributionControl.setPrefix(false);
   L.control.zoom({
-    position: 'topright'
+    position: 'topright', zoomInTitle:'Приблизить', zoomOutTitle:'Отдалить'
   }).addTo(map);
   initMapTouchControls();
   tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -180,18 +182,32 @@ export function initMap() {
     layers[key] = L.layerGroup().addTo(map);
   });
   map.on('zoomend', drawHouses);
+  // Атрибуция остаётся у видимого нижнего края карты.
+  const syncMapEdge=()=>{
+    const rect=map.getContainer().getBoundingClientRect();
+    const height=parseFloat(document.documentElement.style.getPropertyValue('--results-inset'))||0;
+    const inset=Math.min(rect.height*.5,Math.max(0,rect.bottom-innerHeight+height));
+    map.getContainer().style.setProperty('--map-inset',Math.round(inset)+'px');
+  };
+  new ResizeObserver(syncMapEdge).observe($('recommendations').querySelector('.sheet-controls'));
+  document.addEventListener('gm:sheet-settled',syncMapEdge);
+  window.addEventListener('scroll',syncMapEdge,{passive:true});
   const sheetDragging = () => document.documentElement.dataset.sheetGesture === 'true';
   document.addEventListener('gm:sheet-drag-start', () => clearTimeout(viewportTimer));
   document.addEventListener('gm:sheet-position',event=>{
     if(event.detail.active&&event.detail.snap==='peek'&&viewportRank===null)requestAnimationFrame(()=>{
-      if (!manualViewport && !sheetDragging()) fitMobilePlaces();
+      if (viewportRank===null && !manualViewport && !sheetDragging() && !inspector?.blocksAutoFrame() && !comparison?.isOpen()) fitMobilePlaces();
     });
   });
   document.addEventListener('gm:show-place',event=>{
     viewportRank=event.detail.rank;manualViewport=false;schedulePlaceFrame();
   });
-  document.addEventListener('gm:pin-selected',event=>{
-    viewportRank=event.detail.rank;
+  document.addEventListener('gm:recommendation-selected',({detail})=>{
+    if (detail.analysisId !== state.current?.analysis_id) return;
+    clearTimeout(viewportTimer);
+    inspector?.close();
+    manualViewport=false;
+    viewportRank=detail.rank;
   });
   // После естественной прокрутки и остановки панели известна видимая часть карты.
   window.addEventListener('scroll',schedulePlaceFrame,{passive:true});
@@ -217,7 +233,7 @@ export function initMap() {
   inspector=createMapInspector(map,{selectRecommendation:rec=>selectPlace(rec.rank,false)});
   competitorPopup = createCompetitorPopup(map);
   comparison=createMapComparison(map,{
-    onOpen:()=>{clearTimeout(viewportTimer);inspector.close();competitorPopup.close();selection.select(null);layers.accessibility.clearLayers();},
+    onOpen:()=>{clearTimeout(viewportTimer);inspector.close();competitorPopup.close();selectMarker(null,false);},
     onClose:()=>selectMarker(state.selectedRank, false),
     onOpenSaved:()=>selectMarker(null, false),
     onSelectSaved:rec=>selectPlace(rec.rank, true),
@@ -325,26 +341,30 @@ export function showPremisesPin(point, { radius, onOpen, partial = false } = {})
     selectMarker(state.selectedRank, false);
     return;
   }
-  if (comparison.isOpen()) comparison.clear();
-  inspector.close();
-  competitorPopup.close();
-  selectMarker(null, false);
   manualViewport = true;
   clearTimeout(viewportTimer);
   const latLng = [point.lat, point.lng];
-  if (radius) L.circle(latLng, { pane: 'accessibility', radius, interactive: false,
-    color: accessPalette.line, dashArray: partial ? '4 5' : null,
-    weight: 2, opacity: .8, fillColor: accessPalette.fill, fillOpacity: .1 }).addTo(layers.premises);
+  const activate = () => {
+    if (comparison.isOpen()) comparison.clear();
+    inspector.close();
+    competitorPopup.close();
+    selectMarker(null, false);
+    if (radius) L.circle(latLng, { pane: 'accessibility', radius, interactive: false,
+      color: accessPalette.line, dashArray: partial ? '4 5' : null,
+      weight: 2, opacity: .8, fillColor: accessPalette.fill, fillOpacity: .1 }).addTo(layers.accessibility);
+    premisesMarker.getElement().setAttribute('aria-pressed', 'true');
+  };
+  const open = () => { activate(); onOpen(); };
   premisesMarker = L.marker(latLng, { pane: 'premises', bubblingMouseEvents: false,
     title: 'Пин помещения', icon: L.divIcon({ className: 'premises-pin', iconSize: [44, 44],
       html: '<span aria-hidden="true"></span>' }) }).addTo(layers.premises);
-  premisesMarker.on('click', onOpen);
+  premisesMarker.on('click', open);
   const element = premisesMarker.getElement();
   element.setAttribute('role', 'button');
   element.setAttribute('aria-label', 'Пин помещения');
-  element.setAttribute('aria-pressed', 'true');
+  activate();
   element.addEventListener('keydown', event => {
-    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); onOpen(); }
+    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); open(); }
   });
   animateUI(element.firstElementChild, [{ transform: 'scale(.82)' }, { transform: 'scale(1)' }], 'marker-pulse', { duration: 'fast' });
 }
@@ -425,10 +445,12 @@ export function drawMap(data, { preserveViewport = false } = {}) {
       -12]
     }).addTo(layers.recommendations);
     marker.on('click', event => {
+      if (state.current !== data || markers.get(r.rank) !== marker) return;
       marker.closeTooltip();
       selectPlace(r.rank, false);
-      document.dispatchEvent(new CustomEvent('gm:pin-selected',{detail:{rank:r.rank}}));
       inspector.openPlace(r,{trigger:marker.getElement(),fromKeyboard:!event.originalEvent});
+      // The bottom summary can cover the tapped marker before the sheet settles.
+      schedulePlaceFrame();
     });
     markers.set(r.rank, marker);
     const element = marker.getElement();
@@ -681,8 +703,8 @@ function visiblePadding(){
   const rect=map.getContainer().getBoundingClientRect(),sheet=$('recommendations');
   const header=$('site-header').getBoundingClientRect().bottom;
   const sheetTop=sheet.dataset.sheetActive==='true'?innerHeight-parseFloat(sheet.style.getPropertyValue('--sheet-visible')||'0'):innerHeight;
-  const top=Math.max(28,header-rect.top+24);
-  const bottom=Math.max(28,rect.bottom-sheetTop+28);
+  const top=Math.max(80,header-rect.top+24);
+  const bottom=Math.max(48,rect.bottom-sheetTop+36);
   // При полностью раскрытом списке карту не перекадрируем.
   return {top,bottom,usable:rect.height-top-bottom};
 }
@@ -695,14 +717,25 @@ function fitMobilePlaces(data=state.current){
 function centerVisiblePlace(rank){
   if(!map)return;
   const rec=state.current?.recommendations.find(r=>r.rank===rank);if(!rec)return;
-  const {top,bottom,usable}=visiblePadding();if(usable<100)return;
+  const {top,bottom,usable}=visiblePadding();if(usable<40)return;
   const bounds=L.latLng(rec.lat,rec.lng).toBounds(rec.radius_m*2);
-  map.flyToBounds(bounds,{paddingTopLeft:[28,top],paddingBottomRight:[62,bottom],maxZoom:16,animate:!motionReduced(),duration:.45});
+  if ($('recommendations').querySelector('.sheet-inspection .map-inspection')) {
+    const overview=L.latLngBounds(bounds.getSouthWest(),bounds.getNorthEast());
+    const points=state.current.recommendations.map(place=>L.latLng(place.lat,place.lng));
+    for(const point of points)overview.extend(point);
+    const zoom=Math.min(16,map.getBoundsZoom(overview,false,L.point(112,top+bottom)));
+    const pins=points.map(point=>map.project(point,zoom));
+    // Keep the overview only if adjacent numbered markers remain distinct.
+    if(pins.every((point,i)=>pins.slice(i+1).every(other=>point.distanceTo(other)>=58)))bounds.extend(overview);
+  }
+  map.flyToBounds(bounds,{paddingTopLeft:[32,top],paddingBottomRight:[80,bottom],maxZoom:16,animate:false});
 }
 function schedulePlaceFrame(){
   if(!matchMedia('(max-width:600px)').matches||manualViewport)return;
+  const calculation=state.current, rank=viewportRank;
   clearTimeout(viewportTimer);viewportTimer=setTimeout(()=>{
-    if(document.documentElement.dataset.sheetGesture==='true'||inspector?.isOpen()||comparison?.isOpen())return;
+    if (manualViewport || calculation!==state.current || rank!==viewportRank || (rank!==null && rank!==state.selectedRank)) return;
+    if(document.documentElement.dataset.sheetGesture==='true'||inspector?.blocksAutoFrame()||comparison?.isOpen())return;
     if(viewportRank===null)fitMobilePlaces();else centerVisiblePlace(viewportRank);
   },160);
 }
@@ -726,6 +759,8 @@ export function clearPreview() {
 }
 
 export function selectMarker(rank, pan, changed = false) {
+  premisesMarker?.getElement()?.setAttribute('aria-pressed', 'false');
+  document.dispatchEvent(new CustomEvent('gm:marker-active', {detail:{rank}}));
   previewRank=null;
   markers.forEach((marker, r) => {
     const element = marker.getElement();
@@ -743,7 +778,7 @@ export function selectMarker(rank, pan, changed = false) {
   }
   const rec = state.current?.recommendations.find(r => r.rank === rank);
   if (map&&rec&&pan) map.panTo([rec.lat, rec.lng], {
-    animate: !motionReduced(),duration:.5,easeLinearity:.25
+    animate: !motionReduced(),duration:.28,easeLinearity:.25
   });
   syncMapLayers();
 }
@@ -772,6 +807,9 @@ export function setMapEmphasis(keys=[],{animate=true}={}) {
 }
 
 function syncLegend() {
+  const scale = document.querySelector('.map-ramp');
+  scale.hidden = !state.current?.grid || (preferences.zones === false && !emphasized.has('zones'));
+  $('zone-floor').textContent = $('thr').value;
   const active=new Set([...emphasized].map(key=>({zones:'demand',centroids:'demand',recommendations:'places'})[key]||key));
   if(previewRank || (!active.size && state.current?.recommendations?.length))active.add('places');
   document.querySelectorAll('.map-legend [data-layer]').forEach(item=>{

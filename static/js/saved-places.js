@@ -1,21 +1,21 @@
-import { scoreText } from './result-format.js';
+import { categoryPlural, comparisonLines, scoreText, marksInRadius, placeCounts } from './result-format.js';
 import { isPremises, manualPlaceId, placeLabel } from './map-analysis.js';
 import { isAlternative, recommendationLabel, validPlaceRole } from './place-role.js';
 import { state } from './state.js';
-import { $, fmt, coords, distance, STORAGE_KEY, node, button, dateText, sourceText, storageStatus, dataDate, reveal, motionReduced, animateUI, exitSnapshot, setRevealed } from './ui.js';
+import { $, fmt, coords, distance, STORAGE_KEY, node, button, dateText, sourceText, storageStatus, dataDate, cancelUI, reveal, motionReduced, animateUI, exitSnapshot, setRevealed } from './ui.js';
 import { checkedQuality, checkedExplanation } from './data-quality.js';
 import { fieldChecksBlock, removeFieldChecks, refreshFieldChecks } from './field-checks.js';
 
 let updateReportAvailability = () => {};
 let clearSaveFeedback = () => {};
 let feedbackPlaceId = null;
-const mobileSaving=matchMedia('(max-width:600px), (max-width:950px) and (max-height:500px) and (pointer:coarse)');
 const validNetworkWeight = weight => [0, .5, 1].includes(weight);
-const networkWeightText = item => validNetworkWeight(item.network_weight) ? item.network_weight.toLocaleString('ru-RU') : '—';
-mobileSaving.addEventListener('change',()=>updateSaveButtons());
+const networkWeightText = item => !validNetworkWeight(item.network_weight) ? '—' :
+  item.network_weight === 1 ? 'Полностью' : item.network_weight === .5 ? 'С половинным весом' : 'Исключены из оценки';
 
 export function configureSaved(callbacks) {
   updateReportAvailability = callbacks.updateReportAvailability;
+  document.addEventListener('click',closeSavedMenus);
 }
 
 export function validSaved(item) {
@@ -123,7 +123,11 @@ export function createSaveFeedback(linkLabel = 'Открыть сохранён�
     if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     target.tabIndex = -1;
     target.focus({preventScroll:true});
-    target.scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:'center'});
+    const first = !card || card === $('saved-list').firstElementChild;
+    const start = first ? $('saved-section').closest('.mobile-secondary-details') || $('saved-section') : card;
+    cancelUI($('saved-section'));
+    cancelUI(card || target);
+    start.scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:'start'});
   });
   element.append(message, link);
   return {
@@ -145,7 +149,7 @@ export function createSaveFeedback(linkLabel = 'Открыть сохранён�
   };
 }
 
-export async function savePlace(rec, {compare=false, feedback=null}={}) {
+export async function savePlace(rec, {feedback=null}={}) {
   if (!state.current) return;
   // Фиксируем расчёт до ожидания блокировки: за это время фильтры и ответы могут измениться.
   const id = rec.origin==='manual'?manualPlaceId(state.current.analysis_id,rec):`${state.current.analysis_id}:${rec.rank}`;
@@ -153,6 +157,7 @@ export async function savePlace(rec, {compare=false, feedback=null}={}) {
     id,
     analysis_id: state.current.analysis_id,
     business: state.current.business,
+    adjusted: Boolean(state.current.correction_context?.counts?.added || state.current.correction_context?.counts?.removed),
     business_name: state.current.business_name,
     district: state.current.district,
     district_name: state.current.district_name,
@@ -188,7 +193,6 @@ export async function savePlace(rec, {compare=false, feedback=null}={}) {
   }, true, null, feedback ? message => { notice = message; } : storageStatus);
   const saved=state.saved.some(p=>p.id===id);
   if (feedback && notice) feedback.show(notice, result.success && saved ? id : null);
-  if(result.success&&saved&&compare&&state.comparison.size<3){state.comparison.add(id);renderSaved();}
   return {...result,saved,id};
 }
 
@@ -198,17 +202,134 @@ export function updateSaveButtons(feedback = false) {
     const newlySaved = exists && !b.classList.contains('is-saved');
     b.classList.toggle('is-saved', exists);
     b.setAttribute('aria-pressed', String(exists));
-    const selected=exists&&state.comparison.has(`${state.current?.analysis_id}:${b.dataset.rank}`);
-    const label=mobileSaving.matches?(selected?'В сравнении':exists?(state.comparison.size>=3?'Сохранено':'Добавить в сравнение'):'Сохранить'):(exists?'Сохранено':'Сохранить');
+    const label=exists?'Сохранено':'Сохранить';
+    b.disabled=exists;
     if (b.textContent !== label+(exists?' ✓':'')) {
       b.replaceChildren(node('span', 'save-label', label));
       if (exists) { const check = node('span', 'save-check', ' ✓'); check.setAttribute('aria-hidden', 'true'); b.append(check); }
     }
     const rec = state.current?.recommendations.find(place => place.rank === Number(b.dataset.rank));
     const place = isAlternative(rec) ? recommendationLabel(rec) : `место ${b.dataset.rank}`;
-    b.setAttribute('aria-label', `${label} — ${place}${exists&&state.comparison.size>=3&&!selected?' — выбор сравнения заполнен':''}`);
+    b.setAttribute('aria-label', `${label} — ${place}`);
     if (feedback && newlySaved) reveal(b, 'save-feedback', { duration: 'fast' });
   });
+}
+
+export function savedName(item) {
+  return typeof item.custom_name === 'string' ? item.custom_name.trim().slice(0, 60) : '';
+}
+
+function placeNameForm(item,edit) {
+  const form = node('form', 'saved-name-form');
+  const label = node('label', '', 'Название для себя');
+  const input = node('input');
+  input.type = 'text';
+  input.maxLength = 60;
+  input.value = savedName(item);
+  input.autocomplete = 'off';
+  label.append(input);
+  const submit = node('button', 'button secondary', 'Сохранить название');
+  submit.type = 'submit';
+  const notice = node('span', 'hint');
+  notice.setAttribute('role','status');
+  form.hidden=true;
+  const close=()=>{
+    if(submit.disabled)return;
+    form.hidden=true;
+    edit.setAttribute('aria-expanded','false');
+    edit.focus({preventScroll:true});
+  };
+  edit.setAttribute('aria-expanded','false');
+  edit.addEventListener('click',()=>{
+    if(!form.hidden)return close();
+    const current=state.saved.find(place=>place.id===item.id);
+    input.value=savedName(current || item);
+    notice.textContent='';
+    form.hidden=false;
+    edit.setAttribute('aria-expanded','true');
+    input.focus();
+  });
+  form.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){ event.stopPropagation(); event.preventDefault(); close(); }
+  });
+  const cancel=button('Отмена','action-tertiary',close);
+  const actions=node('div','saved-edit-actions');
+  actions.append(submit,cancel);
+  form.append(label, actions, notice);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = input.value.trim();
+    submit.disabled = cancel.disabled = input.disabled = true;
+    const result=await mutateSaved(latest => {
+      if (!latest.some(row => row.id === item.id)) return {message:'Место уже удалено.'};
+      return {
+        next:latest.map(row => row.id === item.id ? {...row, custom_name:name} : row),
+        message:name ? 'Название сохранено' : 'Название удалено'
+      };
+    }, false, null, message => { notice.textContent = message; });
+    submit.disabled = cancel.disabled = input.disabled = false;
+    if(result.persisted && result.success)close();
+  });
+  return form;
+}
+
+function savedTitle(item) {
+  return [savedName(item), item.business_name, placeLabel(item.recommendation)].filter(Boolean).join(' · ');
+}
+
+function addSavedHeader(card,item) {
+  const title=node('h3','',savedTitle(item));
+  const head=node('div','saved-card-title');
+  const edit=node('button','saved-icon saved-edit');
+  edit.type='button';
+  edit.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" fill="none"><path d="M4 20l5-1 12-12-5-5L4 14zM13 5l5 5"/></svg>';
+  const label=[item.business_name,item.district_name,placeLabel(item.recommendation)].join(', ');
+  edit.setAttribute('aria-label','Изменить название — '+label);
+  const form=placeNameForm(item,edit);
+  const menu=node('div','saved-actions-menu');
+  menu.hidden=true;
+  const more=button('⋯','saved-icon saved-more',()=>setMenu(menu.hidden));
+  more.setAttribute('aria-label','Ещё действия для места — '+label);
+  more.setAttribute('aria-expanded','false');
+  function setMenu(open,focus=true){
+    menu.hidden=!open;
+    more.setAttribute('aria-expanded',String(open));
+    if(focus)(open?remove:more).focus();
+  }
+  const remove=button('Удалить место','action-tertiary',async()=>{
+    setMenu(false);
+    if(!window.confirm('Удалить «'+title.textContent+'» и отметки проверки из этого браузера?'))return;
+    const next=card.nextElementSibling || card.previousElementSibling;
+    const result=await mutateSaved(latest=>({
+      next:latest.filter(p=>p.id!==item.id), message:'Место удалено из этого браузера.'
+    }),false,item.id);
+    if(result.persisted){
+      const target=next?.querySelector('h3')||$('saved-section').closest('details')?.querySelector('summary')||$('saved-title');
+      if(target.tagName!=='SUMMARY')target.tabIndex=-1;
+      target.focus();
+    }
+  });
+  menu.append(remove);
+  head.append(title,edit,more);
+  card.append(head,menu,form);
+  card.addEventListener('keydown',event=>{
+    if(!menu.hidden && event.key==='Escape'){
+      event.preventDefault();event.stopPropagation();setMenu(false);
+    }
+  });
+  card.addEventListener('focusout',event=>{
+    if(!menu.hidden && event.relatedTarget && !menu.contains(event.relatedTarget) && event.relatedTarget!==more)setMenu(false,false);
+  });
+}
+
+function closeSavedMenus(event) {
+  for(const toggle of document.querySelectorAll('.saved-more[aria-expanded=true]')){
+    const card=toggle.closest('.saved-card');
+    const menu=card.querySelector('.saved-actions-menu');
+    if(toggle.contains(event.target)||menu.contains(event.target))continue;
+    toggle.setAttribute('aria-expanded','false');
+    menu.hidden=true;
+  }
 }
 
 export function renderSaved() {
@@ -227,22 +348,31 @@ export function renderSaved() {
     // узлы раскрытия и ввода при событиях хранилища, чтобы не терять фокус.
     if (previous.has(item.id)) {
       const card = previous.get(item.id).card;
+      card.querySelector('h3').textContent = savedTitle(item);
+      const input = card.querySelector('.saved-name-form input');
+      if (input.form.hidden) input.value = savedName(item);
       card.querySelector('[data-testid="compare-place"]').checked = state.comparison.has(item.id);
       return;
     }
     const rec = item.recommendation, card = node('article', 'saved-card');
     card.dataset.testid = 'saved-card';
     card.dataset.savedId = item.id;
-    card.append(node('h3', '', `${item.business_name} · ${placeLabel(rec)}`), node('p', '', item.district_name));
-    card.append(node('p', 'saved-stats', `≈ ${fmt(rec.residents_in_radius)} жителей · ${fmt(rec.competitors_in_radius)} конкурентов в ${fmt(rec.radius_m)} м`));
+    addSavedHeader(card,item);
+    card.append(node('p', '', item.district_name));
+    const marks=marksInRadius(rec,item);
+    card.append(node('p', 'saved-stats', `≈ ${placeCounts(rec).residents} · ${marks}`));
     if (isPremises(rec) && rec.premises.partial_residents) card.append(node('p', 'hint', 'Часть радиуса выходит за границу выборки домов.'));
     card.append(node('p','saved-score',`${scoreText(rec.score)} — только внутри своего расчёта`));
     const metadata=node('details','saved-metadata');
-    metadata.append(node('summary','','Координаты и даты'),node('p','',coords(rec)),
+    metadata.append(node('summary','','Подробнее'),node('p','',coords(rec)),
       node('p','',`Данные: ${dateText(item.data_date)} · ${sourceText(item.source)}`),
       node('p','',`Сохранено: ${dateText(item.saved_at)}`));
+    const external = node('a', 'external-point', 'Открыть в OpenStreetMap ↗');
+    external.href = `https://www.openstreetmap.org/?mlat=${rec.lat}&mlon=${rec.lng}#map=18/${rec.lat}/${rec.lng}`;
+    external.target = '_blank';
+    external.rel = 'noopener noreferrer';
+    metadata.append(external);
     if(item.warning)metadata.append(node('p','',item.warning));
-    card.append(metadata);
     const actions = node('div', 'saved-card-actions'), label = node('label'), checkbox = node('input');
     checkbox.type = 'checkbox';
     checkbox.dataset.testid = 'compare-place';
@@ -259,19 +389,14 @@ export function renderSaved() {
       updateSaveButtons();
     });
     label.append(checkbox, node('span', '', 'Сравнить'));
-    const remove = button('Удалить', 'action-tertiary', () => mutateSaved(latest => ({
-      next: latest.filter(p => p.id !== item.id),
-      message: 'Место удалено из этого браузера.'
-    }), false, item.id));
-    remove.setAttribute('aria-label', `Удалить ${item.business_name}, ${placeLabel(rec)}`);
-    actions.append(label, remove);
+    actions.append(label);
     const open = button('Открыть на карте', 'button secondary', () => {
       document.dispatchEvent(new CustomEvent('gm:saved-place-open', { detail: { item } }));
     });
     open.dataset.testid = 'saved-place-open';
     open.setAttribute('aria-label', `Открыть на карте: ${item.business_name}, ${placeLabel(rec)}`);
     actions.prepend(open);
-    card.append(actions);
+    card.append(actions,metadata);
     card.append(fieldChecksBlock(item.id, { readSaved }));
     $('saved-list').append(card);
   });
@@ -292,22 +417,15 @@ export function comparisonRows() {
   return state.saved.filter(p => state.comparison.has(p.id));
 }
 
-export function fillTable(body, items, showWeights = items.some(item => validNetworkWeight(item.network_weight))) {
-  body.replaceChildren();
-  items.forEach(item => {
-    const r = item.recommendation, tr = node('tr'), title = node('td', '', `${item.business_name} · ${placeLabel(r)}`);
-    title.append(node('small', '', item.district_name), node('small','comparison-coordinates',coords(r)));
-    if (showWeights) title.append(node('small', '', `Вес сетей ${networkWeightText(item)}`));
-    tr.append(title, node('td', '', fmt(r.residents_in_radius)), node('td', '', `${fmt(r.radius_m)} м`), node('td', '', fmt(r.competitors_in_radius)), node('td', '', distance(r.nearest_competitor_m)), node('td', '', dateText(item.data_date)), node('td', '', scoreText(r.score)));
-    body.append(tr);
-  });
-}
-
 export function renderComparison() {
   const rows = comparisonRows();
   const comparison = $('comparison'), wasVisible = !comparison.hidden;
-  const focusHidden=!rows.length&&comparison.contains(document.activeElement);
-  setRevealed(comparison, !!rows.length, 'comparison');
+  const focusHidden=rows.length<2&&comparison.contains(document.activeElement);
+  setRevealed(comparison, rows.length>=2, 'comparison');
+  $('saved-next').textContent=rows.length===1?'Выберите ещё одно место.':'';
+  $('saved-next').hidden=rows.length!==1;
+  $('saved-compare').hidden=rows.length<2 && !(state.saved.length===2 && !rows.length);
+  $('saved-compare').textContent=rows.length ? `Сравнить ${rows.length} места` : 'Сравнить эти два места';
   fillComparison(rows);
   if (wasVisible && rows.length) reveal(comparison.querySelector('table'), 'comparison-update', { duration: 'fast' });
   updateReportAvailability();
@@ -319,13 +437,11 @@ export function renderComparison() {
   }
 }
 
-const compactComparison=matchMedia('(max-width:600px)');
-let comparisonHead;
 export const placeComparisonMetrics = [
   ['Жителей ≈', rec => fmt(rec.residents_in_radius)],
-  ['Конкуренты в радиусе', rec => fmt(rec.competitors_in_radius)],
+  ['Учтено заведений', rec => Number.isFinite(rec.competitors_in_radius)?fmt(rec.competitors_in_radius):'Нет данных'],
   ['Радиус', rec => `${fmt(rec.radius_m)}\u00a0м`],
-  ['Ближайший конкурент', rec => distance(rec.nearest_competitor_m)],
+  ['До ближайшей отметки', rec => Number.isFinite(rec.nearest_competitor_m)?distance(rec.nearest_competitor_m):'Нет данных'],
   ['Балл из 100', rec => scoreText(rec.score)],
 ];
 
@@ -337,32 +453,78 @@ export function appendComparisonRows(body, items, fields) {
     body.append(row);
   }
 }
-function fillComparison(rows){
-  const table=$('comparison').querySelector('table'),head=table.tHead,body=table.tBodies[0];
-  const showWeights=rows.some(item=>validNetworkWeight(item.network_weight));
+
+function fillComparison(rows) {
+  if(rows.length<2)return;
+  const table=$('comparison').querySelector('table');
+  const head=table.tHead, body=table.tBodies[0];
+  const same=get=>rows.every(item=>get(item)===get(rows[0]));
+  const common=[], varying=[];
+  const weightVisible=rows.some(item=>validNetworkWeight(item.network_weight)&&item.network_weight!==1);
+  const qualifiers=[
+    ['Район',item=>item.district_name],
+    ['Вид бизнеса',item=>item.business_name],
+    ['Дата данных',item=>dateText(item.data_date)],
+    ['Радиус',item=>`${fmt(item.recommendation.radius_m)} м`],
+    ['Поправки',item=>typeof item.adjusted==='boolean'?(item.adjusted?'Есть':'Нет'):'Нет сведений'],
+    ['Влияние заведений',item=>String(item.parameters.alpha).replace('.',',')],
+  ];
+  if(weightVisible)qualifiers.push(['Учёт сетей',networkWeightText]);
+  for (const [label,get] of qualifiers) {
+    if(!same(get)) varying.push([label,get]);
+    else if(label!=='Влияние заведений' && !(label==='Поправки' && get(rows[0])==='Нет')) {
+      common.push(label==='Учёт сетей' ? (rows[0].network_weight===0?'Сети исключены из оценки':'Сети учитываются с половинным весом') :
+        label==='Поправки'?'Поправки — '+get(rows[0]).toLocaleLowerCase('ru'):get(rows[0]));
+    }
+  }
+  $('comparison-context').textContent=common.join(' · ');
+  const comparable=same(item=>item.analysis_id) && same(item=>item.source) && same(item=>item.district) && same(item=>item.business) && same(item=>item.data_date)
+    && same(item=>item.network_weight) && same(item=>item.adjusted) && !varying.length;
+  const summary=$('comparison-differences');
+  summary.replaceChildren();
+  const first=rows[0].recommendation;
+  const pointName=rec=>rec.origin==='manual'?'ваше помещение':'место № '+rec.rank;
+  const target=rec=>rec.origin==='manual'?'помещения':'№ '+rec.rank;
+  if(comparable){
+    if(rows.length===3)summary.append(node('p','comparison-base','База сравнения — '+pointName(first)+'.'));
+    const partial=rows.some(({recommendation:rec})=>rec.premises?.partial_residents ||
+      rec.explanation?.risks?.some(risk=>risk.includes('пересекает границу загруженной области')));
+    const pairs=node('div','comparison-pairs');
+    for(const item of rows.slice(1)){
+      const other=item.recommendation;
+      const group=node('div');
+      group.append(node('h4','','Чем '+pointName(first)+' отличается от '+target(other)));
+      const list=node('ul');
+      for(const line of comparisonLines(first,other,rows[0]))list.append(node('li','',line));
+      group.append(list);
+      pairs.append(group);
+    }
+    summary.append(pairs);
+    if(partial)summary.append(node('p','comparison-boundary','У границы района часть домов может быть не учтена.'));
+  } else summary.append(node('p','','Разные расчёты. Сверьте параметры и даты. Баллы сопоставимы только внутри одного расчёта.'));
   const caption=table.caption??table.createCaption();
   caption.className='comparison-competitors-note';
-  caption.textContent='Конкуренты — число меток в радиусе.'+(showWeights?' Вес сетей меняет их вклад в балл.':'');
-  if(showWeights&&rows.some(item=>!validNetworkWeight(item.network_weight)))caption.append(' Прочерк означает, что вес для этого места не указан.');
-  comparisonHead??=head.innerHTML;
-  table.classList.toggle('comparison-transposed',compactComparison.matches);
-  table.parentElement.setAttribute('aria-label',compactComparison.matches?'Сравнение мест по показателям':'Таблица сравнения, доступна горизонтальная прокрутка');
-  if(!compactComparison.matches){head.innerHTML=comparisonHead;fillTable(body,rows,showWeights);return;}
+  const osm=rows.every(item=>['osm','cache'].includes(item.source)&&item.adjusted===false);
+  const category=categoryPlural(rows[0].business);
+  const sameCategory=category && same(item=>item.business);
+  const source=rows.every(item=>item.adjusted===true)?'С вашими поправками. ':osm?'По данным OSM. ':'';
+  caption.textContent=source+'Расстояния по прямой.'+(weightVisible?' Вес сетей меняет вклад отметок в балл.':'');
+  if(weightVisible&&rows.some(item=>!validNetworkWeight(item.network_weight)))caption.append(' Прочерк означает, что вес не указан.');
+  table.classList.add('comparison-transposed');
+  table.parentElement.setAttribute('aria-label','Сравнение мест по показателям');
   const header=node('tr'),label=node('th','','Показатель');label.scope='col';header.append(label);
   for(const item of rows){
-    const r=item.recommendation;
-    const cell=node('th','',r.origin==='manual'?placeLabel(r):recommendationLabel(r));cell.scope='col';
+    const name=placeLabel(item.recommendation);
+    const cell=node('th','',name);cell.scope='col';
+    if(savedName(item))cell.append(node('small','',savedName(item)));
+    if(rows.filter(row=>placeLabel(row.recommendation)===name).length>1)cell.append(node('small','',coords(item.recommendation)));
     header.append(cell);
   }
   head.replaceChildren(header);body.replaceChildren();
-  const [residents, competitors, radius, nearest, score] = placeComparisonMetrics.map(([name, value]) => [name, item => value(item.recommendation)]);
-  const fields=[
-    residents, competitors,
-    ...(showWeights?[['Вес сетей',networkWeightText]]:[]),
-    radius, nearest, score,
-    ['Дата данных',item=>dateText(item.data_date)],
-    ['Категория',item=>item.business_name],['Область',item=>item.district_name]
-  ];
-  appendComparisonRows(body, rows, fields);
+  const [residents, competitors, , nearest, score] = placeComparisonMetrics.map(([name, value]) => [name, item => value(item.recommendation)]);
+  if(osm&&sameCategory)competitors[0]='Отметки '+category+' в радиусе';
+  score[1]=item=>(item.recommendation.origin==='manual'?'≈ ':'')+scoreText(item.recommendation.score);
+  appendComparisonRows(body,rows,[residents,competitors,nearest,...(comparable?[score]:[]),...varying]);
+  $('comparison-notice').hidden=!comparable;
+  $('comparison-notice').textContent='100 баллов — лучший результат в этом расчёте. Число жителей не показывает, сколько будет покупателей.';
 }
-compactComparison.addEventListener('change',()=>fillComparison(comparisonRows()));

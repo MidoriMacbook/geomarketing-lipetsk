@@ -52,8 +52,7 @@ test('Настройки перед картой сохраняют фокус �
     await page.setViewportSize({ width, height: 844 });
     expect(await page.evaluate(() => {
       const bar = document.getElementById('mobile-settings-bar'), map = document.getElementById('map-card');
-      return !!(bar.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING)
-        && bar.getBoundingClientRect().bottom <= map.getBoundingClientRect().top;
+      return map.contains(bar) && bar.getBoundingClientRect().bottom <= document.getElementById('map').getBoundingClientRect().top;
     })).toBeTruthy();
   }
   for (const reducedMotion of ['no-preference', 'reduce']) {

@@ -19,7 +19,7 @@ for(const [width,height] of [[320,568],[375,667],[390,844]]){
   await settings.locator('#run').tap();
   await expect(settings).toBeHidden();
   await expect(page.locator('#map-title')).toBeFocused();
-  await expect(page.locator('#mobile-settings-selection')).toHaveText('мкр. Елецкий · Аптека');
+  await expect(page.locator('#mobile-settings-selection')).toHaveText('Елецкий · Аптека');
   const sheet=page.locator('#recommendations');
   await expect(sheet).toHaveAttribute('data-sheet-active','true');
   await expect(sheet.locator('.sheet-place')).toHaveCount(3);
@@ -67,7 +67,7 @@ test('три места сравниваются с возвратом к выб
  await pin.tap();
  const popup=page.locator('.map-inspection');
  await expect(popup).toContainText('Место 2');
- await expect(popup).toContainText(/конкурент.*учтено|нет отметок этой категории/);
+ await expect(popup).toContainText(/отмечен|нет отметок|Отметок в радиусе/);
  await expect.poll(()=>page.evaluate(()=>{
   const popup=document.querySelector('.map-inspection').getBoundingClientRect();
   const zoom=document.querySelector('.leaflet-control-zoom').getBoundingClientRect();
@@ -80,7 +80,7 @@ test('три места сравниваются с возвратом к выб
  await popup.getByRole('button',{name:'О месте'}).tap();
  await expect(sheet).toHaveAttribute('data-snap','expanded');
  const cards=page.getByTestId('recommendation-card');
- for(const card of await cards.all()){
+ for(const card of [cards.nth(2), cards.nth(0), cards.nth(1)]){
   const disclosure=card.locator('.mobile-rec-toggle');
   if(await disclosure.getAttribute('aria-expanded')==='false')await disclosure.tap();
   await card.getByTestId('save-place').tap();
@@ -88,11 +88,13 @@ test('три места сравниваются с возвратом к выб
  const rank=await page.locator('.recommendation-pin.is-selected').innerText();
  await page.locator('#comparison-guide-open').tap();
  await expect(sheet).toHaveAttribute('data-snap','peek');
+ for(const checkbox of await page.getByTestId('compare-place').all())await checkbox.check();
+ await page.locator('#saved-compare').tap();
  await expect(page.locator('#comparison-title')).toBeFocused();
  await expect(sheet).toHaveAttribute('data-sheet-active','false');
  const table=page.locator('#comparison .table-scroll');
  await expect(table.locator('thead th')).toHaveCount(4);
- await expect(table.locator('tbody tr')).toHaveCount(8);
+ await expect(table.locator('tbody tr')).toHaveCount(4);
  const metrics=await table.evaluate(el=>{
   const boundary=el.getBoundingClientRect(),first=el.querySelector('tbody th'),second=first.nextElementSibling;
   const initial=second.getBoundingClientRect().right<=boundary.right;
@@ -104,7 +106,7 @@ test('три места сравниваются с возвратом к выб
  expect(await table.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
  await page.locator('#compare-coverage').tap();
  await expect(page.locator('.coverage-pair')).toHaveCount(3);
- for(const label of ['Сравнить варианты 1 и 2','Сравнить варианты 1 и 3','Сравнить варианты 2 и 3']){
+ for(const label of ['Сравнить варианты 3 и 1','Сравнить варианты 3 и 2','Сравнить варианты 1 и 2']){
   await page.getByRole('button',{name:label,exact:true}).tap();
   await expect(page.locator('.map-overlap')).toBeVisible();
   await page.getByRole('button',{name:'Закрыть сравнение на карте'}).tap();

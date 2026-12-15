@@ -1,3 +1,4 @@
+import { revealMapTools } from './calculation-journey.js';
 import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { expect, test } from '@playwright/test';
 
@@ -149,7 +150,7 @@ test('контекст поправок на той же выгрузке не �
   expect(before.rank).toBe(2);
   expect(before.data.recommendations).toHaveLength(3);
   const beforeMap = await viewport(page);
-  await page.locator('#corrections-toggle').click();
+  await revealMapTools(page); await page.locator('#corrections-toggle').click();
   await expect(page.locator('#correction-add')).toBeEnabled();
   await page.locator('#correction-done').click();
   expect(context(await current(page))).toEqual(context(before));
@@ -159,7 +160,7 @@ test('контекст поправок на той же выгрузке не �
 
 test('обновление объясняет исчезнувшее исключение и сохраняет действующие поправки', async ({ page, baseURL }) => {
   await setup(page, baseURL);
-  await page.locator('#corrections-toggle').click();
+  await revealMapTools(page); await page.locator('#corrections-toggle').click();
   await expect(page.locator('#correction-add')).toBeEnabled();
   await page.locator('#correction-remove').click();
   await page.locator('#map [data-competitor-id="node:123"]').focus();

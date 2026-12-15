@@ -1,6 +1,7 @@
+import {state} from './state.js';
 import {node,button,fmt,distance,motionReduced} from './ui.js';
 import {createSaveFeedback,savePlace} from './saved-places.js';
-import {scoreText,placeCounts} from './result-format.js';
+import {scoreText,placeCounts,marksInRadius,radiusMetric} from './result-format.js';
 import {dataReliabilityBlock} from './data-reliability.js';
 import {isAlternative,recommendationLabel,alternativeExplanation} from './place-role.js';
 
@@ -8,12 +9,28 @@ import {isAlternative,recommendationLabel,alternativeExplanation} from './place-
 export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
  let popup=null,data=null,anchor=null,opener=null;
  const mobile=matchMedia('(max-width:600px)');
+ const slot=document.querySelector('.sheet-inspection');
  let docked=false;
+ const inSheet=()=>mobile.matches && slot && slot.closest('#recommendations').dataset.sheetLayout==='true';
+ mobile.addEventListener('change',()=>close());
+ document.addEventListener('gm:sheet-layout-change',()=>close());
+ document.addEventListener('gm:comparison-changed',()=>{
+  const box=slot?.firstElementChild || popup?.getContent();
+  const save=box?.querySelector?.('.map-inspection-save');
+  if(!save)return;
+  const saved=state.saved.some(item=>item.id===box.dataset.analysisId+':'+box.dataset.rank);
+  save.disabled=saved;
+  if(!saved){
+   save.hidden=false;
+   save.parentElement.classList.remove('map-inspection-saved');
+  }
+  save.textContent=saved?'Сохранено ✓':'Сохранить';
+ });
 
  const token=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
  const layer=L.layerGroup().addTo(map);
  map.getPane('popupPane').style.zIndex='1000';
- function close(){if(popup){if(popup.getElement())popup.getElement().inert=true;map.closePopup(popup);}popup=null;anchor=null;opener=null;docked=false;layer.clearLayers();}
+ function close(){slot?.replaceChildren();if(popup){if(popup.getElement())popup.getElement().inert=true;map.closePopup(popup);}popup=null;anchor=null;opener=null;docked=false;layer.clearLayers();}
  function dismiss(){
   const target=opener?.isConnected?opener:map.getContainer();
   close();target.focus({preventScroll:true});
@@ -110,24 +127,28 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   const score=node('p','map-inspection-score',scoreText(rec.score));
   const reading=node('div','map-inspection-reading');
   reading.append(node('span','map-inspection-place-label',recommendationLabel(rec)),score);box.append(reading);
-  const summary=node('p','map-inspection-mobile-summary');
-  const {residents,competitors}=placeCounts(rec);
-  const verifiedZero = rec.competitors_in_radius === 0 && data?.source !== 'demo'
-    && !data?.correction_context?.counts?.removed;
-  const competition = verifiedZero ? 'В OpenStreetMap нет отметок этой категории'
-    : Number.isFinite(rec.competitors_in_radius) ? competitors + ' учтено' : 'Данные о конкурентах недоступны';
-  const people = Number.isFinite(rec.residents_in_radius) ? '≈ ' + residents : 'Оценка жителей недоступна';
-  summary.textContent = 'В ' + fmt(rec.radius_m) + ' м: ' + people + ' · ' + competition;
-  box.append(summary,node('p','map-inspection-desktop-facts', summary.textContent),
-   node('p','map-inspection-desktop-facts',`Ближайший конкурент: ${distance(rec.nearest_competitor_m)}`));
-  if(!isAlternative(rec)&&Math.round(rec.score*100)<40)reading.append(node('span','map-inspection-weak','слабое место'));
+  const summary=node('div','map-inspection-mobile-summary');
+  const radius=Number.isFinite(rec.radius_m)?'В радиусе '+distance(rec.radius_m):'Радиус неизвестен';
+  const people=Number.isFinite(rec.residents_in_radius)?'≈ '+fmt(rec.residents_in_radius):'Нет данных';
+  const metric=(value,label)=>{
+   const group=node('div','inspection-metric');
+   group.append(node('strong','',value),node('span','',label));
+   return group;
+  };
+  summary.append(node('span','inspection-radius',radius),metric(people,'Жителей'),metric(...radiusMetric(rec,data)));
+  const nearest=Number.isFinite(rec.nearest_competitor_m)?distance(rec.nearest_competitor_m):'нет данных';
+  const line='До ближайшей отметки по прямой — '+nearest;
+  summary.append(node('span','inspection-distance',line));
+  box.append(summary,node('p','map-inspection-desktop-facts',(Number.isFinite(rec.residents_in_radius)?'≈ '+placeCounts(rec).residents:'Нет данных о жителях')+' · '+marksInRadius(rec,data)),
+   node('p','map-inspection-desktop-facts',line));
  }
  function saveAction(box,rec,label,showDetails){
   const actions=node('div','map-inspection-actions');
   const feedback=createSaveFeedback();
   const save=button(label,'button primary map-inspection-save',async()=>{
+   if (!data?.recommendations.includes(rec)) return;
    save.disabled=true;
-   const result=await savePlace(rec,{compare:true,feedback});
+   const result=await savePlace(rec,{feedback});
    if(!box.isConnected)return;
    save.disabled=false;
    if(result?.success&&result.saved){
@@ -140,6 +161,11 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
    }
    requestAnimationFrame(keepVisible);
   });
+  const savedId=`${data.analysis_id}:${rec.rank}`;
+  if(state.saved.some(item=>item.id===savedId)){
+    save.textContent='Сохранено ✓';
+    save.disabled=true;
+  }
   const more=button('О месте','button secondary map-place-details',showDetails);
   more.append(node('span','map-details-chevron'));more.lastChild.setAttribute('aria-hidden','true');
   actions.append(save,more);
@@ -164,18 +190,35 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   box.append(details);
  }
  function openPlace(rec,{trigger=null,fromKeyboard=false}={}){
+  if (!data?.recommendations.includes(rec)) return;
   close();opener=trigger;const box=card(`${recommendationLabel(rec)} · оценка`);facts(box,rec);
   if (isAlternative(rec)) box.dataset.placeRole = 'alternative';
-  box.append(dataReliabilityBlock(data,{compact:true}));
+  if(rec.rank===1)box.append(node('p','best-label','Лучшее в этом расчёте'));
+  if(data.data_reliability?.level==='low')box.append(node('p','low-note','Низкая полнота. Мало данных о заведениях. Проверьте их на месте.'));
+  else box.append(dataReliabilityBlock(data,{compact:true}));
   saveAction(box,rec,'Сохранить',()=>{
+   if (!box.isConnected || !data?.recommendations.includes(rec)) return;
    close();document.dispatchEvent(new CustomEvent('gm:place-details',{detail:{rank:rec.rank}}));
-   if(!matchMedia('(max-width:600px)').matches){const card=document.querySelector(`#recommendation-list [data-rank="${rec.rank}"]`);card?.scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:'nearest'});}
+   if(!inSheet()){
+    const item=document.querySelector(`#recommendation-list [data-rank="${rec.rank}"]`);
+    const toggle=item?.querySelector('.mobile-rec-toggle');
+    const mobileCard=toggle?.getClientRects().length;
+    if(mobileCard && toggle.getAttribute('aria-expanded')==='false')toggle.click();
+    (mobileCard?toggle:item?.querySelector('.place-select'))?.focus({preventScroll:true});
+    item?.scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:'start'});
+   }
   });
   const context=[dataReliabilityBlock(data)];
   const explanation = alternativeExplanation(rec, data.recommendations);
   if (explanation) context.push(node('p','map-inspection-difference',explanation));
   relativeNote(box,context);
-  show(rec,box,fromKeyboard);
+  box.dataset.analysisId=data.analysis_id;
+  box.dataset.rank=rec.rank;
+  box.dataset.point=[rec.lat,rec.lng].join(',');
+  if (inSheet()){
+   slot.replaceChildren(box);
+   if (fromKeyboard) box.querySelector('.map-inspection-close').focus({preventScroll:true});
+  } else show(rec,box,fromKeyboard);
  }
  function openDemand(center,index){
   close();const box=card('Скопление жителей');box.append(node('p','',`≈ ${fmt(center.residents)} жителей в этой группе домов`));
@@ -184,8 +227,22 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   else box.append(node('p','map-inspection-note','В этом кластере нет отдельной рекомендации.'));
   show(center,box);
  }
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&popup?.isOpen()){event.preventDefault();dismiss();}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&(popup?.isOpen()||slot?.firstElementChild?.getClientRects().length)){event.preventDefault();dismiss();}});
  document.addEventListener('gm:sheet-settled',keepVisible);
+ document.addEventListener('gm:show-place',event=>{
+  const rec=data?.recommendations.find(item=>item.rank===event.detail.rank);
+  if(inSheet() && rec)openPlace(rec,{trigger:document.activeElement});
+ });
+ document.addEventListener('gm:recommendation-selected',({detail})=>{
+  if(!inSheet() || data?.analysis_id!==detail.analysisId || slot.closest('#recommendations').dataset.snap!=='expanded')return;
+  const rec=data.recommendations.find(item=>item.rank===detail.rank && item.lat===detail.lat && item.lng===detail.lng);
+  if(rec)openPlace(rec);
+ });
  window.addEventListener('resize',()=>requestAnimationFrame(keepVisible));
- return {close,openPlace,openDemand,keepVisible,isOpen:()=>Boolean(popup?.isOpen()),setData(next){close();data=next;}};
+ // У мобильной сводки нет Leaflet popup. Пока человек читает пояснение,
+ // запоздалый кадр листа не должен сдвинуть карту под кнопкой поправок.
+ function blocksAutoFrame(){
+  return Boolean(popup?.isOpen() || slot?.querySelector('.map-inspection-info[aria-expanded="true"]'));
+ }
+ return {close,openPlace,openDemand,keepVisible,blocksAutoFrame,setData(next){close();data=next;}};
 }

@@ -31,7 +31,7 @@ test('место можно открыть сразу после записи и
   await expect(saved.locator('h3')).toHaveText(title);
   await expect(saved).toBeVisible();
   const exportButton=page.locator('#export-csv');
-  await expect(exportButton).toHaveAccessibleDescription(/Скачайте CSV, чтобы сохранить копию списка/);
+  await expect(exportButton).toHaveAccessibleDescription(/Только в этом браузере/);
   const event=page.waitForEvent('download');
   await exportButton.tap();
   const download=await event;

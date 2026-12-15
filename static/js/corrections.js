@@ -165,7 +165,8 @@ export function initCorrections({ fetchResult, onResult, onMap, isAvailable, onE
   $('correction-remove').addEventListener('click', () => setMode('remove'));
   $('correction-done').addEventListener('click', () => {
     setMode(null);
-    toggle.focus({ preventScroll: true });
+    const trigger = toggle.closest('.map-tools:not([open])')?.querySelector('summary') ?? toggle;
+    trigger?.focus({ preventScroll: true });
   });
   $('correction-undo').addEventListener('click', () => { if (draft.undo()) afterEdit(); });
   $('correction-reset').addEventListener('click', () => { if (draft.reset()) afterEdit(); });

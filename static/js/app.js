@@ -1,3 +1,4 @@
+import './result-sheet.js';
 import { state } from './state.js';
 import { initMobileWorkspace } from './mobile-workspace.js';
 import { initComparisonGuide } from './comparison-guide.js';
@@ -102,15 +103,24 @@ function bootstrap() {
       const heading = $('map-title');
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
-      $('map-card').scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' });
+      $('map-card').scrollIntoView({block:'start',behavior:'instant'});
     });
-    run(false);
+    run(false).then(()=>{
+      if (state.current && location.hash==='#map-title' && !state.activeRequest) {
+        $('map-card').scrollIntoView({block:'start',behavior:'instant'});
+      }
+    });
     return true;
   }
   function showExampleStatus(message = '') {
     $('hero-example-status').textContent = message;
     $('hero-example-status').hidden = !message;
   }
+  document.addEventListener('click', event => {
+    if (event.isTrusted && event.target.closest('a[href="#settings"], #hero-example-link, a[href="#area-explorer"]')) {
+      delete $('hero-premises').dataset.awaitingCalculation;
+    }
+  }, true);
   example.addEventListener('click', event => {
     event.preventDefault();
     if (catalogLoaded) calculateSelection(example.dataset.district, example.dataset.business);
@@ -294,7 +304,7 @@ function bootstrap() {
       $('catalog-status').firstChild.textContent = 'Не удалось загрузить районы и категории. ';
       $('retry-catalog').hidden = false;
       explorer.catalogUnavailable();
-      if (queuedExample) showExampleStatus('Каталог недоступен. Нажмите «Открыть пример» для повтора.');
+      if (queuedExample) showExampleStatus('Каталог недоступен. Нажмите «Обновить пример» для повтора.');
       setAnalysisState('error', 'Настройки недоступны · повторите загрузку');
     }
     finally {
@@ -413,7 +423,19 @@ function bootstrap() {
       }
     }
   }
-  $('run').addEventListener('click', () => run(false));
+  $('run').addEventListener('click', async () => {
+    await run(false);
+    if (state.activeRequest || $('mobile-settings-dialog').open) return;
+    if ($('hero-premises').dataset.awaitingCalculation && document.documentElement.dataset.analysisState === 'success') {
+      document.dispatchEvent(new Event('gm:premises-ready'));
+      return;
+    }
+    if (!matchMedia('(min-width:951px)').matches) return;
+    const rect = $('premises-open').getBoundingClientRect();
+    if (rect.top < $('site-header').getBoundingClientRect().bottom + 8 || rect.bottom > innerHeight || rect.top > innerHeight / 3) {
+      $('map-card').scrollIntoView({ block:'start', behavior:'instant' });
+    }
+  });
   $('network-weight').addEventListener('change', event => {
     if (!event.target.disabled) run(false, event.target.value);
   });

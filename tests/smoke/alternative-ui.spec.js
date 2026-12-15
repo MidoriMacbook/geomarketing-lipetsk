@@ -1,3 +1,4 @@
+import { visibleComparison } from './comparison-layout.js';
 import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
@@ -70,7 +71,7 @@ test('запасная роль объясняется отбором при б�
   const alternative = cards.filter({ has: page.getByText('Запасное место № 3', { exact: true }) });
   await expect(alternative.locator('.score')).toHaveText('100 из 100');
   await expect(cards.nth(1).locator('.score')).not.toHaveText('100 из 100');
-  await expect(alternative.locator('.place-difference')).toContainText('Добавлено после отбора основных мест с отдельными допусками по расстоянию и охвату.');
+  await expect(alternative.locator('.place-difference')).toContainText('Сначала выбираем основные места с разным охватом.');
   await expect(alternative.locator('.place-difference')).toContainText('640 м.');
   await expect(alternative.locator('.place-difference')).toContainText('25 % от числа жителей в меньшем охвате');
 });
@@ -126,9 +127,10 @@ test.describe('мобильные карточки и карта', () => {
       const actions = await popup.locator('.map-inspection-actions').boundingBox();
       const gaps = {
         left: box.x, right: width - box.x - box.width,
-        beforeZoom: zoomBox.y - box.y - box.height,
+        inSheet: box.y - sheetBox.y,
+        belowZoom: box.y - zoomBox.y - zoomBox.height,
         beforeSheet: sheetBox.y - zoomBox.y - zoomBox.height,
-        visibleActions: box.y + box.height - actions.y - actions.height,
+        visibleActions: Math.min(height,box.y + box.height) - actions.y - actions.height,
       };
       return Object.entries(gaps).filter(([, gap]) => gap < 0);
     }).toEqual([]);
@@ -173,14 +175,88 @@ for (const width of [375, 1440]) {
     await expect(comparison).toBeVisible();
     await expect(comparison.getByText('Запасное место № 2', { exact: width < 600 })).toBeVisible();
     await expect(comparison.getByText('Вариант 2', { exact: true })).toHaveCount(0);
-    const weight = comparison.getByRole('row', { name: /^Вес сетей/ });
-    if (width < 600) {
-      await expect(weight.getByRole('cell')).toHaveText(['—', '0,5', '0']);
-    } else {
-      await expect(comparison.getByText('Вес сетей 0,5', { exact: true })).toBeVisible();
-      await expect(comparison.getByText('Вес сетей 0', { exact: true })).toBeVisible();
-    }
-    await expect(comparison).toContainText('Конкуренты — число меток в радиусе. Вес сетей меняет их вклад в балл.');
+    const weight = comparison.getByRole('row', { name: /^Учёт сетей/ });
+    await expect(weight.getByRole('cell')).toHaveText(['—','С половинным весом','Исключены из оценки']);
+    await expect(comparison.getByText('Балл из 100')).toHaveCount(0);
+    await expect(comparison).toContainText('Расстояния по прямой. Вес сетей меняет вклад отметок в балл.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
+
+test.describe('Одна карточка для выбранного места',()=>{
+  test.use({isMobile:true,hasTouch:true,viewport:{width:375,height:667}});
+  for(const [first,last] of [[1,3],[3,1]])test(`Пин ${first} → список → ${last} → сравнение и возврат`,async({page,baseURL})=>{
+    await fixture(page,baseURL,2,[comparisons[0]],.56);
+    const sheet=page.locator('#recommendations');
+    await expect(sheet).toHaveAttribute('data-sheet-active','true');
+    const pin=rank=>page.locator('#map .recommendation-pin').filter({hasText:new RegExp('^'+rank+'$')});
+    await pin(first).tap();
+    const box=sheet.locator('.map-inspection');
+    await box.getByRole('button',{name:'Сохранить',exact:true}).tap();
+    await expect(box.getByRole('status')).toHaveText('Место сохранено');
+    await sheet.locator('.sheet-handle').tap();
+    const card=sheet.locator('article[data-rank="'+last+'"]');
+    const toggle=card.locator('.mobile-rec-toggle');
+    await toggle.tap();
+    if(await toggle.getAttribute('aria-expanded')==='false')await toggle.tap();
+    await card.getByTestId('save-place').tap();
+    const inputs=page.getByTestId('compare-place');
+    await expect(inputs).toHaveCount(2);
+    for(const input of await inputs.all())await expect(input).not.toBeChecked();
+    await page.locator('#comparison-guide-open').tap();
+    for(const input of await inputs.all())await expect(input).toBeChecked();
+    await page.locator('#comparison-map-link').tap();
+    const data=await page.evaluate(async()=> (await import('/static/js/state.js')).state.current);
+    const chosen=data.recommendations.find(r=>r.rank===last);
+    await expect(pin(last)).toHaveClass(/is-selected/);
+    await expect(page.locator('#map .map-inspection')).toHaveCount(0);
+    await expect(box).toHaveAttribute('data-analysis-id',data.analysis_id);
+    await expect(box).toHaveAttribute('data-point',[chosen.lat,chosen.lng].join(','));
+    await expect(box.locator('.map-inspection-score')).toContainText(Math.round(chosen.score*100)+' из 100');
+    await expect(box.locator('.map-inspection-mobile-summary')).toContainText(chosen.residents_in_radius.toLocaleString('ru-RU'));
+    const metrics=box.locator('.inspection-metric strong');
+    await expect(metrics.last()).toHaveText(String(chosen.competitors_in_radius));
+    if(Number.isFinite(chosen.nearest_competitor_m))
+      await expect(box.locator('.inspection-distance')).toContainText(Math.round(chosen.nearest_competitor_m).toLocaleString('ru-RU'));
+    await expect(box.locator('.map-inspection-save')).toBeDisabled();
+    await expect(box.locator('.map-inspection-place-label')).toContainText(last===3?'Запасное место № 3':'Место 1');
+    await box.getByRole('button',{name:'О месте'}).tap();
+    await expect(card).toHaveClass(/selected/);
+    await expect(card.locator('.mobile-rec-toggle')).toBeInViewport();
+  });
+});
+
+for (const [width,height] of [[1366,768],[1440,900]]) {
+  test('Все ячейки сравнения видны после перехода и выбора пары · '+width, async({page,baseURL})=>{
+    await page.setViewportSize({width,height});
+    await fixture(page,baseURL,2,[comparisons[0]],.56);
+    const recs=await page.evaluate(async()=> (await import('/static/js/state.js')).state.current.recommendations);
+    const table=page.locator('#comparison table');
+    const save=page.getByTestId('save-place');
+    const check=async(indices,initial=false)=>{
+      await visibleComparison(table,{initial});
+      for (const [i,key] of ['residents_in_radius','competitors_in_radius'].entries()) {
+        await expect(table.locator('tbody tr').nth(i).locator('td')).toHaveText(
+          indices.map(n=>recs[n][key].toLocaleString('ru-RU')));
+      }
+    };
+    await save.nth(0).click();
+    await save.nth(2).click();
+    await page.locator('#comparison-guide-open').click();
+    await check([0,2],true);
+    await page.evaluate(()=>window.scrollBy({top:200,behavior:'instant'}));
+    await check([0,2]);
+    await save.nth(1).click();
+    const choices=page.getByTestId('compare-place');
+    await choices.last().check();
+    await page.locator('#saved-compare').click();
+    await check([0,2,1],true);
+    await choices.nth(1).uncheck();
+    await page.locator('#saved-compare').click();
+    await check([0,1],true);
+    await page.setViewportSize({width:390,height:844});
+    await check([0,1]);
+    await page.setViewportSize({width,height});
+    await check([0,1]);
   });
 }

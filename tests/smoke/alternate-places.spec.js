@@ -1,3 +1,4 @@
+import { revealMapTools } from './calculation-journey.js';
 import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
@@ -48,7 +49,7 @@ test('подготовка поправок сохраняет выдачу ис
   await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();
   const before = await current(page);
   expect(before.places).toHaveLength(2);
-  await page.locator('#corrections-toggle').click();
+  await revealMapTools(page); await page.locator('#corrections-toggle').click();
   await expect(page.locator('#correction-add')).toBeEnabled();
   expect(await current(page)).toEqual(before);
   await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();
@@ -92,7 +93,7 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
 
     const map = page.locator('#map');
     const sheet = page.locator('#recommendations');
-    const popup = page.locator('#map .map-inspection');
+    const popup = page.locator('.map-inspection');
     const rankPin = rank => map.locator('[role="button"]').filter({
       has: page.locator('.recommendation-pin', { hasText: new RegExp(`^${rank}$`) }),
     });
@@ -142,6 +143,7 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
     const comparison = page.locator('#comparison');
     const savedSection = page.locator('#saved-section');
     await openMobileSection(savedSection);
+    await page.locator('#saved-compare').click();
     await expect(comparison).toContainText('Запасное место');
     await expect(comparison).toContainText(/место 1/i);
     await page.locator('#comparison-map-link').click();

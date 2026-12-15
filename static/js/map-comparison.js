@@ -24,11 +24,14 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
   if(rows.length===3){
    action.setAttribute('aria-expanded','false');action.setAttribute('aria-controls','coverage-pairs');
    for(const [a,b] of [[0,1],[0,2],[1,2]]){
-    const pair=[rows[a],rows[b]],chip=button(`${a+1} и ${b+1}`,'coverage-pair',()=>open(pair));
-    chip.setAttribute('aria-label',`Сравнить варианты ${a+1} и ${b+1}`);chip.disabled=!valid(pair);pairs.append(chip);
+    const pair=[rows[a],rows[b]];
+    const names=pair.map(({recommendation:rec})=>rec.origin==='manual'?'Помещение':String(rec.rank));
+    const label=names[0]===names[1]?pair.map(item=>coords(item.recommendation)).join(' и '):names.join(' и ');
+    const chip=button(label,'coverage-pair',()=>open(pair));
+    chip.setAttribute('aria-label',`Сравнить варианты ${label}`);chip.disabled=!valid(pair);pairs.append(chip);
    }
   }else{action.removeAttribute('aria-expanded');action.removeAttribute('aria-controls');}
-  hint.textContent=rows.length<2?'Выберите ещё одно место для сравнения.':!valid(rows)?'Откройте исходное исследование выбранной пары: для общего охвата нужны дома того же расчёта.':'Общая аудитория считается по домам в обоих радиусах.';
+  hint.textContent=rows.length<2?'Выберите ещё одно место для сравнения.':!valid(rows)?'Откройте исходное исследование выбранной пары: для общего охвата нужны дома того же расчёта.':'Общий охват — жители домов, попавших в оба круга.';
   if(opened==='comparison')clear();
  }
  function frameCircles(bounds){
@@ -51,7 +54,7 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
   const heading=node('div','map-overlap-heading');heading.append(node('strong','',`Общих жителей: ${fraction}`),button('×','map-inspection-close',clear));heading.lastChild.setAttribute('aria-label','Закрыть сравнение на карте');
   banner.append(heading,node('p','',`${placeLabel(a)} и ${placeLabel(b)} · ≈ ${fmt(overlap.residents)} общих жителей`),node('small','',`Жителей в объединённом охвате: ${fmt(overlap.union)}. Общих домов: ${fmt(overlap.houses)}.`));
   if(overlap.percent>50)banner.append(node('p','map-overlap-warning','Эти места почти не отличаются по аудитории.'));
-  banner.hidden=false;document.dispatchEvent(new Event('gm:map-focus'));map.getContainer().scrollIntoView({behavior:'instant',block:'center'});
+  banner.hidden=false;document.dispatchEvent(new Event('gm:map-focus'));document.getElementById('map-card').scrollIntoView({behavior:'instant',block:'start'});
   frame=requestAnimationFrame(()=>{if(opened==='comparison')frameCircles(bounds);});
  }
  function openSaved(item){
@@ -59,7 +62,7 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
   if(saved.origin==='manual')return;
   const current=findSavedRecommendation(data,item);
   document.dispatchEvent(new Event('gm:map-focus'));
-  map.getContainer().scrollIntoView({behavior:'instant',block:'center'});
+  document.getElementById('map-card').scrollIntoView({behavior:'instant',block:'start'});
   if(current){
    onSelectSaved(current);
    const title=document.getElementById('map-title');
@@ -84,6 +87,14 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
   frame=requestAnimationFrame(()=>{if(opened==='saved')frameCircles(latLng.toBounds(saved.radius_m*2));});
  }
  document.addEventListener('gm:comparison-changed',sync);document.addEventListener('gm:recommendation-selected',()=>{if(opened)clear();});
- document.addEventListener('gm:saved-place-open',event=>openSaved(event.detail.item));
+ document.addEventListener('gm:saved-place-open',({detail:{item}})=>{
+  if (!state.current) {
+   const context = `Сохранённое место · ${item.district_name} · ${item.business_name}`;
+   document.getElementById('analysis-status').textContent=context;
+   document.getElementById('map-context').textContent=context;
+   document.getElementById('result-empty').hidden=true;
+  }
+  openSaved(item);
+ });
  return {clear,isOpen:()=>opened!==null,setData(next){clear();data=next;analysis=next?createMapAnalysis(next):null;sync();}};
 }

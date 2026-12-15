@@ -1,5 +1,5 @@
 import {motionReduced,animateUI} from './ui.js';
-import './result-sheet.js';
+
 
 // Только представление. Расчёт, состояние и сохранения принадлежат прежним модулям.
 const root=document.documentElement;

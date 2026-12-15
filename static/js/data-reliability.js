@@ -21,7 +21,7 @@ export function dataReliabilityBlock(data, { compact = false } = {}) {
 
   if (data.source !== 'demo') {
     const toggle = $('corrections-toggle');
-    const action = button('Уточнить конкурентов', 'data-reliability-action', () => {
+    const action = button('Изменить список заведений', 'data-reliability-action', () => {
       toggle.dispatchEvent(new Event('gm:open-corrections'));
     });
     action.dataset.openCorrections = '';

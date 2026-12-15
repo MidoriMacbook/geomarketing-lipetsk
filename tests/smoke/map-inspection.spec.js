@@ -1,19 +1,20 @@
+import { revealMapTools } from './calculation-journey.js';
 import { requestDefaultCalculation } from './calculation-journey.js';
 import {test,expect} from '@playwright/test';
 test('перетаскивание карты не проверяет случайную точку',async({page,baseURL})=>{
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
- await page.locator('#premises-open').click();await page.locator('#premises-pick').click();
+ await revealMapTools(page); await page.locator('#premises-open').click();await page.locator('#premises-pick').click();
  await page.locator('#map').scrollIntoViewIfNeeded();const box=await page.locator('#map').boundingBox();
  await page.mouse.move(box.x+100,box.y+100);await page.mouse.down();await page.mouse.move(box.x+220,box.y+160,{steps:8});await page.mouse.up();
  await expect(page.locator('.premises-pin')).toHaveCount(0);
 });
-test('пин открывает выноску над полосой, только «О месте» раскрывает список',async({page,baseURL})=>{
+test('пин открывает сводку в нижней панели, только «О месте» раскрывает список',async({page,baseURL})=>{
  await page.setViewportSize({width:375,height:667});await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());
  await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
  await page.locator('#map').evaluate(el=>scrollTo({top:scrollY+el.getBoundingClientRect().top-110,behavior:'instant'}));await page.waitForTimeout(700);
  await page.locator('.recommendation-pin').first().click();const popup=page.locator('.map-inspection');
  await expect(popup).toHaveAttribute('aria-label','Место 1 · оценка');await expect(page.locator('#recommendations')).toHaveAttribute('data-snap','peek');
- await expect.poll(async()=>{const box=await popup.boundingBox(),sheet=await page.locator('#recommendations').boundingBox();return box.y>=80&&box.y+box.height<sheet.y;}).toBe(true);
+ await expect.poll(async()=>{const box=await popup.boundingBox(),sheet=await page.locator('#recommendations').boundingBox();return box.y>=sheet.y&&box.y+box.height<=668;}).toBe(true);
  await expect.poll(async()=>{const a=await popup.boundingBox(),b=await page.locator('.leaflet-control-zoom').boundingBox();return a.x+a.width<=b.x||b.x+b.width<=a.x||a.y+a.height<=b.y||b.y+b.height<=a.y;}).toBe(true);
  const info=popup.locator('.map-inspection-score button');
  await expect(info).toHaveAttribute('aria-label','Пояснение оценки и данных');
@@ -45,7 +46,8 @@ test('карточка и пин связаны наведением, Enter от
 });
 test('два сохранённых места показывают общую аудиторию по домам',async({page,baseURL})=>{
  await page.route('**/*',r=>new URL(r.request().url()).origin===baseURL?r.continue():r.abort());await page.goto('/');await requestDefaultCalculation(page);await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
- await page.evaluate(async()=>{const {state}=await import('/static/js/state.js');const {savePlace}=await import('/static/js/saved-places.js');for(const rec of state.current.recommendations.slice(0,2))await savePlace(rec,{compare:true});});
+ await page.evaluate(async()=>{const {state}=await import('/static/js/state.js');const {savePlace}=await import('/static/js/saved-places.js');for(const rec of state.current.recommendations.slice(0,2))await savePlace(rec);});
+ await page.locator('#saved-compare').click();
  await page.locator('#compare-coverage').click();await expect(page.locator('.map-overlap')).toBeVisible();await expect(page.locator('.map-overlap')).toContainText('Общих жителей: 0 % от числа жителей объединённого охвата');
  await page.getByRole('button',{name:'Закрыть сравнение на карте'}).click();await expect(page.locator('.map-overlap')).toBeHidden();
 });
