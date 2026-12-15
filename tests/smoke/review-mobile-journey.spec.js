@@ -17,7 +17,7 @@ test('До явного действия есть датированный пр�
   await expect(page.locator('#hero-map-link')).toHaveAttribute('href','#settings');
   expect(calls).toHaveLength(0);
 
-  await page.getByRole('link', { name:'Повторить на текущих данных' }).click();
+  await page.getByRole('link', { name:'Обновить пример' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
   expect(calls).toHaveLength(1);
   const request = new URL(calls[0]);
@@ -148,6 +148,7 @@ test('Название выводится текстом, обновляется
   const link = saved.locator('.external-point');
   const url = await link.getAttribute('href');
   expect(url).toMatch(/^https:\/\/www\.openstreetmap\.org\/\?mlat=52\./);
+  await saved.getByRole('button',{name:/Изменить название/}).click();
   await saved.getByLabel('Название для себя').fill(text);
   await saved.getByRole('button',{name:'Сохранить название'}).click();
   await expect(saved.locator('h3')).toContainText(text);
@@ -156,6 +157,7 @@ test('Название выводится текстом, обновляется
   await expect(saved.locator('h3 b')).toHaveCount(0);
   await expand.click();
   await expect(link).toHaveAttribute('href',url);
+  await saved.getByRole('button',{name:/Изменить название/}).click();
   await saved.getByLabel('Название для себя').fill('');
   await saved.getByRole('button',{name:'Сохранить название'}).click();
   await expect(saved.locator('h3')).not.toContainText(text);
@@ -196,4 +198,45 @@ test('Печать одной записи не возвращает сняту�
   await print();
   await expect(report.locator('table.comparison-transposed')).toHaveCount(0);
   await expect(report).toContainText('Сохранённое место');
+});
+
+test('Имя и меню последней записи доступны с клавиатуры, удаление требует подтверждения', async ({page})=>{
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  for (const n of [0,1]) await page.getByTestId('save-place').nth(n).click();
+  const saved=page.getByTestId('saved-card').last();
+  const edit=saved.getByRole('button',{name:/Изменить название/});
+  await edit.press('Enter');
+  const input=saved.getByLabel('Название для себя');
+  await input.fill('Не сохранять');
+  await input.press('Escape');
+  await expect(edit).toBeFocused();
+  await edit.click();
+  await expect(input).toHaveValue('');
+  const text='=Точка у парка '+ 'Я'.repeat(43);
+  await input.fill(text);
+  await input.press('Enter');
+  await expect(edit).toBeFocused();
+  await page.locator('#saved-compare').click();
+  await expect(page.locator('#comparison thead')).toContainText(text);
+  const csv=page.waitForEvent('download');
+  await page.locator('#export-csv').click();
+  const { readFile }=await import('node:fs/promises');
+  expect(await readFile(await (await csv).path(),'utf8')).toContain("'"+text);
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.locator('#comparison-print').evaluate(el=>el.closest('details').open=true);
+  await page.locator('#comparison-print').click();
+  await expect(page.locator('#print-report-content')).toContainText(text);
+  const toggle=saved.getByRole('button',{name:/Ещё.*места/});
+  await toggle.press('Enter');
+  const remove=saved.getByRole('button',{name:/Удалить место/});
+  await expect(remove).toBeFocused();
+  await remove.press('Escape');
+  await expect(toggle).toBeFocused();
+  for(const accept of [false,true]){
+    await toggle.click();
+    page.once('dialog',dialog=>accept?dialog.accept():dialog.dismiss());
+    await remove.click();
+    await expect(page.getByTestId('saved-card')).toHaveCount(accept?1:2);
+  }
 });

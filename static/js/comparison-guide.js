@@ -1,5 +1,5 @@
 import {state} from './state.js';
-import {motionReduced} from './ui.js';
+import {cancelUI,motionReduced} from './ui.js';
 import {renderComparison} from './saved-places.js';
 
 function openSavedComparison() {
@@ -14,6 +14,8 @@ function openSavedComparison() {
   if (!target) return;
   document.dispatchEvent(new Event('gm:leave-results'));
   for(let parent=target.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+  // scrollIntoView uses the animated rectangle, including its initial translation.
+  for(const id of ['saved-section','comparison'])cancelUI(document.getElementById(id));
   if (target.tagName!=='INPUT') target.tabIndex=-1;
   target.focus({preventScroll:true});
   target.scrollIntoView({behavior:motionReduced()?'instant':'smooth',block:target.tagName==='INPUT'?'center':'start'});

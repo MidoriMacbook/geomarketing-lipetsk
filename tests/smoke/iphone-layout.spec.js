@@ -15,6 +15,14 @@ for(const [width,height] of [[320,667],[375,667],[390,844]])test.describe(`${wid
    const gap=await page.evaluate(()=>document.querySelector('#workspace>.analysis-context-row').getBoundingClientRect().top-document.querySelector('#map-card').getBoundingClientRect().bottom);
    expect(gap).toBeGreaterThanOrEqual(0);expect(gap).toBeLessThanOrEqual(24);
   };
+  await page.locator('#map-card').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  await expect(sheet).toHaveAttribute('data-sheet-active','true');
+  await expect.poll(()=>page.evaluate(()=>{
+   const rect=sel=>document.querySelector(sel).getBoundingClientRect();
+   const chip=rect('#trust-summary'), map=rect('#map'), top=rect('#site-header').bottom;
+   return chip.bottom<=rect('#recommendations').top && map.top>=top && map.height>=300 &&
+    document.querySelector('#trust-summary').contains(document.elementFromPoint(chip.x+chip.width/2,chip.y+chip.height/2));
+  })).toBe(true);
   await page.locator('#map').evaluate(el=>scrollTo({top:scrollY+el.getBoundingClientRect().top-110,behavior:'instant'}));
   await expect(sheet).toHaveAttribute('data-sheet-active','true');await check();
   await page.locator('.sheet-handle').tap();await expect(sheet).toHaveAttribute('data-snap','expanded');await check();

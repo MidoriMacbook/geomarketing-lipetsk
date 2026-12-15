@@ -1,7 +1,7 @@
 import {state} from './state.js';
 import {node,button,fmt,distance,motionReduced} from './ui.js';
 import {createSaveFeedback,savePlace} from './saved-places.js';
-import {scoreText,placeCounts,marksInRadius} from './result-format.js';
+import {scoreText,placeCounts,marksInRadius,radiusMetric} from './result-format.js';
 import {dataReliabilityBlock} from './data-reliability.js';
 import {isAlternative,recommendationLabel,alternativeExplanation} from './place-role.js';
 
@@ -127,12 +127,20 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
   const score=node('p','map-inspection-score',scoreText(rec.score));
   const reading=node('div','map-inspection-reading');
   reading.append(node('span','map-inspection-place-label',recommendationLabel(rec)),score);box.append(reading);
-  const summary=node('p','map-inspection-mobile-summary');
-  const {residents}=placeCounts(rec);
-  const people = Number.isFinite(rec.residents_in_radius) ? '≈ ' + residents : 'Оценка жителей недоступна';
-  summary.textContent = people + ' · ' + marksInRadius(rec,data);
-  box.append(summary,node('p','map-inspection-desktop-facts', summary.textContent),
-   node('p','map-inspection-desktop-facts',`Ближайший конкурент: ${distance(rec.nearest_competitor_m)}`));
+  const summary=node('div','map-inspection-mobile-summary');
+  const radius=Number.isFinite(rec.radius_m)?'В радиусе '+distance(rec.radius_m):'Радиус неизвестен';
+  const people=Number.isFinite(rec.residents_in_radius)?'≈ '+fmt(rec.residents_in_radius):'Нет данных';
+  const metric=(value,label)=>{
+   const group=node('div','inspection-metric');
+   group.append(node('strong','',value),node('span','',label));
+   return group;
+  };
+  summary.append(node('span','inspection-radius',radius),metric(people,'Жителей'),metric(...radiusMetric(rec,data)));
+  const nearest=Number.isFinite(rec.nearest_competitor_m)?distance(rec.nearest_competitor_m):'нет данных';
+  const line='До ближайшей отметки по прямой — '+nearest;
+  summary.append(node('span','inspection-distance',line));
+  box.append(summary,node('p','map-inspection-desktop-facts',(Number.isFinite(rec.residents_in_radius)?'≈ '+placeCounts(rec).residents:'Нет данных о жителях')+' · '+marksInRadius(rec,data)),
+   node('p','map-inspection-desktop-facts',line));
  }
  function saveAction(box,rec,label,showDetails){
   const actions=node('div','map-inspection-actions');

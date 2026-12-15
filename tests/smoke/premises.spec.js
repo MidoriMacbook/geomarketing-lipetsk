@@ -1,3 +1,4 @@
+import { visibleComparison } from './comparison-layout.js';
 import { revealMapTools } from './calculation-journey.js';
 import { requestDefaultCalculation } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
@@ -36,6 +37,7 @@ for (const width of [320, 375, 390, 1440]) {
     const second = await pair.locator('option').nth(1).textContent();
     await pair.selectOption({ index: 1 });
     await expect(panel.getByRole('table')).toContainText(second);
+    await visibleComparison(panel.getByRole('table'));
     await page.evaluate(() => { window.print = () => {}; });
     await panel.getByRole('button', { name: 'Открыть чек-лист' }).click();
     await expect(page.locator('#print-report-content')).toContainText('Примерный балл по сетке');

@@ -1,3 +1,4 @@
+import { visibleComparison } from './comparison-layout.js';
 import { requestDefaultCalculation, openResultAction } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
@@ -177,7 +178,7 @@ for (const width of [375, 1440]) {
     const weight = comparison.getByRole('row', { name: /^Учёт сетей/ });
     await expect(weight.getByRole('cell')).toHaveText(['—','С половинным весом','Исключены из оценки']);
     await expect(comparison.getByText('Балл из 100')).toHaveCount(0);
-    await expect(comparison).toContainText('Конкуренты — число меток в радиусе. Вес сетей меняет их вклад в балл.');
+    await expect(comparison).toContainText('Расстояния по прямой. Вес сетей меняет вклад отметок в балл.');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
@@ -213,6 +214,10 @@ test.describe('Одна карточка для выбранного места'
     await expect(box).toHaveAttribute('data-point',[chosen.lat,chosen.lng].join(','));
     await expect(box.locator('.map-inspection-score')).toContainText(Math.round(chosen.score*100)+' из 100');
     await expect(box.locator('.map-inspection-mobile-summary')).toContainText(chosen.residents_in_radius.toLocaleString('ru-RU'));
+    const metrics=box.locator('.inspection-metric strong');
+    await expect(metrics.last()).toHaveText(String(chosen.competitors_in_radius));
+    if(Number.isFinite(chosen.nearest_competitor_m))
+      await expect(box.locator('.inspection-distance')).toContainText(Math.round(chosen.nearest_competitor_m).toLocaleString('ru-RU'));
     await expect(box.locator('.map-inspection-save')).toBeDisabled();
     await expect(box.locator('.map-inspection-place-label')).toContainText(last===3?'Запасное место № 3':'Место 1');
     await box.getByRole('button',{name:'О месте'}).tap();
@@ -220,3 +225,38 @@ test.describe('Одна карточка для выбранного места'
     await expect(card.locator('.mobile-rec-toggle')).toBeInViewport();
   });
 });
+
+for (const [width,height] of [[1366,768],[1440,900]]) {
+  test('Все ячейки сравнения видны после перехода и выбора пары · '+width, async({page,baseURL})=>{
+    await page.setViewportSize({width,height});
+    await fixture(page,baseURL,2,[comparisons[0]],.56);
+    const recs=await page.evaluate(async()=> (await import('/static/js/state.js')).state.current.recommendations);
+    const table=page.locator('#comparison table');
+    const save=page.getByTestId('save-place');
+    const check=async(indices,initial=false)=>{
+      await visibleComparison(table,{initial});
+      for (const [i,key] of ['residents_in_radius','competitors_in_radius'].entries()) {
+        await expect(table.locator('tbody tr').nth(i).locator('td')).toHaveText(
+          indices.map(n=>recs[n][key].toLocaleString('ru-RU')));
+      }
+    };
+    await save.nth(0).click();
+    await save.nth(2).click();
+    await page.locator('#comparison-guide-open').click();
+    await check([0,2],true);
+    await page.evaluate(()=>window.scrollBy({top:200,behavior:'instant'}));
+    await check([0,2]);
+    await save.nth(1).click();
+    const choices=page.getByTestId('compare-place');
+    await choices.last().check();
+    await page.locator('#saved-compare').click();
+    await check([0,2,1],true);
+    await choices.nth(1).uncheck();
+    await page.locator('#saved-compare').click();
+    await check([0,1],true);
+    await page.setViewportSize({width:390,height:844});
+    await check([0,1]);
+    await page.setViewportSize({width,height});
+    await check([0,1]);
+  });
+}

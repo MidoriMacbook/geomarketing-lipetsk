@@ -28,20 +28,21 @@ export function ScrollReveal({ enabled }) {
     // к элементу за экраном. Фиксируем геометрию на время нажатия, чтобы down/up
     // не попали в разные элементы. Фокус клавиатуры показывает содержимое сразу.
     const hold = el => { const animation=animations.get(el); if(animation){animation.pause();el.style.opacity='1';} };
-    let pointerHeld=false,resumeFrame=0,releaseTimer=0;
-    const onPointer = event => {clearTimeout(releaseTimer);pointerHeld=true;blocks.forEach(el=>{if(el.contains(event.target))hold(el);});};
+    let pointerHeld=null,resumeFrame=0,releaseTimer=0;
+    const onPointer = event => {clearTimeout(releaseTimer);pointerHeld=event.target;blocks.forEach(el=>{if(el.contains(event.target))hold(el);});};
     const release = () => {
       clearTimeout(releaseTimer);
       cancelAnimationFrame(resumeFrame);
       // После pointerup касание создаёт совместимые события мыши и фокуса.
       // Сохраняем фиксацию до окончания обработки этого click.
-      resumeFrame=requestAnimationFrame(()=>{resumeFrame=0;pointerHeld=false;animations.forEach(animation=>animation.resume());});
+      resumeFrame=requestAnimationFrame(()=>{resumeFrame=0;pointerHeld=null;animations.forEach(animation=>animation.resume());});
     };
     const onUp=()=>{releaseTimer=setTimeout(release,500);};
-    const onKey=()=>{pointerHeld=false;release();};
+    const onKey=()=>{pointerHeld=null;release();};
     const onFocus = event => blocks.forEach(el=>{
       if(!el.contains(event.target))return;
-      if(pointerHeld)hold(el);else finish(el);
+      // Программный фокус ссылки назначения должен снять сдвиг до scrollIntoView.
+      if(pointerHeld && event.target.contains(pointerHeld))hold(el);else finish(el);
     });
     for (const el of blocks) {
       if (completed.current.has(el)) continue;

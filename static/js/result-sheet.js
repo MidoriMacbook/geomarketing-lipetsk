@@ -17,6 +17,16 @@ let snap='peek',layout=false,active=false,ready=false,mapVisible=false,drag=null
 let savedScroll=null,isolation=[],key='',settleTimer=0,readyTimer=0,pending=false;
 const peekHeight=()=>Math.ceil(controls.offsetHeight+5+parseFloat(getComputedStyle(sheet).paddingBottom));
 const offset=()=>Math.max(0,sheet.getBoundingClientRect().height-peekHeight());
+// Measure the permanent strip only. Opening a place must not resize the map.
+function sizeMap(){
+ if(!mobile.matches || drag) return;
+ const parts=[document.querySelector('#map-card .map-heading'),document.querySelector('#map-card .map-footer')];
+ const height=parts.reduce((sum,el)=>sum+el.offsetHeight,0);
+ const strip=handle.offsetHeight+5+parseFloat(getComputedStyle(sheet).paddingBottom);
+ map.style.setProperty('--map-chrome',Math.ceil(height+strip)+'px');
+}
+const mapChrome=new ResizeObserver(sizeMap);
+for(const el of [handle,document.querySelector('#map-card .map-heading'),document.querySelector('#map-card .map-footer')])mapChrome.observe(el);
 function syncReserve(){
  // Резерв нужен для прокрутки к последнему действию, а не как пустой блок под картой.
  const height=active&&sheet.isConnected?Math.min(sheet.getBoundingClientRect().height,snap==='peek'?peekHeight():Infinity):0;

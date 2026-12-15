@@ -449,6 +449,8 @@ export function drawMap(data, { preserveViewport = false } = {}) {
       marker.closeTooltip();
       selectPlace(r.rank, false);
       inspector.openPlace(r,{trigger:marker.getElement(),fromKeyboard:!event.originalEvent});
+      // The bottom summary can cover the tapped marker before the sheet settles.
+      schedulePlaceFrame();
     });
     markers.set(r.rank, marker);
     const element = marker.getElement();
@@ -715,9 +717,18 @@ function fitMobilePlaces(data=state.current){
 function centerVisiblePlace(rank){
   if(!map)return;
   const rec=state.current?.recommendations.find(r=>r.rank===rank);if(!rec)return;
-  const {top,bottom,usable}=visiblePadding();if(usable<100)return;
+  const {top,bottom,usable}=visiblePadding();if(usable<40)return;
   const bounds=L.latLng(rec.lat,rec.lng).toBounds(rec.radius_m*2);
-  map.flyToBounds(bounds,{paddingTopLeft:[28,top],paddingBottomRight:[62,bottom],maxZoom:16,animate:false});
+  if ($('recommendations').querySelector('.sheet-inspection .map-inspection')) {
+    const overview=L.latLngBounds(bounds.getSouthWest(),bounds.getNorthEast());
+    const points=state.current.recommendations.map(place=>L.latLng(place.lat,place.lng));
+    for(const point of points)overview.extend(point);
+    const zoom=Math.min(16,map.getBoundsZoom(overview,false,L.point(112,top+bottom)));
+    const pins=points.map(point=>map.project(point,zoom));
+    // Keep the overview only if adjacent numbered markers remain distinct.
+    if(pins.every((point,i)=>pins.slice(i+1).every(other=>point.distanceTo(other)>=58)))bounds.extend(overview);
+  }
+  map.flyToBounds(bounds,{paddingTopLeft:[32,top],paddingBottomRight:[80,bottom],maxZoom:16,animate:false});
 }
 function schedulePlaceFrame(){
   if(!matchMedia('(max-width:600px)').matches||manualViewport)return;
@@ -796,6 +807,9 @@ export function setMapEmphasis(keys=[],{animate=true}={}) {
 }
 
 function syncLegend() {
+  const scale = document.querySelector('.map-ramp');
+  scale.hidden = !state.current?.grid || (preferences.zones === false && !emphasized.has('zones'));
+  $('zone-floor').textContent = $('thr').value;
   const active=new Set([...emphasized].map(key=>({zones:'demand',centroids:'demand',recommendations:'places'})[key]||key));
   if(previewRank || (!active.size && state.current?.recommendations?.length))active.add('places');
   document.querySelectorAll('.map-legend [data-layer]').forEach(item=>{

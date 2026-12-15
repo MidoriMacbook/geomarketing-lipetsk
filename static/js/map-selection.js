@@ -1,5 +1,5 @@
 import {createMapAnalysis} from './map-analysis.js';
-import {node,button,distance,motionReduced} from './ui.js';
+import {button,distance,motionReduced} from './ui.js';
 
 export function createSelectionLayer(map){
  const pane=map.createPane('selection');pane.style.zIndex='424';pane.style.pointerEvents='none';
@@ -25,19 +25,26 @@ export function createSelectionLayer(map){
   if(coverage.nearest){
    const target=[coverage.nearest.lat,coverage.nearest.lng];
    L.polyline([origin,target],{pane:slot.name,interactive:false,color:palette.rosewood,weight:2,dashArray:'5 5'}).addTo(slot.group);
-   L.marker([(origin[0]+target[0])/2,(origin[1]+target[1])/2],{pane:slot.name,interactive:false,icon:L.divIcon({className:'map-distance',html:node('span','',distance(coverage.nearestDistance)),iconSize:null})}).addTo(slot.group);
   }
   if(coverage.demand)L.polyline([origin,[coverage.demand.lat,coverage.demand.lng]],{pane:slot.name,interactive:false,color:palette.ink,weight:1.5,dashArray:'2 6'}).addTo(slot.group);
   return slot;
  }
  function render(){
   animation?.cancel();animation=null;slots.forEach(slot=>slot.element.style.visibility='hidden');
+  // The straight line stays geographic. Its midpoint often coincides with a different pin.
+  const readout=document.getElementById('map-nearest');
+  readout.hidden=true;
   const visible=enabled&&analysis&&selected;map.getContainer().dataset.explanation=String(Boolean(visible));if(!visible)return;
   const slot=prepare(slots[selected.origin==='manual'?3:Math.max(0,Math.min(2,selected.rank-1))],selected);
   for(const [key,id] of [['houses','layer-houses'],['rings','layer-competitors']]){
    const wanted=document.getElementById(id).checked;
    if(wanted&&!slot.group.hasLayer(slot[key]))slot.group.addLayer(slot[key]);
    else if(!wanted&&slot.group.hasLayer(slot[key]))slot.group.removeLayer(slot[key]);
+  }
+  if(slot.coverage.nearest && document.getElementById('layer-competitors').checked){
+   const from=selected.origin==='manual'?'От помещения':'От № '+selected.rank;
+   readout.textContent=from+' до ближайшей отметки по прямой — '+distance(slot.coverage.nearestDistance);
+   readout.hidden=false;
   }
   slot.element.style.visibility='visible';
   if(!motionReduced())animation=slot.element.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'});

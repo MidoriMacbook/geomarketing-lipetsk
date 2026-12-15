@@ -31,7 +31,7 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
     chip.setAttribute('aria-label',`Сравнить варианты ${label}`);chip.disabled=!valid(pair);pairs.append(chip);
    }
   }else{action.removeAttribute('aria-expanded');action.removeAttribute('aria-controls');}
-  hint.textContent=rows.length<2?'Выберите ещё одно место для сравнения.':!valid(rows)?'Откройте исходное исследование выбранной пары: для общего охвата нужны дома того же расчёта.':'Общая аудитория считается по домам в обоих радиусах.';
+  hint.textContent=rows.length<2?'Выберите ещё одно место для сравнения.':!valid(rows)?'Откройте исходное исследование выбранной пары: для общего охвата нужны дома того же расчёта.':'Общий охват — жители домов, попавших в оба круга.';
   if(opened==='comparison')clear();
  }
  function frameCircles(bounds){

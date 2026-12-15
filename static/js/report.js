@@ -3,7 +3,7 @@ import { isAlternative } from './place-role.js';
 import { scoreText, scoreValue, marksInRadius } from './result-format.js';
 import { state } from './state.js';
 import { $, fmt, coords, distance, LIMITATIONS, node, dateText, sourceText, dataDate } from './ui.js';
-import { comparisonRows } from './saved-places.js';
+import { comparisonRows, savedName } from './saved-places.js';
 import { qualitySummary, qualityBlock, explanationBlock } from './data-quality.js';
 import { describeCompetitor } from './competitor-card.js';
 
@@ -57,10 +57,10 @@ export function correctionSummary(analysis) {
 }
 
 export function exportCSV() {
-  const rows = [['Категория', 'Район', 'Место', 'Широта', 'Долгота', 'Жителей (оценка)', 'Радиус, м', 'Конкурентов в радиусе', 'Ближайший конкурент, м', 'Относительная оценка (только внутри расчёта) — из 100', 'ID расчёта', 'Коэффициент конкуренции', 'Дата данных', 'Дата сохранения', 'Источник', 'Предупреждения', 'Ограничения модели', 'Свежесть данных', 'Пригодность данных', 'Причины ограничений'], ...state.saved.map(i => {
+  const rows = [['Категория', 'Район', 'Место', 'Широта', 'Долгота', 'Жителей (оценка)', 'Радиус, м', 'Конкурентов в радиусе', 'Ближайший конкурент, м', 'Относительная оценка (только внутри расчёта) — из 100', 'ID расчёта', 'Коэффициент конкуренции', 'Дата данных', 'Дата сохранения', 'Источник', 'Предупреждения', 'Ограничения модели', 'Свежесть данных', 'Пригодность данных', 'Причины ограничений', 'Название для себя'], ...state.saved.map(i => {
     const r = i.recommendation;
     const quality=qualitySummary(i);
-    return [i.business_name, i.district_name, r.origin==='manual'||isAlternative(r)?placeLabel(r):r.rank, r.lat, r.lng, r.residents_in_radius, r.radius_m, r.competitors_in_radius, r.nearest_competitor_m, scoreValue(r.score), i.analysis_id, i.parameters.alpha, i.data_date || 'Не указана', i.saved_at, sourceText(i.source), i.warning, LIMITATIONS,quality.freshness,quality.completeness,quality.reasons.join(' | ')];
+    return [i.business_name, i.district_name, r.origin==='manual'||isAlternative(r)?placeLabel(r):r.rank, r.lat, r.lng, r.residents_in_radius, r.radius_m, r.competitors_in_radius, r.nearest_competitor_m, scoreValue(r.score), i.analysis_id, i.parameters.alpha, i.data_date || 'Не указана', i.saved_at, sourceText(i.source), i.warning, LIMITATIONS,quality.freshness,quality.completeness,quality.reasons.join(' | '),savedName(i)];
   })];
   downloadCSV(rows, 'geomarketing-lipetsk');
 }
@@ -132,7 +132,7 @@ export function printFieldChecklist(analysis, place) {
 export function reportPlace(rec, context, { includeContext = true } = {}) {
   const block = node('article', 'report-place');
   block.append(
-    node('h3', '', includeContext ? `${context.business_name} · ${placeLabel(rec)} · ${context.district_name}` : placeLabel(rec)),
+    node('h3', '', includeContext ? [savedName(context),context.business_name,placeLabel(rec),context.district_name].filter(Boolean).join(' · ') : placeLabel(rec)),
     node('p', '', `Координаты: ${coords(rec)}. Жителей в радиусе ${fmt(rec.radius_m)} м: ≈ ${fmt(rec.residents_in_radius)}. ${marksInRadius(rec,context)}. До ближайшей отметки: ${distance(rec.nearest_competitor_m)}.`),
     node('p', '', `Относительная оценка внутри расчёта: ${scoreText(rec.score)}.${includeContext ? ` Радиус модели: ${context.parameters.radius_m} м; коэффициент конкуренции: ${context.parameters.alpha.toLocaleString('ru-RU')}. ID расчёта: ${context.analysis_id}.` : ''}`)
   );

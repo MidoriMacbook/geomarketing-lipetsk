@@ -1,3 +1,5 @@
+import { premisesDifferences } from './premises-data.js';
+
 export const SCORE_NOTE = 'Баллы сравнивают точки только внутри этого расчёта.';
 const countPlural = new Intl.PluralRules('ru-RU');
 const countLabel = (value, units) => {
@@ -55,6 +57,22 @@ const categories = {
  florist:['цветочный магазин','цветочных магазина','цветочных магазинов','отмечен'],
  pet:['зоомагазин','зоомагазина','зоомагазинов','отмечен'], fitness:['фитнес-студия','фитнес-студии','фитнес-студий']
 };
+export function categoryPlural(business) {
+ return Object.hasOwn(categories,business) ? categories[business][2] : null;
+}
+
+export function radiusMetric(rec,context) {
+ const n=rec.competitors_in_radius;
+ if(!Number.isSafeInteger(n)||n<0)return ['Нет данных','Отметки'];
+ const counts=context.correction_context?.counts;
+ if(context.adjusted||counts?.added||counts?.removed)return [String(n),'С вашими поправками'];
+ const name=categoryPlural(context.business);
+ if(!['osm','cache'].includes(context.source)||context.legacy||(context.saved_at&&typeof context.adjusted!=='boolean'))return [String(n),'Отметок в радиусе'];
+ if(!n)return ['0','В OSM нет отметок'+(name?' '+name:'')];
+ const label=name ? name[0].toLocaleUpperCase('ru')+name.slice(1) : 'Заведений';
+ return [String(n),label+' по данным OSM'];
+}
+
 export function marksInRadius(rec, context) {
  const n=rec.competitors_in_radius;
  if (!Number.isSafeInteger(n) || n<0 || !(rec.radius_m>0)) return 'Нет данных об отметках';
@@ -70,4 +88,32 @@ export function marksInRadius(rec, context) {
  const [one,few,many,verb='отмечена']=names;
  const phrase=form==='one' ? verb : form==='few' ? 'отмечены' : 'отмечено';
  return `В радиусе ${radius} `+(n===0 ? 'в OSM нет отметок '+many : `${phrase} ${quantity} ${{one,few,many}[form]}`);
+}
+
+// Compare the values shown for this radius. The caller flags partial coverage separately.
+export function comparisonLines(first,other,context) {
+ if(!Number.isFinite(first.radius_m)||first.radius_m!==other.radius_m)return [];
+ const delta=premisesDifferences(first,other,{fullCoverage:true,sameCalculation:true});
+ const lines=[];
+ const direction=value=>value>0?'больше':'меньше';
+ const count=(value,one,few,many)=>countLabel(Math.abs(value),{one,few,many});
+ const residents=Math.round(delta.residents);
+ if(residents)lines.push('Рядом примерно на '+count(residents,'жителя','жителя','жителей')+' '+direction(residents)+'.');
+ const n=delta.competitors;
+ if(n){
+   const adjusted=context.adjusted||context.correction_context?.counts?.added||context.correction_context?.counts?.removed;
+   const osm=['osm','cache'].includes(context.source)&&!context.legacy&&(!context.saved_at||typeof context.adjusted==='boolean');
+   const start=adjusted?'С вашими поправками учтено':osm?'В OSM отмечено':'Учтено';
+   const amount=osm && !adjusted && context.business==='cafe'
+    ? Math.abs(n)===1?'одну кофейню':count(n,'кофейню','кофейни','кофеен')
+    : count(n,'заведение','заведения','заведений');
+   lines.push(start+' на '+amount+' '+direction(n)+'.');
+ }
+ if(delta.nearest!==null){
+   const d=Math.round(first.nearest_competitor_m)-Math.round(other.nearest_competitor_m);
+   if(d)lines.push('До ближайшей отметки на '+Math.abs(d).toLocaleString('ru-RU')+' м '+(d>0?'дальше':'ближе')+'.');
+ }
+ if(!lines.length)lines.push([delta.nearest,delta.residents,n].every(Number.isFinite)
+   ? 'Показатели охвата и расстояния совпадают.' : 'Сведений для полного сравнения недостаточно.');
+ return lines;
 }

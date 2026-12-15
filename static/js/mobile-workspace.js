@@ -65,6 +65,8 @@ export function initMobileWorkspace() {
   byId('mobile-settings-selection').textContent=[district.selectedOptions[0]?.textContent,business.selectedOptions[0]?.textContent].filter(Boolean).join(' · ');
   const shown=state.current;
   if(shown && selectionMatchesResult())byId('mobile-settings-selection').textContent=`${shown.district_name.replace(/^мкр\. /,'')} · ${shown.business_name}`;
+  opener.setAttribute('aria-label', (shown?'Изменить район и вид бизнеса':'Выбрать район и бизнес')+' — '+byId('mobile-settings-selection').textContent);
+  context.classList.toggle('repeated-context',Boolean(shown&&selectionMatchesResult()&&!state.openedScenarioId));
   const phase=document.documentElement.dataset.analysisState;
   opener.querySelector('.mobile-settings-label').textContent=phase==='error'?'Проверить':state.current?'Изменить':'Настроить';
   byId('mobile-settings-state').textContent=!state.catalog?'Настройте параметры':phase==='calculating'||phase==='refreshing'?'Выполняется расчёт…':district.value==='custom'&&!state.customPoint?'Выберите центр на карте':phase==='error'?'Проверьте параметры и повторите расчёт':state.current&&!selectionMatchesResult()?'Выполните расчёт — параметры изменены':state.openedScenarioId?'Сохранённый расчёт':state.current?'Расчёт готов':'Готово к расчёту';

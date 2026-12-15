@@ -34,10 +34,10 @@ export function recommendationDecision(rec) {
   const facts=[],format=value=>Math.round(value).toLocaleString('ru-RU');
   const metrics=explanation?.metrics;
   if(Number.isSafeInteger(count)&&count>=0)facts.push(count===0
-    ? !isAlternative(rec) && explanation?.demand_level==='higher'?'Спрос выше среди точек расчёта; нет учтённых конкурентов':'Нет учтённых конкурентов в радиусе'
-    :`Учтено конкурентов в радиусе: ${format(count)}`);
+    ? !isAlternative(rec) && explanation?.demand_level==='higher'?'Спрос выше среднего. В радиусе нет учтённых заведений':'В радиусе нет учтённых заведений'
+    :`Учтено заведений в радиусе — ${format(count)}`);
   if(Number.isFinite(rec?.residents_in_radius)&&rec.residents_in_radius>=0)facts.push(`≈ ${format(rec.residents_in_radius)} жителей в радиусе`);
-  if(Number.isFinite(metrics?.nearest_demand_center_m)&&metrics.nearest_demand_center_m>=0)facts.push(`Центр скопления жителей в ${format(metrics.nearest_demand_center_m)} м`);
+  if(Number.isFinite(metrics?.nearest_demand_center_m)&&metrics.nearest_demand_center_m>=0)facts.push(`До расчётного центра группы домов — ${format(metrics.nearest_demand_center_m)} м`);
   if(Number.isFinite(metrics?.houses_per_km2)&&metrics.houses_per_km2>=0)facts.push(`Плотность домов: ${format(metrics.houses_per_km2)} на км²`);
   return {headline:facts[0]||'Причина не определена по доступным данным',reasons:facts.slice(1,3)};
 }

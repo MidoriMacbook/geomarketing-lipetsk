@@ -5,12 +5,11 @@ import { focusPremisesPin, setPremisesPicking, showPremisesPin } from './map.js'
 import { isAlternative, recommendationLabel } from './place-role.js';
 import { appendComparisonRows, createSaveFeedback, placeComparisonMetrics, savePlace } from './saved-places.js';
 import { printFieldChecklist } from './report.js';
-import { parsePremisesCoordinates, premisesDifferences, residentsCoverage } from './premises-data.js';
-import { competitorCountText, scoreText } from './result-format.js';
+import { parsePremisesCoordinates, residentsCoverage } from './premises-data.js';
+import { comparisonLines, scoreText } from './result-format.js';
 
 const primary = 'button primary', secondary = 'button secondary';
 const coverageNote = 'Часть радиуса выходит за границу выборки домов. Жители за этой границей не учтены.';
-const signed = value => `${value < 0 ? '−' : '+'}${fmt(Math.abs(value))}`;
 
 function metric(list, label, value, note = '') {
   const row = node('div');
@@ -166,25 +165,15 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
       [own, view.coverage !== 'complete'],
       [recommendation, residentsCoverage(data, recommendation, recommendation.radius_m) !== 'complete'],
     ]);
-    output.append(comparisonTable(own, recommendation, partial));
-    const differences = premisesDifferences(own, recommendation, {
-      fullCoverage: ![...partial.values()].some(Boolean), sameCalculation: true,
-    });
-    const lines = [
-      differences.residents === null ? '' : differences.residents === 0 ? 'Оценка жителей одинаковая.'
-        : `У помещения примерно на ${fmt(Math.abs(differences.residents))} ${differences.residents > 0 ? 'больше' : 'меньше'} жителей в том же радиусе.`,
-      differences.competitors === null ? '' : differences.competitors === 0 ? 'Учтено одинаковое число конкурентов в радиусе.'
-        : `В радиусе помещения учтено на ${competitorCountText(Math.abs(differences.competitors))} ${differences.competitors > 0 ? 'больше' : 'меньше'}.`,
-      differences.nearest === null || differences.nearest === 0 ? ''
-        : `Ближайший конкурент к помещению на ${fmt(Math.abs(differences.nearest))} м ${differences.nearest > 0 ? 'дальше' : 'ближе'}.`,
-      differences.score ? `Примерная разница баллов в этом расчёте: ${signed(differences.score)}.` : '',
-    ].filter(Boolean);
+    const lines = comparisonLines(own,recommendation,data);
     if (lines.length) {
       const list = node('ul', 'premises-differences');
       list.append(...lines.slice(0, 3).map(text => node('li', '', text)));
       output.append(list);
     }
     if ([...partial.values()].some(Boolean)) output.append(node('p', 'hint', coverageNote));
+    output.append(comparisonTable(own,recommendation,partial));
+    output.append(node('p','hint','Расстояния по прямой. Балл помещения приблизительный, по расчётной сетке.'));
     actions.append(button('Вернуться к пину помещения', secondary, () => {
       compare = false;
       render();
@@ -236,11 +225,11 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     const nearest = result?.nearest_competitor_m ?? view?.values?.nearestDistance;
     const partial = view?.coverage === 'partial' || result?.premises?.partial_residents === true;
     metric(facts, 'Жителей в радиусе', Number.isFinite(residents) ? `≈ ${fmt(residents)}` : 'Нет данных', partial ? coverageNote : '');
-    metric(facts, 'Учтённых конкурентов в радиусе', Number.isFinite(competitors) ? fmt(competitors) : 'Нет данных',
+    metric(facts, 'Учтено заведений в радиусе', Number.isFinite(competitors) ? fmt(competitors) : 'Нет данных',
       competitors === 0 ? (view?.excluded ? 'Отмеченные конкуренты исключены поправками.' : 'В OSM не отмечены конкуренты в этом радиусе') : '');
-    metric(facts, 'Ближайший известный конкурент', Number.isFinite(nearest) ? distance(nearest)
+    metric(facts, 'До ближайшей отметки по прямой', Number.isFinite(nearest) ? distance(nearest)
       : Number.isFinite(competitors) ? 'Нет отметок в выборке' : 'Нет данных');
-    output.append(facts, node('p', 'hint', `Радиус доступности ${fmt(radius)} м · ${result ? `примерный балл по сетке ≈ ${scoreText(result.score)}` : 'балл по сетке недоступен'}`));
+    output.append(facts, node('p', 'hint', `Радиус расчёта ${fmt(radius)} м · ${result ? `примерный балл по сетке ≈ ${scoreText(result.score)}` : 'балл по сетке недоступен'}`));
     const locate = button('Показать пин помещения', secondary, () => {
       markPoint();
       focusPremisesPin();

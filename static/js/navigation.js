@@ -36,9 +36,8 @@ if (header && menu && toggle) {
   let modelFromMenu = false;
   // Подложка шапки и её градиент также закрывают содержимое при переходе к якорю.
   const syncOffset = () => {
-    const reserve=header.closest('.header-reserve');
-    const fade=reserve?parseFloat(getComputedStyle(reserve,'::after').height)||0:0;
-    document.documentElement.style.setProperty('--header-offset', `${Math.ceil(header.getBoundingClientRect().bottom+fade)}px`);
+    const bottom=header.getBoundingClientRect().bottom;
+    document.documentElement.style.setProperty('--header-offset', Math.ceil(bottom)+'px');
   };
   const syncViewport = () => {
     if (!dialog.open) return;
@@ -137,7 +136,8 @@ if (header && menu && toggle) {
       else {
         if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
         target.focus({ preventScroll:true });
-        const anchor = target.id === 'settings' ? document.getElementById('workspace') : target;
+        const anchor = target.id === 'settings' ? document.getElementById('workspace')
+          : target.closest('.mobile-secondary-details') || target;
         anchor.scrollIntoView({ behavior:reduce.matches ? 'instant' : 'smooth', block:'start' });
       }
       if (links.includes(link)) setActive(link);

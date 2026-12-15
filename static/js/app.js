@@ -304,7 +304,7 @@ function bootstrap() {
       $('catalog-status').firstChild.textContent = 'Не удалось загрузить районы и категории. ';
       $('retry-catalog').hidden = false;
       explorer.catalogUnavailable();
-      if (queuedExample) showExampleStatus('Каталог недоступен. Нажмите «Повторить на текущих данных» для повтора.');
+      if (queuedExample) showExampleStatus('Каталог недоступен. Нажмите «Обновить пример» для повтора.');
       setAnalysisState('error', 'Настройки недоступны · повторите загрузку');
     }
     finally {
