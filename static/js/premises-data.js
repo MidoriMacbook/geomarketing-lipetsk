@@ -19,7 +19,9 @@ export function parsePremisesCoordinates(raw) {
 // Дома передаются только из круга поиска. Даже при полной городской выгрузке
 // за пределами этого круга в клиентской выборке домов нет.
 export function residentsCoverage(analysis, point, radius) {
-  if (!analysis?.center || !Number.isFinite(analysis.half_m)) return 'unknown';
+  if (!Array.isArray(analysis?.center) || analysis.center.length !== 2 ||
+      ![...analysis.center, analysis.half_m, point?.lat, point?.lng, radius].every(Number.isFinite) ||
+      radius <= 0 || analysis.half_m <= 0) return 'unknown';
   return Math.hypot(...projectPoint(point, analysis.center)) + radius > analysis.half_m + 1e-6
     ? 'partial' : 'complete';
 }

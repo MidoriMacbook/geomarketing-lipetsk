@@ -70,6 +70,7 @@ function bootstrap() {
     },
     onResult(data) {
       const previous = state.current.recommendations.find(item => item.rank === state.selectedRank);
+      if (!data.correction_context) data.adjusted=false;
       state.current = data;
       state.openedScenarioId = null;
       state.selectedRank = (previous && data.recommendations.find(item => item.lat === previous.lat && item.lng === previous.lng)?.rank)
@@ -370,6 +371,7 @@ function bootstrap() {
         setAnalysisState('success', 'Показан предыдущий расчёт');
         return;
       }
+      if (!data.correction_context) data.adjusted=false;
       state.current = data;
       state.openedScenarioId = null;
       state.currentRequestKey = requestKey;

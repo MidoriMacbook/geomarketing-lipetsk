@@ -55,9 +55,20 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
    const circle=L.circle([rec.lat,rec.lng],{radius:rec.radius_m,pane:'accessibility',interactive:false,color:token(index?'--palette-ink':'--palette-rosewood-deep'),weight:2,dashArray:index?'6 4':null,fillOpacity:.12});circle.addTo(layer);bounds.extend(circle.getBounds());
   }
   for(const house of overlap.shared)L.circleMarker([house.lat,house.lng],{pane:'selection',radius:5,interactive:false,color:token('--palette-ink'),fillColor:token('--palette-rosewood'),fillOpacity:1,weight:1}).addTo(layer);
+  const manual=rows.filter(item=>item.recommendation.origin==='manual');
+  // Наложившиеся цели различаем в подписи, координаты точек не сдвигаем.
+  for(const item of manual){
+   const rec=item.recommendation,idx=rows.indexOf(item);
+   const id=idx===0?'А':'Б';
+   const el=node('span','coverage-location',id);
+   el.title=pairName(item,items());
+   L.marker([rec.lat,rec.lng],{interactive:false,keyboard:false,zIndexOffset:1400,
+    icon:L.divIcon({className:'coverage-location-icon',html:el,iconSize:[24,24],
+     iconAnchor:manual.length===2?[idx?0:24,12]:[12,12]})}).addTo(layer);
+  }
   const fraction=overlap.percent===null?'нет данных':`${Math.round(overlap.percent)} % от числа жителей объединённого охвата`;
   const heading=node('div','map-overlap-heading');heading.append(node('strong','',`Общих жителей: ${fraction}`),button('×','map-inspection-close',clear));heading.lastChild.setAttribute('aria-label','Закрыть сравнение на карте');
-  const names=rows.map(item=>item.recommendation.origin==='manual'?pairName(item,items()):placeLabel(item.recommendation));
+  const names=rows.map((item,index)=>item.recommendation.origin==='manual'?(index?'Б · ':'А · ')+pairName(item,items()):placeLabel(item.recommendation));
   banner.append(heading,node('p','',`${names.join(' и ')} · ≈ ${fmt(overlap.residents)} общих жителей`),node('small','',`Жителей в объединённом охвате: ${fmt(overlap.union)}. Общих домов: ${fmt(overlap.houses)}.`));
   if(overlap.percent>50)banner.append(node('p','map-overlap-warning','Эти места почти не отличаются по аудитории.'));
   banner.hidden=false;document.dispatchEvent(new Event('gm:map-focus'));document.getElementById('map-card').scrollIntoView({behavior:'instant',block:'start'});

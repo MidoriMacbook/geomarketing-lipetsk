@@ -1,4 +1,4 @@
-import { premisesDifferences } from './premises-data.js';
+import { premisesDifferences, residentsCoverage } from './premises-data.js';
 
 export const SCORE_NOTE = 'Баллы сравнивают точки только внутри этого расчёта.';
 const countPlural = new Intl.PluralRules('ru-RU');
@@ -90,9 +90,18 @@ export function marksInRadius(rec, context) {
  return `В радиусе ${radius} `+(n===0 ? 'в OSM нет отметок '+many : `${phrase} ${quantity} ${{one,few,many}[form]}`);
 }
 
-export function partialCoverage(rec) {
- return rec.premises?.partial_residents === true ||
-   Boolean(rec.explanation?.risks?.some(risk => risk.includes('пересекает границу загруженной области')));
+// У старых записей может не быть границы поиска. Текст предупреждений не является данными.
+export function coverageOf(rec, context) {
+ if (!rec) return 'unknown';
+ if (['complete','partial','unknown'].includes(rec.house_coverage)) return rec.house_coverage;
+ if (typeof rec.premises?.partial_residents === 'boolean')
+   return rec.premises.partial_residents ? 'partial' : 'complete';
+ return residentsCoverage(context, rec, rec.radius_m);
+}
+export const coverageText = status => ({complete:'Полный',partial:'Частичный'})[status] || 'Нет сведений';
+export function coverageWarning(status) {
+ if (status === 'partial') return 'Часть радиуса выходит за границу выборки домов. Жители за этой границей не учтены.';
+ return status === 'complete' ? '' : 'Охват домов неизвестен.';
 }
 
 export function comparisonLines(first,other,context,{fullCoverage=true}={}) {

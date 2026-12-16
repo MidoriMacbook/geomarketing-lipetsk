@@ -1,11 +1,11 @@
-import { scoreText } from './result-format.js';
+import { scoreText, coverageOf, coverageText } from './result-format.js';
 import { isAlternative, recommendationLabel } from './place-role.js';
 import { state } from './state.js';
 import { $, node, button, fmt, coords, distance, openDialog, closeDialog, initDialogMotion, reveal, cancelRevealsWithin } from './ui.js';
 import { SCENARIO_KEY, SCENARIO_LIMIT, readScenarios, mutateScenarios, clearDamagedScenarios, duplicateScenario } from './scenario-storage.js';
 import { qualityBlock, qualitySummary } from './data-quality.js';
 import { exportScenariosCSV, printScenarios } from './scenario-report.js';
-import { correctionSummary, exportCompetitorsCSV, printFieldChecklist } from './report.js';
+import { networkWeight, correctionSummary, exportCompetitorsCSV, printFieldChecklist } from './report.js';
 
 let callbacks = {}, pending = false, damagedRaw = null, storageProblem = false, editingId = null, draft = null, deletingId = null;
 export function configureScenarios(config) { callbacks = config; }
@@ -119,7 +119,13 @@ function renderComparison() {
   container.append(node('p', 'notice', comparable ? 'Радиусы модели совпадают. Сопоставляйте абсолютные показатели с учётом охвата и дат; оба снимка зависят от полноты OpenStreetMap.' : 'Категории, радиусы или охват различаются. Основания сравнения разные; большее население круга не означает лучшее место. Оба снимка зависят от полноты OpenStreetMap.'));
   if (sameRadius) {
     const ar = a.recommendations[0], br = b.recommendations[0];
-    if (ar && br) container.append(node('p', 'hint', `Разница населения в одинаковом радиусе лучших точек: ${fmt(Math.abs(ar.residents_in_radius - br.residents_in_radius))} жителей (оценка). Разница числа отмеченных конкурентов: ${fmt(Math.abs(ar.competitors_in_radius - br.competitors_in_radius))}. Это различия показателей, не рейтинг.`));
+    if (ar && br) {
+      const bothFull=coverageOf(ar,a)==='complete' && coverageOf(br,b)==='complete';
+      const residents=bothFull
+        ? `Разница населения в одинаковом радиусе лучших точек: ${fmt(Math.abs(ar.residents_in_radius-br.residents_in_radius))} жителей (оценка).`
+        : 'Разница жителей не показана. Полный охват домов подтверждён не для обеих точек.';
+      container.append(node('p','hint',residents+' Разница числа учтённых заведений: '+fmt(Math.abs(ar.competitors_in_radius-br.competitors_in_radius))+'.'));
+    }
   }
   const scroll = node('div', 'table-scroll'); scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'Таблица сравнения исследований, доступна горизонтальная прокрутка');
   const table = node('table'), head = node('thead'), tr = node('tr');
@@ -142,9 +148,9 @@ function renderComparison() {
     ['Ограничения данных', item => qualitySummary(item.analysis).reasons.join(' ')],
     ['Заметка', item => item.note || 'Не указана']
   ];
-  if (items.some(item => item.analysis.correction_context)) {
-    rows.push(['Мои поправки', item => correctionSummary(item.analysis) || 'Без поправок']);
-  }
+  rows.push(['Охват домов лучшей точки',item=>coverageText(coverageOf(item.analysis.recommendations[0],item.analysis))],
+    ['Вес сетей',item=>networkWeight(item.analysis).toLocaleString('ru-RU')],
+    ['Мои поправки', item=>correctionSummary(item.analysis)||'Нет сведений']);
   rows.forEach(([title, value]) => { const row = node('tr'), label = node('th', '', title); label.scope = 'row'; row.append(label); items.forEach(item => row.append(node('td', '', value(item)))); body.append(row); });
   table.append(body); scroll.append(table); container.append(scroll);
 }

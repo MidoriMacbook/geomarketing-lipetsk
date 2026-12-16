@@ -1,9 +1,9 @@
 import { isPremises, placeLabel, projectPoint } from './map-analysis.js';
 import { isAlternative } from './place-role.js';
-import { scoreText, scoreValue, marksInRadius, partialCoverage } from './result-format.js';
+import { scoreText, scoreValue, marksInRadius, coverageOf, coverageText, coverageWarning } from './result-format.js';
 import { state } from './state.js';
 import { $, fmt, coords, distance, LIMITATIONS, node, dateText, sourceText, dataDate } from './ui.js';
-import { comparisonRows, savedName } from './saved-places.js';
+import { comparisonRows, savedName, savedCoordinates } from './saved-places.js';
 import { qualitySummary, qualityBlock, explanationBlock } from './data-quality.js';
 import { describeCompetitor } from './competitor-card.js';
 
@@ -53,6 +53,7 @@ export function exportCompetitorsCSV(analysis) {
 
 export function correctionSummary(analysis) {
   const counts = analysis?.correction_context?.counts;
+  if (!counts && analysis?.adjusted === false) return 'Без поправок';
   return counts ? `Поправки: добавлено вручную: ${fmt(counts.added)}, убрано: ${fmt(counts.removed)}.` : '';
 }
 
@@ -66,7 +67,7 @@ function savedContext(item) {
   return {
     corrections: typeof item.adjusted === 'boolean' ? (item.adjusted ? 'Есть' : 'Нет') : 'Нет сведений',
     weight: networkWeight(item),
-    coverage: partialCoverage(rec) ? 'Частичный' : isPremises(rec) ? 'Полный' : 'Нет сведений',
+    coverage: coverageText(coverageOf(rec)),
     score: rec.origin === 'manual' ? 'Приблизительный по сетке' : 'В узле сетки'
   };
 }
@@ -150,10 +151,11 @@ export function reportPlace(rec, context, { includeContext = true } = {}) {
   const score = rec.origin === 'manual' ? 'Примерный балл по сетке: ≈ ' : 'Относительная оценка внутри расчёта: ';
   block.append(
     node('h3', '', includeContext ? [savedName(context),context.business_name,placeLabel(rec),context.district_name].filter(Boolean).join(' · ') : placeLabel(rec)),
-    node('p', '', `Координаты: ${coords(rec)}. Жителей в радиусе ${fmt(rec.radius_m)} м: ≈ ${fmt(rec.residents_in_radius)}. ${marksInRadius(rec,context)}. До ближайшей отметки: ${distance(rec.nearest_competitor_m)}.`),
+    node('p', '', `Координаты: ${savedCoordinates(rec)}. Жителей в радиусе ${fmt(rec.radius_m)} м: ≈ ${fmt(rec.residents_in_radius)}. ${marksInRadius(rec,context)}. До ближайшей отметки: ${distance(rec.nearest_competitor_m)}.`),
     node('p', '', `${score}${scoreText(rec.score)}.${includeContext ? ` Радиус модели: ${context.parameters.radius_m} м; коэффициент конкуренции: ${context.parameters.alpha.toLocaleString('ru-RU')}. ID расчёта: ${context.analysis_id}.` : ''}`)
   );
-  if (partialCoverage(rec)) block.append(node('p', '', 'Часть радиуса выходит за границу выборки домов. Жители за этой границей не учтены.'));
+  const warning=coverageWarning(coverageOf(rec,context));
+  if(warning) block.append(node('p','',warning));
   if (includeContext) {
     if (context.recommendation) {
       const details = savedContext(context);
@@ -179,7 +181,7 @@ function reportAnalysis(context) {
     node('p', '', `Жителей в районе — ≈ ${fmt(context.stats.residents)}. Домов — ${fmt(context.stats.houses)}. Учтено заведений, включая окрестности — ${fmt(context.stats.competitors)}.`),
     qualityBlock(context)
   );
-  if (context.network_competition?.eligible) block.append(node('p', '', 'Вес сетей: ' + networkWeight(context).toLocaleString('ru-RU')));
+  if (context.network_competition) block.append(node('p', '', 'Вес сетей: ' + networkWeight(context).toLocaleString('ru-RU')));
   const corrections = correctionSummary(context);
   if (corrections) block.append(node('p', '', corrections));
   return block;
@@ -187,12 +189,13 @@ function reportAnalysis(context) {
 
 export function printReport({ comparisonOnly = false } = {}) {
   const selected = comparisonRows();
-  const items = comparisonOnly || !state.current || selected.every(item => item.analysis_id === state.current.analysis_id)
+  const single=selected.length===1;
+  const items = single || comparisonOnly || !state.current || selected.every(item => item.analysis_id === state.current.analysis_id)
     ? selected : [];
   if (comparisonOnly && items.length < 2) return;
   const report = $('print-report-content');
   report.replaceChildren(node('h1', '', 'ГеоМаркетинг · Липецк'), node('p', '', `Отчёт сформирован ${new Date().toLocaleString('ru-RU')}`));
-  if (!comparisonOnly && state.current) {
+  if (!comparisonOnly && !single && state.current) {
     const context = {
       ...state.current,
       data_date: dataDate(state.current)
@@ -213,6 +216,6 @@ export function printReport({ comparisonOnly = false } = {}) {
     items.forEach(i => report.append(reportPlace(i.recommendation, i)));
   }
   report.append(node('h2', '', 'Ограничения и интерпретация'), node('p', '', LIMITATIONS), node('p', '', 'Перед открытием бизнеса проверьте место на местности. Карта в печатный отчёт не включена.'));
-  appendPrintAttribution(report, [comparisonOnly ? null : state.current?.source, ...items.map(item => item.source)]);
+  appendPrintAttribution(report, [comparisonOnly || single ? null : state.current?.source, ...items.map(item => item.source)]);
   window.print();
 }

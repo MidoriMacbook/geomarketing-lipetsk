@@ -1,5 +1,5 @@
 import { visibleComparison } from './comparison-layout.js';
-import { revealMapTools } from './calculation-journey.js';
+import { revealMapTools, tapFreeMapPoint } from './calculation-journey.js';
 import { requestDefaultCalculation } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
@@ -263,4 +263,28 @@ test('геометрия при вводе координат с коротки�
     const pin=map.querySelector('.premises-pin').getBoundingClientRect();
     return Math.abs(pin.top + pin.height / 2 - rect.top - rect.height / 2) / rect.height;
   })).toBeLessThan(0.45);
+});
+
+test('При перемещении помещения карту не закрывает предыдущий результат', async ({browser,baseURL})=>{
+  const page=await browser.newPage({baseURL,isMobile:true,hasTouch:true});
+  try {
+    const panel=await openPremises(page,baseURL,375);
+    await page.setViewportSize({width:375,height:430});
+    await enterCoordinates(page,panel,150);
+    const previous=await panel.locator('.premises-position').textContent();
+    await page.setViewportSize({width:667,height:375});
+    await page.setViewportSize({width:390,height:844});
+    const pick=panel.getByRole('button',{name:'Переместить точку'});
+    await pick.tap();
+    await expect.poll(()=>page.locator('#map').evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.left+r.width*.31,r.top+r.height*.46));
+    })).toBe(true);
+    await panel.getByRole('button',{name:'Отмена'}).tap();
+    await expect(panel.locator('.premises-position')).toHaveText(previous);
+    await pick.tap();
+    await tapFreeMapPoint(page,.31,.46);
+    await expect(panel.locator('.premises-position')).not.toHaveText(previous);
+    await expect(page.locator('.premises-pin')).toHaveAttribute('aria-pressed','true');
+  } finally {await page.close();}
 });

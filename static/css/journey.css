@@ -288,3 +288,4 @@
  #map-card .analysis-bar:has(#analysis-status) {height:auto;}
  #map-card #analysis-status {white-space:normal;height:auto;overflow:visible;line-height:1.35;}
 }
+.coverage-location {display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--panel-fill);background:var(--palette-ink);color:var(--panel-fill);font-weight:700}

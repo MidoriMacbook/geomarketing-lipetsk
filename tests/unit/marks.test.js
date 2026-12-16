@@ -46,3 +46,15 @@ test('Неполный охват исключает вывод о разниц�
  assert.doesNotMatch(result.join(' '),/жител/);
  assert.match(comparisonLines(a,a,{}, {fullCoverage:false})[0],/недостаточно/);
 });
+
+test('Геометрия важнее текста риска, отсутствие геометрии не означает полный охват',async()=>{
+ const {coverageOf}=await import('../../static/js/result-format.js');
+ const context={center:[52.6,39.5],half_m:1000};
+ const rec={lat:52.607,lng:39.5,radius_m:350,explanation:{risks:['Перевод изменён']}};
+ assert.equal(coverageOf(rec,context),'partial');
+ assert.equal(coverageOf({...rec,lat:52.6},context),'complete');
+ assert.equal(coverageOf(rec,{}),'unknown');
+ assert.equal(coverageOf({...rec,lat:NaN},context),'unknown');
+ assert.equal(coverageOf({...rec,premises:{partial_residents:true}}),'partial');
+ assert.equal(coverageOf({...rec,house_coverage:'unknown',premises:{partial_residents:false}}),'unknown');
+});
