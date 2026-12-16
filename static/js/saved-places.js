@@ -1,4 +1,4 @@
-import { categoryPlural, comparisonLines, scoreText, marksInRadius, placeCounts } from './result-format.js';
+import { categoryPlural, comparisonLines, partialCoverage, scoreText, marksInRadius, placeCounts } from './result-format.js';
 import { isPremises, manualPlaceId, placeLabel } from './map-analysis.js';
 import { isAlternative, recommendationLabel, validPlaceRole } from './place-role.js';
 import { state } from './state.js';
@@ -219,6 +219,15 @@ export function savedName(item) {
   return typeof item.custom_name === 'string' ? item.custom_name.trim().slice(0, 60) : '';
 }
 
+export function comparisonLabel(item, rows) {
+  const name = savedName(item);
+  if (name && rows.filter(row => savedName(row) === name).length === 1) return name;
+  const rec = item.recommendation;
+  const label = coords(rec);
+  return rows.some(row => row !== item && coords(row.recommendation) === label)
+    ? rec.lat.toFixed(7) + ', ' + rec.lng.toFixed(7) : label;
+}
+
 function placeNameForm(item,edit) {
   const form = node('form', 'saved-name-form');
   const label = node('label', '', 'Название для себя');
@@ -362,7 +371,7 @@ export function renderSaved() {
     const marks=marksInRadius(rec,item);
     card.append(node('p', 'saved-stats', `≈ ${placeCounts(rec).residents} · ${marks}`));
     if (isPremises(rec) && rec.premises.partial_residents) card.append(node('p', 'hint', 'Часть радиуса выходит за границу выборки домов.'));
-    card.append(node('p','saved-score',`${scoreText(rec.score)} — только внутри своего расчёта`));
+    card.append(node('p','saved-score',`${rec.origin === 'manual' ? '≈ ' : ''}${scoreText(rec.score)} — только внутри своего расчёта`));
     const metadata=node('details','saved-metadata');
     metadata.append(node('summary','','Подробнее'),node('p','',coords(rec)),
       node('p','',`Данные: ${dateText(item.data_date)} · ${sourceText(item.source)}`),
@@ -483,19 +492,24 @@ function fillComparison(rows) {
   const summary=$('comparison-differences');
   summary.replaceChildren();
   const first=rows[0].recommendation;
-  const pointName=rec=>rec.origin==='manual'?'ваше помещение':'место № '+rec.rank;
-  const target=rec=>rec.origin==='manual'?'помещения':'№ '+rec.rank;
+  const severalManual = rows.filter(item => item.recommendation.origin === 'manual').length > 1;
+  const pointName = (item, target = false) => {
+    const rec = item.recommendation;
+    if (rec.origin !== 'manual') return (target ? '№ ' : 'место № ') + rec.rank;
+    const label = target ? 'помещения' : 'ваше помещение';
+    return severalManual ? label + ' «' + comparisonLabel(item, rows) + '»' : label;
+  };
   if(comparable){
-    if(rows.length===3)summary.append(node('p','comparison-base','База сравнения — '+pointName(first)+'.'));
-    const partial=rows.some(({recommendation:rec})=>rec.premises?.partial_residents ||
-      rec.explanation?.risks?.some(risk=>risk.includes('пересекает границу загруженной области')));
+    if(rows.length===3)summary.append(node('p','comparison-base','База сравнения — '+pointName(rows[0])+'.'));
+    const partial=rows.some(item => partialCoverage(item.recommendation));
     const pairs=node('div','comparison-pairs');
     for(const item of rows.slice(1)){
       const other=item.recommendation;
       const group=node('div');
-      group.append(node('h4','','Чем '+pointName(first)+' отличается от '+target(other)));
+      group.append(node('h4','','Чем '+pointName(rows[0])+' отличается от '+pointName(item, true)));
       const list=node('ul');
-      for(const line of comparisonLines(first,other,rows[0]))list.append(node('li','',line));
+      const fullCoverage = !partialCoverage(first) && !partialCoverage(other);
+      for(const line of comparisonLines(first,other,rows[0],{fullCoverage}))list.append(node('li','',line));
       group.append(list);
       pairs.append(group);
     }

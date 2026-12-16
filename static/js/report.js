@@ -1,6 +1,6 @@
 import { isPremises, placeLabel, projectPoint } from './map-analysis.js';
 import { isAlternative } from './place-role.js';
-import { scoreText, scoreValue, marksInRadius } from './result-format.js';
+import { scoreText, scoreValue, marksInRadius, partialCoverage } from './result-format.js';
 import { state } from './state.js';
 import { $, fmt, coords, distance, LIMITATIONS, node, dateText, sourceText, dataDate } from './ui.js';
 import { comparisonRows, savedName } from './saved-places.js';
@@ -56,11 +56,27 @@ export function correctionSummary(analysis) {
   return counts ? `Поправки: добавлено вручную: ${fmt(counts.added)}, убрано: ${fmt(counts.removed)}.` : '';
 }
 
+export function networkWeight(analysis) {
+  const weight = analysis.network_competition?.weight ?? analysis.network_weight;
+  return [0, 0.5, 1].includes(weight) ? weight : 'Нет сведений';
+}
+
+function savedContext(item) {
+  const rec = item.recommendation;
+  return {
+    corrections: typeof item.adjusted === 'boolean' ? (item.adjusted ? 'Есть' : 'Нет') : 'Нет сведений',
+    weight: networkWeight(item),
+    coverage: partialCoverage(rec) ? 'Частичный' : isPremises(rec) ? 'Полный' : 'Нет сведений',
+    score: rec.origin === 'manual' ? 'Приблизительный по сетке' : 'В узле сетки'
+  };
+}
+
 export function exportCSV() {
-  const rows = [['Категория', 'Район', 'Место', 'Широта', 'Долгота', 'Жителей (оценка)', 'Радиус, м', 'Конкурентов в радиусе', 'Ближайший конкурент, м', 'Относительная оценка (только внутри расчёта) — из 100', 'ID расчёта', 'Коэффициент конкуренции', 'Дата данных', 'Дата сохранения', 'Источник', 'Предупреждения', 'Ограничения модели', 'Свежесть данных', 'Пригодность данных', 'Причины ограничений', 'Название для себя'], ...state.saved.map(i => {
+  const rows = [['Категория', 'Район', 'Место', 'Широта', 'Долгота', 'Жителей (оценка)', 'Радиус, м', 'Конкурентов в радиусе', 'Ближайший конкурент, м', 'Относительная оценка (только внутри расчёта) — из 100', 'ID расчёта', 'Коэффициент конкуренции', 'Дата данных', 'Дата сохранения', 'Источник', 'Предупреждения', 'Ограничения модели', 'Свежесть данных', 'Пригодность данных', 'Причины ограничений', 'Название для себя', 'Ручные поправки', 'Вес сетей', 'Охват домов', 'Способ оценки балла'], ...state.saved.map(i => {
     const r = i.recommendation;
     const quality=qualitySummary(i);
-    return [i.business_name, i.district_name, r.origin==='manual'||isAlternative(r)?placeLabel(r):r.rank, r.lat, r.lng, r.residents_in_radius, r.radius_m, r.competitors_in_radius, r.nearest_competitor_m, scoreValue(r.score), i.analysis_id, i.parameters.alpha, i.data_date || 'Не указана', i.saved_at, sourceText(i.source), i.warning, LIMITATIONS,quality.freshness,quality.completeness,quality.reasons.join(' | '),savedName(i)];
+    const details=savedContext(i);
+    return [i.business_name, i.district_name, r.origin==='manual'||isAlternative(r)?placeLabel(r):r.rank, r.lat, r.lng, r.residents_in_radius, r.radius_m, r.competitors_in_radius, r.nearest_competitor_m, scoreValue(r.score), i.analysis_id, i.parameters.alpha, i.data_date || 'Не указана', i.saved_at, sourceText(i.source), i.warning, LIMITATIONS,quality.freshness,quality.completeness,quality.reasons.join(' | '),savedName(i),details.corrections,details.weight,details.coverage,details.score];
   })];
   downloadCSV(rows, 'geomarketing-lipetsk');
 }
@@ -131,12 +147,18 @@ export function printFieldChecklist(analysis, place) {
 
 export function reportPlace(rec, context, { includeContext = true } = {}) {
   const block = node('article', 'report-place');
+  const score = rec.origin === 'manual' ? 'Примерный балл по сетке: ≈ ' : 'Относительная оценка внутри расчёта: ';
   block.append(
     node('h3', '', includeContext ? [savedName(context),context.business_name,placeLabel(rec),context.district_name].filter(Boolean).join(' · ') : placeLabel(rec)),
     node('p', '', `Координаты: ${coords(rec)}. Жителей в радиусе ${fmt(rec.radius_m)} м: ≈ ${fmt(rec.residents_in_radius)}. ${marksInRadius(rec,context)}. До ближайшей отметки: ${distance(rec.nearest_competitor_m)}.`),
-    node('p', '', `Относительная оценка внутри расчёта: ${scoreText(rec.score)}.${includeContext ? ` Радиус модели: ${context.parameters.radius_m} м; коэффициент конкуренции: ${context.parameters.alpha.toLocaleString('ru-RU')}. ID расчёта: ${context.analysis_id}.` : ''}`)
+    node('p', '', `${score}${scoreText(rec.score)}.${includeContext ? ` Радиус модели: ${context.parameters.radius_m} м; коэффициент конкуренции: ${context.parameters.alpha.toLocaleString('ru-RU')}. ID расчёта: ${context.analysis_id}.` : ''}`)
   );
+  if (partialCoverage(rec)) block.append(node('p', '', 'Часть радиуса выходит за границу выборки домов. Жители за этой границей не учтены.'));
   if (includeContext) {
+    if (context.recommendation) {
+      const details = savedContext(context);
+      block.append(node('p', '', `Ручные поправки: ${details.corrections}. Вес сетей: ${details.weight.toLocaleString('ru-RU')}.`));
+    }
     block.append(node('p', '', `Источник: ${sourceText(context.source)}. Дата данных: ${dateText(context.data_date)}${context.saved_at ? `. Сохранено: ${dateText(context.saved_at)}` : ''}.`));
     if (context.warning) block.append(node('p', '', `Предупреждение: ${context.warning}`));
     block.append(qualityBlock(context));
@@ -157,15 +179,20 @@ function reportAnalysis(context) {
     node('p', '', `Жителей в районе — ≈ ${fmt(context.stats.residents)}. Домов — ${fmt(context.stats.houses)}. Учтено заведений, включая окрестности — ${fmt(context.stats.competitors)}.`),
     qualityBlock(context)
   );
+  if (context.network_competition?.eligible) block.append(node('p', '', 'Вес сетей: ' + networkWeight(context).toLocaleString('ru-RU')));
   const corrections = correctionSummary(context);
   if (corrections) block.append(node('p', '', corrections));
   return block;
 }
 
-export function printReport() {
+export function printReport({ comparisonOnly = false } = {}) {
+  const selected = comparisonRows();
+  const items = comparisonOnly || !state.current || selected.every(item => item.analysis_id === state.current.analysis_id)
+    ? selected : [];
+  if (comparisonOnly && items.length < 2) return;
   const report = $('print-report-content');
   report.replaceChildren(node('h1', '', 'ГеоМаркетинг · Липецк'), node('p', '', `Отчёт сформирован ${new Date().toLocaleString('ru-RU')}`));
-  if (state.current) {
+  if (!comparisonOnly && state.current) {
     const context = {
       ...state.current,
       data_date: dataDate(state.current)
@@ -174,7 +201,6 @@ export function printReport() {
     if (!state.current.recommendations.length) report.append(node('p', 'report-empty', 'Подходящих мест не найдено. Расчёт не предложил точек; измените область или её радиус и выполните новый расчёт.'));
     state.current.recommendations.forEach(r => report.append(reportPlace(r, context, { includeContext: false })));
   }
-  const items = comparisonRows();
   if (items.length) {
     if (items.length >= 2) {
       report.append(node('h2', '', 'Сравнение сохранённых мест'),
@@ -187,6 +213,6 @@ export function printReport() {
     items.forEach(i => report.append(reportPlace(i.recommendation, i)));
   }
   report.append(node('h2', '', 'Ограничения и интерпретация'), node('p', '', LIMITATIONS), node('p', '', 'Перед открытием бизнеса проверьте место на местности. Карта в печатный отчёт не включена.'));
-  appendPrintAttribution(report, [state.current?.source, ...items.map(item => item.source)]);
+  appendPrintAttribution(report, [comparisonOnly ? null : state.current?.source, ...items.map(item => item.source)]);
   window.print();
 }

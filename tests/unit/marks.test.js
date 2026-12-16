@@ -37,3 +37,12 @@ test('Различия относятся к первой точке и к од�
  assert.match(radiusMetric(third,{...data,adjusted:true})[1],/поправками/);
  assert.equal(radiusMetric({...third,competitors_in_radius:null},data)[0],'Нет данных');
 });
+
+test('Неполный охват исключает вывод о разнице жителей, но сохраняет сведения об отметках',()=>{
+ const a={radius_m:350,residents_in_radius:800,competitors_in_radius:1,nearest_competitor_m:60};
+ const b={...a,residents_in_radius:50,competitors_in_radius:2,nearest_competitor_m:180};
+ const result=comparisonLines(a,b,{}, {fullCoverage:false});
+ assert.equal(result.length,2);
+ assert.doesNotMatch(result.join(' '),/жител/);
+ assert.match(comparisonLines(a,a,{}, {fullCoverage:false})[0],/недостаточно/);
+});

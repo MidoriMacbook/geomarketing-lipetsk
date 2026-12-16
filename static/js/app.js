@@ -6,7 +6,7 @@ import { initWorkspaceReturn } from './workspace-return.js';
 import { deliveryVersion, refreshMessage } from './data-delivery.js';
 import { clearKpiFocus } from './kpi-interactions.js';
 import { $, fmt, STORAGE_KEY, showError, storageStatus, initMotion, setAnalysisState, setRevealed, initDialogMotion, openDialog, closeDialog, cancelRevealsWithin, motionReduced } from './ui.js';
-import { configureSaved, loadSaved, renderSaved, updateSaveButtons } from './saved-places.js';
+import { configureSaved, loadSaved, renderSaved, updateSaveButtons, comparisonRows } from './saved-places.js';
 import { exportCSV, printReport, updateReportAvailability, initCorrectionReportActions } from './report.js';
 import { configureMap, initMap, clearAnalysisMap, clearPreview, updateCustomUI, drawPreview, drawMap, drawZones, fitArea, toggleLayer, updateCorrectionMap, beginMapCorrections } from './map.js';
 import { selectPlace, showResult } from './recommendations.js';
@@ -514,12 +514,24 @@ function bootstrap() {
     raf = requestAnimationFrame(drawZones);
   });
   $('export-csv').addEventListener('click', exportCSV);
-  $('print-report').addEventListener('click', printReport);
-  $('comparison-print').addEventListener('click', printReport);
-  $('comparison-research-button').addEventListener('click', () => $('scenario-save').click());
-  new MutationObserver(() => {
-    $('comparison-research-button').disabled = $('scenario-save').disabled;
-  }).observe($('scenario-save'), { attributes:true, attributeFilter:['disabled'] });
+  $('print-report').addEventListener('click', () => printReport());
+  $('comparison-print').addEventListener('click', () => printReport({ comparisonOnly: true }));
+  const saveComparison = $('comparison-research-button');
+  const saveScenario = $('scenario-save');
+  function syncComparisonSave() {
+    const rows = comparisonRows();
+    const sameAnalysis = rows.length >= 2 && rows.every(item => item.analysis_id === state.current?.analysis_id);
+    saveComparison.hidden = !sameAnalysis;
+    saveComparison.disabled = !sameAnalysis || saveScenario.disabled;
+    return !saveComparison.disabled;
+  }
+  saveComparison.addEventListener('click', () => {
+    if (syncComparisonSave()) saveScenario.click();
+  });
+  document.addEventListener('gm:comparison-changed', syncComparisonSave);
+  document.addEventListener('gm:analysis-rendered', syncComparisonSave);
+  new MutationObserver(syncComparisonSave).observe(saveScenario, { attributes:true, attributeFilter:['disabled'] });
+  syncComparisonSave();
   initCorrectionReportActions();
   $('model-button').addEventListener('click', () => openDialog($('model-dialog')));
   $('close-model').addEventListener('click', () => closeDialog($('model-dialog')));

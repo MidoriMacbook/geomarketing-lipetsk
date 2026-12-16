@@ -165,13 +165,14 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
       [own, view.coverage !== 'complete'],
       [recommendation, residentsCoverage(data, recommendation, recommendation.radius_m) !== 'complete'],
     ]);
-    const lines = comparisonLines(own,recommendation,data);
+    const fullCoverage = ![...partial.values()].some(Boolean);
+    const lines = comparisonLines(own, recommendation, data, { fullCoverage });
     if (lines.length) {
       const list = node('ul', 'premises-differences');
       list.append(...lines.slice(0, 3).map(text => node('li', '', text)));
       output.append(list);
     }
-    if ([...partial.values()].some(Boolean)) output.append(node('p', 'hint', coverageNote));
+    if (!fullCoverage) output.append(node('p', 'hint', coverageNote));
     output.append(comparisonTable(own,recommendation,partial));
     output.append(node('p','hint','Расстояния по прямой. Балл помещения приблизительный, по расчётной сетке.'));
     actions.append(button('Вернуться к пину помещения', secondary, () => {

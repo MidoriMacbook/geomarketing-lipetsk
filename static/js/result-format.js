@@ -90,14 +90,18 @@ export function marksInRadius(rec, context) {
  return `В радиусе ${radius} `+(n===0 ? 'в OSM нет отметок '+many : `${phrase} ${quantity} ${{one,few,many}[form]}`);
 }
 
-// Compare the values shown for this radius. The caller flags partial coverage separately.
-export function comparisonLines(first,other,context) {
+export function partialCoverage(rec) {
+ return rec.premises?.partial_residents === true ||
+   Boolean(rec.explanation?.risks?.some(risk => risk.includes('пересекает границу загруженной области')));
+}
+
+export function comparisonLines(first,other,context,{fullCoverage=true}={}) {
  if(!Number.isFinite(first.radius_m)||first.radius_m!==other.radius_m)return [];
- const delta=premisesDifferences(first,other,{fullCoverage:true,sameCalculation:true});
+ const delta=premisesDifferences(first,other,{fullCoverage,sameCalculation:true});
  const lines=[];
  const direction=value=>value>0?'больше':'меньше';
  const count=(value,one,few,many)=>countLabel(Math.abs(value),{one,few,many});
- const residents=Math.round(delta.residents);
+ const residents=delta.residents === null ? null : Math.round(delta.residents);
  if(residents)lines.push('Рядом примерно на '+count(residents,'жителя','жителя','жителей')+' '+direction(residents)+'.');
  const n=delta.competitors;
  if(n){

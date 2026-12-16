@@ -233,3 +233,34 @@ test('При смене роли только один пин и его круг
   await expect(page.locator('.sheet-place[aria-pressed=true]')).toHaveCount(0);
   await expect(page.locator('.leaflet-accessibility-pane path')).toHaveCount(1);
 });
+
+test('Помещение у границы сохраняет оговорки в сравнении и выгрузке', async ({page,baseURL})=>{
+  const panel=await openPremises(page,baseURL,390);
+  await enterCoordinates(page,panel,900);
+  await panel.getByRole('button',{name:'Сравнить с рекомендацией'}).click();
+  await expect(panel).toContainText('Часть радиуса');
+  await expect(panel.locator('.premises-differences')).not.toContainText('жител');
+  await panel.getByRole('button',{name:'Сохранить для проверки'}).click();
+  const card=page.getByTestId('saved-card').first();
+  await expect(card.locator('.saved-score')).toContainText('≈');
+  const download=page.waitForEvent('download');
+  await page.locator('#export-csv').evaluate(el=>el.click());
+  const {readFile}=await import('node:fs/promises');
+  const text=await readFile(await (await download).path(),'utf8');
+  expect(text).toContain('Вес сетей');
+  expect(text).toContain('Ручные поправки');
+  expect(text).toContain('Приблизительный по сетке');
+  expect(text).toContain('Частичный');
+});
+
+test('геометрия при вводе координат с коротким видимым экраном', async ({page,baseURL})=>{
+  const panel=await openPremises(page,baseURL,375);
+  await page.setViewportSize({width:375,height:430});
+  await enterCoordinates(page,panel);
+  await expect(page.locator('.premises-pin')).toHaveAttribute('aria-pressed','true');
+  await expect.poll(()=>page.locator('#map').evaluate(map=>{
+    const rect=map.getBoundingClientRect();
+    const pin=map.querySelector('.premises-pin').getBoundingClientRect();
+    return Math.abs(pin.top + pin.height / 2 - rect.top - rect.height / 2) / rect.height;
+  })).toBeLessThan(0.45);
+});

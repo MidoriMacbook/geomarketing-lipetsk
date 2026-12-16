@@ -377,9 +377,11 @@ export function focusPremisesPin({ scroll = true } = {}) {
     document.dispatchEvent(new Event('gm:map-focus'));
     map.getContainer().scrollIntoView({ behavior: 'instant', block: 'center' });
   }
-  const padding = visiblePadding();
+  // После ввода координат форма остаётся в фокусе, а сама карта может быть за экраном.
+  const padding = scroll ? visiblePadding() : null;
+  const offset = padding && padding.usable >= 44 ? (padding.bottom - padding.top) / 2 : 0;
   const point = premisesMarker.getLatLng();
-  const position = map.project(point).add([0, (padding.bottom - padding.top) / 2]);
+  const position = map.project(point).add([0, offset]);
   map.panTo(map.unproject(position), { animate: false });
   if (scroll) premisesMarker.getElement().focus({ preventScroll: true });
 }

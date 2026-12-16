@@ -252,3 +252,66 @@ test('Имя и меню последней записи доступны с к�
     await expect(page.getByTestId('saved-card')).toHaveCount(accept?1:2);
   }
 });
+
+test('Сравнение из старого расчёта не сохраняет и не печатает новый',async ({page})=>{
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  for(const idx of [0,1]) await page.getByTestId('save-place').nth(idx).click();
+  await page.locator('#saved-compare').click();
+  const save=page.locator('#comparison-research-button');
+  await expect(save).toBeEnabled();
+  await page.locator('#business').evaluate(el=>{
+    el.value='pharmacy';
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  await page.locator('#run').click();
+  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+  await expect(page.locator('#scenario-save')).toBeEnabled();
+  await page.locator('#comparison-print').evaluate(el=>el.closest('details').open=true);
+  await expect(save).toBeDisabled();
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.locator('#comparison-print').click();
+  const report=page.locator('#print-report-content');
+  await expect(report).toContainText('Сравнение сохранённых мест');
+  await expect(report).not.toContainText('Аптека');
+  await expect(report.locator('.report-place')).toHaveCount(2);
+});
+
+test('Два помещения имеют разные подписи и сохраняют контекст расчёта в CSV и печати',async ({page})=>{
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  await page.getByTestId('save-place').first().waitFor();
+  await page.evaluate(async()=>{
+    const {state}=await import('/static/js/state.js');
+    const {savePlace}=await import('/static/js/saved-places.js');
+    const [a,b,c]=state.current.recommendations;
+    state.current.network_competition={eligible:true,weight:0.5};
+    state.current.correction_context={counts:{added:1,removed:0}};
+    for(const point of [a,b]){
+      await savePlace({...point,rank:0,origin:'manual',premises:{
+        partial_residents:point===a,added:1,removed:0
+      }});
+    }
+    await savePlace(c);
+    window.print=()=>{};
+  });
+  const checks=page.getByTestId('compare-place');
+  for(const check of await checks.all()) await check.check();
+  const heading=page.locator('#comparison-differences h4').first();
+  await expect(heading).not.toContainText('ваше помещение отличается от помещения');
+  await page.locator('#compare-coverage').click();
+  const pairs=page.locator('.coverage-pair');
+  await expect(pairs).toHaveCount(3);
+  expect(new Set(await pairs.allTextContents()).size).toBe(3);
+  await page.locator('#comparison-print').evaluate(el=>el.closest('details').open=true);
+  await page.locator('#comparison-print').click();
+  const report=page.locator('#print-report-content');
+  await expect(report).toContainText('Часть радиуса');
+  await expect(report).toContainText('Примерный балл по сетке');
+  await expect(report).toContainText('Вес сетей: 0,5');
+  const pending=page.waitForEvent('download');
+  await page.locator('#export-csv').click();
+  const {readFile}=await import('node:fs/promises');
+  const csv=await readFile(await (await pending).path(),'utf8');
+  expect(csv).toContain('"Есть";"0.5";"Частичный";"Приблизительный по сетке"');
+});
