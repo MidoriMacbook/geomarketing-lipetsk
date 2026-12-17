@@ -1,12 +1,7 @@
 import {test, expect} from '@playwright/test';
-import {requestDefaultCalculation, revealMapTools} from './calculation-journey.js';
+import {requestDefaultCalculation, revealMapTools, tapMarkerOverlap} from './calculation-journey.js';
 
 test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
-
-async function tapMarker(page,locator){
-  const box=await locator.boundingBox();
-  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
-}
 
 for(const target of ['основное','запасное','заведение','рядом']){
   test('Совпадающие метки: помещение и '+target,async({page,baseURL})=>{
@@ -35,6 +30,8 @@ for(const target of ['основное','запасное','заведение',
       return target==='заведение'?state.current.competitors[0]:
         target==='запасное'?state.current.recommendations.find(r=>r.role==='alternative'):state.current.recommendations[0];
     },target);
+    const neighbor = target==='заведение' ? page.locator('[data-competitor-id="node:123"]') :
+      page.locator('#map .recommendation-pin').filter({hasText:String(point.rank)});
     if(target==='рядом') point.lat+=75/111000;
     await panel.locator('#premises-coordinates-toggle').tap();
     await panel.locator('#premises-coordinates').fill([point.lat,point.lng].join(', '));
@@ -55,12 +52,12 @@ for(const target of ['основное','запасное','заведение',
       await panel.getByRole('button',{name:'Показать пин помещения'}).tap();
       await expect(own).toBeInViewport();
     }
-    await tapMarker(page,own);
+    await tapMarkerOverlap(page,own,neighbor);
     const choice=page.getByRole('dialog',{name:'Что открыть на карте?'});
     await expect(choice).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(choice).toBeHidden();
-    await tapMarker(page,own);
+    await tapMarkerOverlap(page,own,neighbor);
     const label=target==='заведение'?/Заведение.*node:123/:new RegExp((target==='запасное'?'Запасное':'Место')+' №\\s*'+point.rank);
     await choice.getByRole('button',{name:label}).tap();
     if(target==='заведение'){
@@ -71,7 +68,7 @@ for(const target of ['основное','запасное','заведение',
       await expect(page.locator('.map-inspection')).toHaveAttribute('data-rank', String(point.rank));
       await expect(page.locator('.recommendation-pin.is-selected')).toHaveText(String(point.rank));
       await expect(own).toHaveAttribute('aria-pressed','false');
-      await tapMarker(page,own);
+      await tapMarkerOverlap(page,own,neighbor);
       await choice.getByRole('button',{name:'Моё помещение'}).tap();
       await expect(own).toHaveAttribute('aria-pressed','true');
       await expect(page.locator('.recommendation-pin.is-selected')).toHaveCount(0);
