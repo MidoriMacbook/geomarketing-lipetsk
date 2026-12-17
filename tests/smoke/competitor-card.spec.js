@@ -109,8 +109,12 @@ test.describe('совпавшие конкуренты при просмотре
         page.locator('[data-competitor-id="way:123"]'));
       const chooser = page.getByRole('dialog',{name:'Что открыть на карте?'});
       await chooser.getByRole('button',{name:new RegExp(id)}).tap({timeout:4000});
-      await expect(page.locator('.competitor-card')).toContainText(id);
+      const card = page.locator('.competitor-card');
+      await expect(card).toHaveCount(1);
+      await expect(card).toContainText(id);
       await page.keyboard.press('Escape');
+      // Leaflet удаляет старый DOM-узел только после закрытия выноски.
+      await expect(card).toHaveCount(0);
     }
   });
 

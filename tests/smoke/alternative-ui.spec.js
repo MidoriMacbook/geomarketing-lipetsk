@@ -248,7 +248,11 @@ for (const [width,height] of [[1366,768],[1440,900]]) {
     await check([0,2]);
     await save.nth(1).click();
     const choices=page.getByTestId('compare-place');
+    // Запись асинхронна. Пока не добавлена третья карточка, последняя галочка уже стоит.
+    await expect(choices).toHaveCount(3);
+    await expect(choices.last()).not.toBeChecked();
     await choices.last().check();
+    await expect(page.locator('#saved-compare')).toHaveText('Сравнить 3 места');
     await page.locator('#saved-compare').click();
     await check([0,2,1],true);
     await choices.nth(1).uncheck();

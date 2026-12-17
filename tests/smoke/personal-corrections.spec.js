@@ -253,7 +253,16 @@ test('совпавшие координаты сохраняют выбор ко
   }));
   await page.locator('#correction-remove').tap();
   const marker = page.getByRole('button', { name: 'Выбрать конкурента OpenStreetMap · меток: 2' });
-  await marker.tap();
+  async function openGroup() {
+    await marker.tap();
+    const chooser = page.getByRole('dialog', { name: 'Что открыть на карте?' });
+    if (await chooser.isVisible()) {
+      // При изменении масштаба группа может пересечься со скоплением жителей.
+      await chooser.getByRole('button', { name: /Выбрать конкурента OpenStreetMap · меток: 2/ }).tap();
+      await expect(chooser).toBeHidden();
+    }
+  }
+  await openGroup();
   const dialog = page.locator('#correction-remove-dialog');
   const node = dialog.getByRole('radio', { name: /Кофейня «Точка».*ул. Плеханова, 10.*node:123/ });
   const way = dialog.getByRole('radio', { name: /Без названия \(OSM way 123\).*пер. Литейный, 3.*way:123/ });
@@ -264,7 +273,7 @@ test('совпавшие координаты сохраняют выбор ко
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(marker).toBeFocused();
-  await marker.tap();
+  await openGroup();
   await way.check();
   await expect(link).toHaveAttribute('href', 'https://www.openstreetmap.org/way/123');
   const request = page.waitForRequest(request => request.method() === 'POST');
