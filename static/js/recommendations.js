@@ -1,4 +1,4 @@
-import { scoreText, placeDifference, placeCounts, marksInRadius } from './result-format.js';
+import { CAFE_SCOPE, scoreText, placeDifference, placeCounts, marksInRadius } from './result-format.js';
 import { state } from './state.js';
 import { isAlternative, recommendationLabel, alternativeExplanation } from './place-role.js';
 import { deliverySummary } from './data-delivery.js';
@@ -320,6 +320,7 @@ export function showResult(data, { freshCalculation=false, preserveViewport=fals
   const details=qualityBlock(data,false,true);
   details.querySelector('.quality-summary').remove();
   details.querySelector('.quality-limitation').remove();
+  if(data.business==='cafe')details.prepend(node('p','',CAFE_SCOPE));
   const delivery=deliverySummary(data);
   if(delivery)details.append(node('p','',delivery));
   $('data-quality')?.replaceChildren(details);

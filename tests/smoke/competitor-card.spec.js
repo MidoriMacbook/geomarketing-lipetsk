@@ -98,6 +98,23 @@ test('демометка и запись со старой выгрузки по
 test.describe('совпавшие конкуренты при просмотре', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
 
+  test('две разные координаты в одном пикселе дают выбор по ID', async ({page, baseURL}) => {
+    await ready(page, baseURL, data => {
+      const [a, b] = data.competitors;
+      Object.assign(a, {id:'node:123', name:'Весна'});
+      Object.assign(b, {id:'way:123', name:'Лето', lat:a.lat + 0.0000001, lng:a.lng});
+    });
+    for (const id of ['node:123','way:123']) {
+      const pin = page.locator('[data-competitor-id="'+id+'"]');
+      const box = await pin.boundingBox();
+      await page.touchscreen.tap(box.x + box.width/2, box.y + box.height/2);
+      const chooser = page.getByRole('dialog',{name:'Что открыть на карте?'});
+      await chooser.getByRole('button',{name:new RegExp(id)}).tap({timeout:4000});
+      await expect(page.locator('.competitor-card')).toContainText(id);
+      await page.keyboard.press('Escape');
+    }
+  });
+
   test('один тап показывает обе записи с разными адресами и ссылками', async ({ page, baseURL }) => {
     await ready(page, baseURL, data => {
       const [first, second] = data.competitors;

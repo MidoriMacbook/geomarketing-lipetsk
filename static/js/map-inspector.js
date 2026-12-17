@@ -1,7 +1,7 @@
 import {state} from './state.js';
 import {node,button,fmt,distance,motionReduced} from './ui.js';
 import {createSaveFeedback,savePlace} from './saved-places.js';
-import {scoreText,placeCounts,marksInRadius,radiusMetric} from './result-format.js';
+import {CAFE_SCOPE,SCORE_SCALE,scoreText,placeCounts,marksInRadius,radiusMetric} from './result-format.js';
 import {dataReliabilityBlock} from './data-reliability.js';
 import {isAlternative,recommendationLabel,alternativeExplanation} from './place-role.js';
 
@@ -100,6 +100,12 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
    }
    return;
   }
+  // Раскрытая справка должна прокручиваться внутри видимой части карты.
+  const card = element.querySelector('.map-inspection');
+  if (card) {
+   card.style.maxHeight = Math.max(112, bottom-top-52)+'px';
+   card.style.overflowY = 'auto';
+  }
   const box=element.getBoundingClientRect();
   const dx=box.right>right?box.right-right:box.left<left?box.left-left:0;
   const dy=box.top<top?box.top-top:box.bottom>bottom?box.bottom-bottom:0;
@@ -173,7 +179,7 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
  }
  function relativeNote(box, content=[]) {
   const note=node('p','map-inspection-note',content.length
-   ? 'Оценка предварительная.'
+   ? 'Оценка предварительная. '+SCORE_SCALE
    : 'Балл сравнивает места внутри одного расчёта.');
   const details=node('div',content.length?'map-inspection-context':'');
   details.hidden=true;details.id='map-inspection-context';details.append(note,...content);
@@ -209,6 +215,7 @@ export function createMapInspector(map,{selectRecommendation=()=>{}}={}){
    }
   });
   const context=[dataReliabilityBlock(data)];
+  if(data.business==='cafe')context.push(node('p','hint',CAFE_SCOPE));
   const explanation = alternativeExplanation(rec, data.recommendations);
   if (explanation) context.push(node('p','map-inspection-difference',explanation));
   relativeNote(box,context);

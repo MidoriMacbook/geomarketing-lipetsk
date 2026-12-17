@@ -169,6 +169,8 @@ for (const [width, height] of [[375, 667], [1440, 900]]) {
       if (await archive.getAttribute('open') === null) await archive.locator(':scope > summary').click();
     }
     const record = page.getByTestId('scenario-card').filter({ hasText: 'Проверка запасного места' });
+    await expect(record).toContainText(/радиусе/i);
+    await expect(record).not.toContainText(/\d+ конкурентов/);
     await expect(record).toContainText('Запасное место');
     await record.getByTestId('scenario-open').click();
     await expect(page.locator('#scenario-snapshot-notice')).toBeVisible();

@@ -1,8 +1,9 @@
+import {bindMapTarget} from './map-choice.js';
 import {createMapAnalysis,findSavedRecommendation,placeLabel} from './map-analysis.js';
 import {comparisonLabel} from './saved-places.js';
 import {state} from './state.js';
 import {node,button,fmt,coords,dateText,motionReduced} from './ui.js';
-import {scoreText} from './result-format.js';
+import {scoreText,coverageOf,coverageWarning} from './result-format.js';
 
 export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSaved=()=>{},onOpenSaved=()=>{},savedPlaceIcon}={}){
  let data=null,analysis=null,opened=null,frame=0;
@@ -62,15 +63,26 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
    const id=idx===0?'А':'Б';
    const el=node('span','coverage-location',id);
    el.title=pairName(item,items());
-   L.marker([rec.lat,rec.lng],{interactive:false,keyboard:false,zIndexOffset:1400,
+   const marker=L.marker([rec.lat,rec.lng],{bubblingMouseEvents:false,zIndexOffset:1400,
     icon:L.divIcon({className:'coverage-location-icon',html:el,iconSize:[24,24],
      iconAnchor:manual.length===2?[idx?0:24,12]:[12,12]})}).addTo(layer);
+   const name='Помещение '+id+' · '+comparisonLabel(item,items());
+   const show=()=>{clear();document.dispatchEvent(new CustomEvent('gm:saved-place-open',{detail:{item}}));};
+   bindMapTarget(marker,name,show,'saved');
+   const icon=marker.getElement();
+   icon.setAttribute('aria-label',name);
+   icon.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();show();}
+   });
   }
   const fraction=overlap.percent===null?'нет данных':`${Math.round(overlap.percent)} % от числа жителей объединённого охвата`;
   const heading=node('div','map-overlap-heading');heading.append(node('strong','',`Общих жителей: ${fraction}`),button('×','map-inspection-close',clear));heading.lastChild.setAttribute('aria-label','Закрыть сравнение на карте');
   const names=rows.map((item,index)=>item.recommendation.origin==='manual'?(index?'Б · ':'А · ')+pairName(item,items()):placeLabel(item.recommendation));
-  banner.append(heading,node('p','',`${names.join(' и ')} · ≈ ${fmt(overlap.residents)} общих жителей`),node('small','',`Жителей в объединённом охвате: ${fmt(overlap.union)}. Общих домов: ${fmt(overlap.houses)}.`));
-  if(overlap.percent>50)banner.append(node('p','map-overlap-warning','Эти места почти не отличаются по аудитории.'));
+  banner.append(heading,node('p','',`${names.join(' и ')} · ≈ ${fmt(overlap.residents)} общих жителей`),node('small','',`Жителей в объединённом охвате по учтённым домам: ${fmt(overlap.union)}. Общих домов: ${fmt(overlap.houses)}.`));
+  const warnings = new Set(rows.map(item=>coverageWarning(coverageOf(item.recommendation,item))));
+  for (const warning of warnings) {
+   if(warning)banner.append(node('p','map-overlap-warning',warning));
+  }
   banner.hidden=false;document.dispatchEvent(new Event('gm:map-focus'));document.getElementById('map-card').scrollIntoView({behavior:'instant',block:'start'});
   frame=requestAnimationFrame(()=>{if(opened==='comparison')frameCircles(bounds);});
  }

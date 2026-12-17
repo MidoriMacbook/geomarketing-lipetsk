@@ -289,3 +289,46 @@
  #map-card #analysis-status {white-space:normal;height:auto;overflow:visible;line-height:1.35;}
 }
 .coverage-location {display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--panel-fill);background:var(--palette-ink);color:var(--panel-fill);font-weight:700}
+
+/* Объект отмечен кончиком указателя. Площадка касания остаётся в координатах Leaflet. */
+#map .premises-pin span {
+  position:absolute; left:-9px; top:-11px; width:30px; height:30px;
+  border:2px solid var(--palette-cream); border-radius:50% 50% 0 50%;
+  background:var(--palette-ink); box-shadow:0 0 0 1px var(--palette-ink);
+}
+#map .premises-pin span::after {
+  inset:6px; border-radius:0; background:var(--palette-cream);
+  clip-path:polygon(0 42%,50% 0,100% 42%,91% 42%,91% 100%,61% 100%,61% 62%,39% 62%,39% 100%,9% 100%,9% 42%);
+}
+#map .premises-pin[aria-pressed=true] span {
+  background:var(--palette-rosewood-deep);
+  outline:2px solid var(--palette-rosewood-deep);outline-offset:2px;
+}
+#map .premises-pin:focus-visible, #map .leaflet-control-zoom a:focus-visible {
+  outline:3px solid var(--palette-ink);outline-offset:2px;
+}
+#map .leaflet-control-zoom {border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--palette-cream)}
+#map .leaflet-control-zoom a {
+  display:grid;place-items:center;min-width:44px;min-height:44px;line-height:1;
+  background:var(--palette-cream);color:var(--palette-ink);font:600 1.375rem/1 var(--font-body);
+}
+#map .leaflet-control-zoom a:is(:hover,:active,:focus-visible) {background:var(--palette-sky);color:var(--palette-ink)}
+#map .leaflet-control-zoom a:focus-visible {outline-offset:-4px}
+.marker-choice {
+  width:min(21rem,calc(100vw - 32px)); max-height:calc(100dvh - 40px);
+  border:1px solid var(--color-border);border-radius:var(--radius-md);
+  padding:var(--space-4); background:var(--palette-cream); color:var(--palette-ink);
+  overscroll-behavior:contain;
+}
+.marker-choice[open] {display:grid;gap:var(--space-2)}
+.marker-choice h3 {margin:0 0 var(--space-2);font-size:1.125rem}
+.marker-choice .button {min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.marker-choice .button:last-child {border-color:transparent}
+#premises-picking > p {flex:1 1 9rem;font-size:.875rem;line-height:1.3}
+@media (max-width:600px) {
+  .premises:has(#premises-picking:not([hidden])) {padding-bottom:4px;margin-bottom:4px}
+  #premises-picking {scroll-margin-block-start:calc(var(--header-offset,76px) + 2px)}
+  #map.is-picking-premises {
+    --free-map-height:max(192px,min(58svh,calc(100dvh - var(--header-offset,76px) - 145px)));
+  }
+}

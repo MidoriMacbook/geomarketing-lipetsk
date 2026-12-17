@@ -1,0 +1,290 @@
+[
+  {
+    "name": "chromium",
+    "width": 390,
+    "height": 844,
+    "own": [
+      195,
+      482.546875
+    ],
+    "rec": [
+      204,
+      473.546875
+    ],
+    "pixelDistance": 12.727922061357857,
+    "hit": "",
+    "map": [
+      221.546875,
+      711.0625
+    ],
+    "header": 70,
+    "bottom": 781,
+    "visible": 489.515625,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 375,
+    "height": 667,
+    "own": [
+      188,
+      454.21875
+    ],
+    "rec": [
+      197,
+      445.21875
+    ],
+    "pixelDistance": 12.727922061357857,
+    "hit": "",
+    "map": [
+      245.21875,
+      632.078125
+    ],
+    "header": 70,
+    "bottom": 604,
+    "visible": 358.78125,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 320,
+    "height": 568,
+    "own": [
+      160,
+      443.6875
+    ],
+    "rec": [
+      164,
+      439.6875
+    ],
+    "pixelDistance": 5.656854249492381,
+    "hit": "",
+    "map": [
+      268.6875,
+      587.6875
+    ],
+    "header": 70,
+    "bottom": 505,
+    "visible": 236.3125,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 375,
+    "height": 430,
+    "own": [
+      188,
+      411.21875
+    ],
+    "rec": [
+      192,
+      407.21875
+    ],
+    "pixelDistance": 5.656854249492381,
+    "hit": "sheet-handle",
+    "map": [
+      245.21875,
+      545.21875
+    ],
+    "header": 70,
+    "bottom": 367,
+    "visible": 121.78125,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 768,
+    "height": 1024,
+    "own": [
+      512,
+      495.84375
+    ],
+    "rec": [
+      521,
+      486.84375
+    ],
+    "pixelDistance": 12.727922061357857,
+    "hit": "",
+    "map": [
+      224.84375,
+      734.84375
+    ],
+    "header": 70,
+    "bottom": 1024,
+    "visible": 510,
+    "tiles": 12,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 1440,
+    "height": 900,
+    "own": [
+      858,
+      440.375
+    ],
+    "rec": [
+      867,
+      431.375
+    ],
+    "pixelDistance": 12.727922061357857,
+    "hit": "",
+    "map": [
+      169.375,
+      679.375
+    ],
+    "header": 80,
+    "bottom": 900,
+    "visible": 510,
+    "tiles": 18,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 390,
+    "height": 844,
+    "own": [
+      195,
+      482.5625
+    ],
+    "rec": [
+      204,
+      473.5625
+    ],
+    "pixelDistance": 12.727922061357855,
+    "hit": "",
+    "map": [
+      221.5625,
+      711.078125
+    ],
+    "header": 70,
+    "bottom": 781,
+    "visible": 489.515625,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 375,
+    "height": 667,
+    "own": [
+      188,
+      454.21875
+    ],
+    "rec": [
+      197,
+      445.21875
+    ],
+    "pixelDistance": 12.727922061357855,
+    "hit": "",
+    "map": [
+      245.21875,
+      632.078125
+    ],
+    "header": 70,
+    "bottom": 604,
+    "visible": 358.78125,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 320,
+    "height": 568,
+    "own": [
+      160,
+      444.671875
+    ],
+    "rec": [
+      164,
+      440.671875
+    ],
+    "pixelDistance": 5.656854249492381,
+    "hit": "",
+    "map": [
+      269.671875,
+      588.671875
+    ],
+    "header": 70,
+    "bottom": 505,
+    "visible": 235.328125,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 375,
+    "height": 430,
+    "own": [
+      188,
+      411.21875
+    ],
+    "rec": [
+      192,
+      407.21875
+    ],
+    "pixelDistance": 5.656854249492381,
+    "hit": "sheet-handle",
+    "map": [
+      245.21875,
+      545.21875
+    ],
+    "header": 70,
+    "bottom": 367,
+    "visible": 121.78125,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 768,
+    "height": 1024,
+    "own": [
+      512,
+      495.84375
+    ],
+    "rec": [
+      521,
+      486.84375
+    ],
+    "pixelDistance": 12.727922061357855,
+    "hit": "",
+    "map": [
+      224.84375,
+      734.84375
+    ],
+    "header": 70,
+    "bottom": 1024,
+    "visible": 510,
+    "tiles": 12,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 1440,
+    "height": 900,
+    "own": [
+      858,
+      440.359375
+    ],
+    "rec": [
+      867,
+      431.359375
+    ],
+    "pixelDistance": 12.727922061357855,
+    "hit": "",
+    "map": [
+      169.359375,
+      679.359375
+    ],
+    "header": 80,
+    "bottom": 900,
+    "visible": 510,
+    "tiles": 18,
+    "overflow": 0
+  }
+]

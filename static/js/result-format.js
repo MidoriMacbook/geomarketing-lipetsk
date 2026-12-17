@@ -1,6 +1,8 @@
 import { premisesDifferences, residentsCoverage } from './premises-data.js';
 
 export const SCORE_NOTE = 'Баллы сравнивают точки только внутри этого расчёта.';
+export const CAFE_SCOPE = 'В выборку «Кофейня» входят кафе, магазины кофе, кондитерские и магазины выпечки. Наличие кофе и обслуживание на месте стоит проверить.';
+export const SCORE_SCALE = 'Баллы можно сравнивать в пределах одного расчёта. При смене района, категории, данных, веса сетей или поправок шкала пересчитывается.';
 const countPlural = new Intl.PluralRules('ru-RU');
 const countLabel = (value, units) => {
   if (!Number.isFinite(value)) return 'Нет данных';
@@ -49,7 +51,7 @@ export function qualityReasons(coded=[],extra=[],freshness) {
 }
 
 const categories = {
- cafe:['кофейня','кофейни','кофеен'], pharmacy:['аптека','аптеки','аптек'],
+ cafe:['заведение','заведения','заведений','отмечено'], pharmacy:['аптека','аптеки','аптек'],
  grocery:['продуктовый магазин','продуктовых магазина','продуктовых магазинов','отмечен'],
  bakery:['пекарня','пекарни','пекарен'], dentist:['стоматология','стоматологии','стоматологий'],
  beauty:['салон красоты','салона красоты','салонов красоты','отмечен'],
@@ -117,9 +119,7 @@ export function comparisonLines(first,other,context,{fullCoverage=true}={}) {
    const adjusted=context.adjusted||context.correction_context?.counts?.added||context.correction_context?.counts?.removed;
    const osm=['osm','cache'].includes(context.source)&&!context.legacy&&(!context.saved_at||typeof context.adjusted==='boolean');
    const start=adjusted?'С вашими поправками учтено':osm?'В OSM отмечено':'Учтено';
-   const amount=osm && !adjusted && context.business==='cafe'
-    ? Math.abs(n)===1?'одну кофейню':count(n,'кофейню','кофейни','кофеен')
-    : count(n,'заведение','заведения','заведений');
+   const amount=Math.abs(n)===1?'одно заведение':count(n,'заведение','заведения','заведений');
    lines.push(start+' на '+amount+' '+direction(n)+'.');
  }
  if(delta.nearest!==null){

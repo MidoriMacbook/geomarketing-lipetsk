@@ -1,3 +1,4 @@
+import {bindMapTarget} from './map-choice.js';
 import { state } from './state.js';
 import { isAlternative, recommendationLabel } from './place-role.js';
 import {createMapInspector} from './map-inspector.js';
@@ -273,8 +274,8 @@ function choosingCustomCenter() {
 
 function handleMapClick({ latlng, originalEvent }) {
   if (!choosingCustomCenter()) {
-    if (correctionTap(latlng)) return;
     if (blockTouchTap || originalEvent?.target?.closest('.leaflet-marker-icon,.leaflet-popup,.leaflet-control,.leaflet-tooltip')) return;
+    if (correctionTap(latlng)) return;
     premisesTap({ lat: latlng.lat, lng: latlng.lng });
     if (!$('map').classList.contains('is-picking-premises')) inspector.close();
     return;
@@ -358,7 +359,7 @@ export function showPremisesPin(point, { radius, onOpen, partial = false } = {})
   premisesMarker = L.marker(latLng, { pane: 'premises', bubblingMouseEvents: false,
     title: 'Пин помещения', icon: L.divIcon({ className: 'premises-pin', iconSize: [44, 44],
       html: '<span aria-hidden="true"></span>' }) }).addTo(layers.premises);
-  premisesMarker.on('click', open);
+  bindMapTarget(premisesMarker, 'Моё помещение', open, 'own');
   const element = premisesMarker.getElement();
   element.setAttribute('role', 'button');
   element.setAttribute('aria-label', 'Пин помещения');
@@ -428,7 +429,7 @@ export function drawMap(data, { preserveViewport = false } = {}) {
   data.centroids.forEach((c,index)=>{
     const marker=L.marker([c.lat,c.lng],{pane:'centroids',icon:L.divIcon({className:'demand-center',html:'<span aria-hidden="true"></span>',iconSize:[44,44],iconAnchor:[-18,22]}),alt:`Скопление жителей ${index+1}`})
       .bindTooltip(`Скопление жителей: ≈ ${fmt(c.residents)} жителей`).addTo(layers.centroids);
-    const open=()=>inspector.openDemand(c,index);marker.on('click',open);
+    const open=()=>inspector.openDemand(c,index);bindMapTarget(marker, 'Скопление жителей '+(index+1), open, 'center');
     const element=marker.getElement();element.setAttribute('role','button');element.setAttribute('aria-label',`Скопление жителей ${index+1}`);
     element.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();open();}});
   });
@@ -446,14 +447,14 @@ export function drawMap(data, { preserveViewport = false } = {}) {
       offset: [0,
       -12]
     }).addTo(layers.recommendations);
-    marker.on('click', event => {
+    bindMapTarget(marker, (alternative?'Запасное':'Место')+' № '+r.rank, event => {
       if (state.current !== data || markers.get(r.rank) !== marker) return;
       marker.closeTooltip();
       selectPlace(r.rank, false);
       inspector.openPlace(r,{trigger:marker.getElement(),fromKeyboard:!event.originalEvent});
       // The bottom summary can cover the tapped marker before the sheet settles.
       schedulePlaceFrame();
-    });
+    }, 'place');
     markers.set(r.rank, marker);
     const element = marker.getElement();
     element.setAttribute('role', 'button');
@@ -495,7 +496,8 @@ export function beginMapCorrections({ preserveViewport = false } = {}) {
 }
 
 function bindCompetitorMarker(marker, label, open, id, removable = false) {
-  marker.on('click', open);
+  const detail = removable && id ? label+', '+id : label;
+  bindMapTarget(marker, 'Заведение · '+detail, open, removable ? 'remove' : 'shop');
   marker.on('add', () => {
     const element = marker.getElement();
     element.setAttribute('role', 'button');

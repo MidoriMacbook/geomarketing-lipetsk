@@ -45,6 +45,11 @@ for (const width of [320, 375, 390, 1440]) {
     await panel.getByRole('button', { name: 'Вернуться к пину помещения' }).click();
     await expect(page.getByRole('button', { name: 'Пин помещения', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'Пин помещения', exact: true }).click();
+    const chooser = page.getByRole('dialog', {name:'Что открыть на карте?'});
+    if (await chooser.isVisible()) {
+      await chooser.getByRole('button', {name:'Моё помещение'}).click();
+      await expect(chooser).toBeHidden();
+    }
     await panel.getByRole('button', { name: 'Сохранить для проверки' }).click();
     await expect(panel.getByRole('status')).toContainText('Место сохранено');
     await panel.getByRole('link', { name: 'Открыть сохранённое место' }).click();
@@ -228,6 +233,11 @@ test('При смене роли только один пин и его круг
   await panel.getByRole('button',{name:'Показать пин помещения'}).click();
   await expect(own).toBeInViewport();
   await own.click();
+  const chooser = page.getByRole('dialog', {name:'Что открыть на карте?'});
+  if (await chooser.isVisible()) {
+    await chooser.getByRole('button', {name:'Моё помещение'}).click();
+    await expect(chooser).toBeHidden();
+  }
   await expect(own).toHaveAttribute('aria-pressed','true');
   await expect(selected).toHaveCount(0);
   await expect(page.locator('.sheet-place[aria-pressed=true]')).toHaveCount(0);

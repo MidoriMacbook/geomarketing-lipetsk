@@ -63,11 +63,21 @@ test('поправки карты, отмена, архив и печатный 
   await expect.poll(async () => (await current(page)).correction_context.counts).toEqual({ added: 0, removed: 0 });
   await page.locator('#correction-undo').tap();
   await expect.poll(async () => (await current(page)).correction_context.counts.added).toBe(1);
-  await page.locator('[data-competitor-id="node:123"]').tap();
+  async function selectRemovalTarget() {
+    await page.locator('[data-competitor-id="node:123"]').tap();
+    // В зависимости от масштаба в зону касания попадает и way с тем же номером.
+    const chooser = page.getByRole('dialog', { name: 'Что открыть на карте?' });
+    if (await chooser.isVisible()) {
+      await expect(chooser.getByRole('button', { name: /way:123/ })).toBeVisible();
+      await chooser.getByRole('button', { name: /node:123/ }).tap();
+      await expect(chooser).toBeHidden();
+    }
+  }
+  await selectRemovalTarget();
   await expect(page.locator('#correction-remove-dialog')).toBeVisible();
   await page.locator('#correction-remove-cancel').tap();
   expect((await current(page)).correction_context.counts.removed).toBe(0);
-  await page.locator('[data-competitor-id="node:123"]').tap();
+  await selectRemovalTarget();
   await page.locator('#correction-remove-confirm').tap();
   await expect.poll(async () => (await current(page)).correction_context.counts).toEqual({ added: 1, removed: 1 });
   await expect(page.locator('[data-competitor-id="node:123"]')).toHaveCount(0);
