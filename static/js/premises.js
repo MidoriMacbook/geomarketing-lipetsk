@@ -3,13 +3,13 @@ import { state } from './state.js';
 import { createMapAnalysis, projectPoint } from './map-analysis.js';
 import { focusPremisesPin, setPremisesPicking, showPremisesPin } from './map.js';
 import { isAlternative, recommendationLabel } from './place-role.js';
-import { appendComparisonRows, createSaveFeedback, placeComparisonMetrics, savePlace } from './saved-places.js';
+import { appendComparisonRows, createSaveFeedback, placeComparisonMetrics, savePlace, savedCoordinates } from './saved-places.js';
 import { printFieldChecklist } from './report.js';
 import { parsePremisesCoordinates, residentsCoverage } from './premises-data.js';
-import { comparisonLines, scoreText } from './result-format.js';
+import { comparisonLines, scoreText, coverageOf, coverageWarning } from './result-format.js';
 
 const primary = 'button primary', secondary = 'button secondary';
-const coverageNote = 'Часть радиуса выходит за границу выборки домов. Жители за этой границей не учтены.';
+
 
 function metric(list, label, value, note = '') {
   const row = node('div');
@@ -30,7 +30,7 @@ function comparisonTable(own, recommendation, partial) {
     header.append(column);
   }
   const fields = placeComparisonMetrics.map(([name, value], index) => {
-    if (index === 0) return [name, rec => `${value(rec)}${partial.get(rec) ? ' · часть охвата' : ''}`];
+    if (index === 0) return [name, rec => `${value(rec)}${partial.get(rec)==='partial' ? ' · часть охвата' : partial.get(rec)==='unknown' ? ' · охват неизвестен' : ''}`];
     if (index === 4) return ['Балл из 100', rec => `${rec === own ? '≈ ' : ''}${value(rec)}`];
     return [name, value];
   });
@@ -63,6 +63,8 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
   function setPicking(active) {
     picking = active;
     pickingHelp.hidden = !active;
+    // При повторном выборе прежняя карточка отодвигает карту за край экрана.
+    output.hidden = active;
     pick.setAttribute('aria-pressed', String(active));
     setPremisesPicking(active, { fit: active });
   }
@@ -85,7 +87,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     const values = sample.inside && available ? (sample.coverage || analysis.coverage(point)) : null;
     const coverage = residentsCoverage(data, point, data.parameters.radius_m);
     const rec = values && sample.available
-      ? { ...sample.recommendation, premises: { partial_residents: coverage === 'partial', ...correctionCounts(data) } }
+      ? { ...sample.recommendation, house_coverage: coverage, premises: { partial_residents: coverage === 'partial', ...correctionCounts(data) } }
       : null;
     const location = projectPoint(point, data.center);
     const excluded = values && !values.nearby.length && data.correction_context?.base_competitors?.some(candidate => {
@@ -99,7 +101,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     const radius = snapshot?.recommendation.radius_m || (view?.inside ? view.data.parameters.radius_m : null);
     showPremisesPin(point, {
       radius, partial: view?.coverage === 'partial' || snapshot?.recommendation.premises?.partial_residents === true,
-      onOpen: () => { compare = false; render(); showPanel(); },
+      onOpen: () => { setPicking(false); compare = false; render(); showPanel(); },
     });
     if (pan) focusPremisesPin({ scroll: false });
   }
@@ -162,16 +164,17 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
       output.append(label, options);
     }
     const partial = new Map([
-      [own, view.coverage !== 'complete'],
-      [recommendation, residentsCoverage(data, recommendation, recommendation.radius_m) !== 'complete'],
+      [own, view.coverage],
+      [recommendation, coverageOf(recommendation,data)],
     ]);
-    const lines = comparisonLines(own,recommendation,data);
+    const fullCoverage = [...partial.values()].every(value=>value==='complete');
+    const lines = comparisonLines(own, recommendation, data, { fullCoverage });
     if (lines.length) {
       const list = node('ul', 'premises-differences');
       list.append(...lines.slice(0, 3).map(text => node('li', '', text)));
       output.append(list);
     }
-    if ([...partial.values()].some(Boolean)) output.append(node('p', 'hint', coverageNote));
+    for(const warning of new Set([...partial.values()].map(coverageWarning))) if(warning) output.append(node('p','hint',warning));
     output.append(comparisonTable(own,recommendation,partial));
     output.append(node('p','hint','Расстояния по прямой. Балл помещения приблизительный, по расчётной сетке.'));
     actions.append(button('Вернуться к пину помещения', secondary, () => {
@@ -204,7 +207,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     }
     output.replaceChildren();
     if (!point) return;
-    output.append(node('p', 'premises-position', coords(point)));
+    output.append(node('p', 'premises-position', snapshot ? savedCoordinates(point) : coords(point)));
     const actions = node('div', 'premises-actions');
     if (!snapshot && !view?.inside) {
       output.append(node('p', 'premises-note', 'Точка вне круга текущего расчёта.'));
@@ -223,10 +226,13 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
     const residents = result?.residents_in_radius ?? view?.values?.residents;
     const competitors = result?.competitors_in_radius ?? view?.values?.nearby.length;
     const nearest = result?.nearest_competitor_m ?? view?.values?.nearestDistance;
-    const partial = view?.coverage === 'partial' || result?.premises?.partial_residents === true;
-    metric(facts, 'Жителей в радиусе', Number.isFinite(residents) ? `≈ ${fmt(residents)}` : 'Нет данных', partial ? coverageNote : '');
+    const coverage = view?.coverage ?? coverageOf(result);
+    metric(facts, 'Жителей в радиусе', Number.isFinite(residents) ? `≈ ${fmt(residents)}` : 'Нет данных', coverageWarning(coverage));
     metric(facts, 'Учтено заведений в радиусе', Number.isFinite(competitors) ? fmt(competitors) : 'Нет данных',
-      competitors === 0 ? (view?.excluded ? 'Отмеченные конкуренты исключены поправками.' : 'В OSM не отмечены конкуренты в этом радиусе') : '');
+      competitors === 0 ? (view?.excluded ? 'Отмеченные конкуренты исключены поправками.'
+        : snapshot?.adjusted || result?.premises?.removed ? 'С вашими поправками учтено 0 заведений.'
+        : snapshot && snapshot.adjusted !== false ? 'Нет отметок в сохранённой выборке.'
+        : 'В OSM не отмечены конкуренты в этом радиусе') : '');
     metric(facts, 'До ближайшей отметки по прямой', Number.isFinite(nearest) ? distance(nearest)
       : Number.isFinite(competitors) ? 'Нет отметок в выборке' : 'Нет данных');
     output.append(facts, node('p', 'hint', `Радиус расчёта ${fmt(radius)} м · ${result ? `примерный балл по сетке ≈ ${scoreText(result.score)}` : 'балл по сетке недоступен'}`));
@@ -305,7 +311,7 @@ export function initPremises({ canUse, correctionMode, prepareCustomArea }) {
   });
   function cancelPicking() {
     setPicking(false);
-    pick.focus({ preventScroll: true });
+    pick.focus();
   }
   $('premises-cancel').addEventListener('click', cancelPicking);
   document.addEventListener('keydown', event => {

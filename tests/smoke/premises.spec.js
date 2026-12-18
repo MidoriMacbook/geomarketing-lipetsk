@@ -1,5 +1,5 @@
 import { visibleComparison } from './comparison-layout.js';
-import { revealMapTools } from './calculation-journey.js';
+import { revealMapTools, tapFreeMapPoint } from './calculation-journey.js';
 import { requestDefaultCalculation } from './calculation-journey.js';
 import { test, expect } from '@playwright/test';
 
@@ -45,6 +45,11 @@ for (const width of [320, 375, 390, 1440]) {
     await panel.getByRole('button', { name: 'Вернуться к пину помещения' }).click();
     await expect(page.getByRole('button', { name: 'Пин помещения', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: 'Пин помещения', exact: true }).click();
+    const chooser = page.getByRole('dialog', {name:'Что открыть на карте?'});
+    if (await chooser.isVisible()) {
+      await chooser.getByRole('button', {name:'Моё помещение'}).click();
+      await expect(chooser).toBeHidden();
+    }
     await panel.getByRole('button', { name: 'Сохранить для проверки' }).click();
     await expect(panel.getByRole('status')).toContainText('Место сохранено');
     await panel.getByRole('link', { name: 'Открыть сохранённое место' }).click();
@@ -228,8 +233,68 @@ test('При смене роли только один пин и его круг
   await panel.getByRole('button',{name:'Показать пин помещения'}).click();
   await expect(own).toBeInViewport();
   await own.click();
+  const chooser = page.getByRole('dialog', {name:'Что открыть на карте?'});
+  if (await chooser.isVisible()) {
+    await chooser.getByRole('button', {name:'Моё помещение'}).click();
+    await expect(chooser).toBeHidden();
+  }
   await expect(own).toHaveAttribute('aria-pressed','true');
   await expect(selected).toHaveCount(0);
   await expect(page.locator('.sheet-place[aria-pressed=true]')).toHaveCount(0);
   await expect(page.locator('.leaflet-accessibility-pane path')).toHaveCount(1);
+});
+
+test('Помещение у границы сохраняет оговорки в сравнении и выгрузке', async ({page,baseURL})=>{
+  const panel=await openPremises(page,baseURL,390);
+  await enterCoordinates(page,panel,900);
+  await panel.getByRole('button',{name:'Сравнить с рекомендацией'}).click();
+  await expect(panel).toContainText('Часть радиуса');
+  await expect(panel.locator('.premises-differences')).not.toContainText('жител');
+  await panel.getByRole('button',{name:'Сохранить для проверки'}).click();
+  const card=page.getByTestId('saved-card').first();
+  await expect(card.locator('.saved-score')).toContainText('≈');
+  const download=page.waitForEvent('download');
+  await page.locator('#export-csv').evaluate(el=>el.click());
+  const {readFile}=await import('node:fs/promises');
+  const text=await readFile(await (await download).path(),'utf8');
+  expect(text).toContain('Вес сетей');
+  expect(text).toContain('Ручные поправки');
+  expect(text).toContain('Приблизительный по сетке');
+  expect(text).toContain('Частичный');
+});
+
+test('геометрия при вводе координат с коротким видимым экраном', async ({page,baseURL})=>{
+  const panel=await openPremises(page,baseURL,375);
+  await page.setViewportSize({width:375,height:430});
+  await enterCoordinates(page,panel);
+  await expect(page.locator('.premises-pin')).toHaveAttribute('aria-pressed','true');
+  await expect.poll(()=>page.locator('#map').evaluate(map=>{
+    const rect=map.getBoundingClientRect();
+    const pin=map.querySelector('.premises-pin').getBoundingClientRect();
+    return Math.abs(pin.top + pin.height / 2 - rect.top - rect.height / 2) / rect.height;
+  })).toBeLessThan(0.45);
+});
+
+test('При перемещении помещения карту не закрывает предыдущий результат', async ({browser,baseURL})=>{
+  const page=await browser.newPage({baseURL,isMobile:true,hasTouch:true});
+  try {
+    const panel=await openPremises(page,baseURL,375);
+    await page.setViewportSize({width:375,height:430});
+    await enterCoordinates(page,panel,150);
+    const previous=await panel.locator('.premises-position').textContent();
+    await page.setViewportSize({width:667,height:375});
+    await page.setViewportSize({width:390,height:844});
+    const pick=panel.getByRole('button',{name:'Переместить точку'});
+    await pick.tap();
+    await expect.poll(()=>page.locator('#map').evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.left+r.width*.31,r.top+r.height*.46));
+    })).toBe(true);
+    await panel.getByRole('button',{name:'Отмена'}).tap();
+    await expect(panel.locator('.premises-position')).toHaveText(previous);
+    await pick.tap();
+    await tapFreeMapPoint(page,.31,.46);
+    await expect(panel.locator('.premises-position')).not.toHaveText(previous);
+    await expect(page.locator('.premises-pin')).toHaveAttribute('aria-pressed','true');
+  } finally {await page.close();}
 });

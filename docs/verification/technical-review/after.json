@@ -1,0 +1,290 @@
+[
+  {
+    "name": "chromium",
+    "width": 390,
+    "height": 844,
+    "own": [
+      195,
+      386.390625
+    ],
+    "rec": [
+      204,
+      377.390625
+    ],
+    "pixelDistance": 12.727922061357857,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      125.390625,
+      614.90625
+    ],
+    "header": 70,
+    "bottom": 781,
+    "visible": 489.515625,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 375,
+    "height": 667,
+    "own": [
+      188,
+      334.0625
+    ],
+    "rec": [
+      197,
+      325.0625
+    ],
+    "pixelDistance": 12.727922061357857,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      125.0625,
+      511.921875
+    ],
+    "header": 70,
+    "bottom": 604,
+    "visible": 386.859375,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 320,
+    "height": 568,
+    "own": [
+      160,
+      315.0625
+    ],
+    "rec": [
+      164,
+      311.0625
+    ],
+    "pixelDistance": 5.656854249492381,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      135.0625,
+      464.5
+    ],
+    "header": 70,
+    "bottom": 505,
+    "visible": 329.4375,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 375,
+    "height": 430,
+    "own": [
+      188,
+      249.0625
+    ],
+    "rec": [
+      192,
+      245.0625
+    ],
+    "pixelDistance": 5.656854249492381,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      125.0625,
+      340.0625
+    ],
+    "header": 70,
+    "bottom": 367,
+    "visible": 215,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 768,
+    "height": 1024,
+    "own": [
+      512,
+      440.140625
+    ],
+    "rec": [
+      521,
+      431.140625
+    ],
+    "pixelDistance": 12.727922061357857,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      169.140625,
+      679.140625
+    ],
+    "header": 70,
+    "bottom": 1024,
+    "visible": 510,
+    "tiles": 12,
+    "overflow": 0
+  },
+  {
+    "name": "chromium",
+    "width": 1440,
+    "height": 900,
+    "own": [
+      858,
+      440.671875
+    ],
+    "rec": [
+      867,
+      431.671875
+    ],
+    "pixelDistance": 12.727922061357857,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      169.671875,
+      679.671875
+    ],
+    "header": 80,
+    "bottom": 900,
+    "visible": 510,
+    "tiles": 18,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 390,
+    "height": 844,
+    "own": [
+      195,
+      386.40625
+    ],
+    "rec": [
+      204,
+      377.40625
+    ],
+    "pixelDistance": 12.727922061357855,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      125.40625,
+      614.921875
+    ],
+    "header": 70,
+    "bottom": 781,
+    "visible": 489.515625,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 375,
+    "height": 667,
+    "own": [
+      188,
+      334.0625
+    ],
+    "rec": [
+      192,
+      330.0625
+    ],
+    "pixelDistance": 5.656854249492381,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      125.0625,
+      511.921875
+    ],
+    "header": 70,
+    "bottom": 604,
+    "visible": 386.859375,
+    "tiles": 9,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 320,
+    "height": 568,
+    "own": [
+      160,
+      316.046875
+    ],
+    "rec": [
+      164,
+      312.046875
+    ],
+    "pixelDistance": 5.656854249492381,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      136.046875,
+      465.484375
+    ],
+    "header": 70,
+    "bottom": 505,
+    "visible": 329.4375,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 375,
+    "height": 430,
+    "own": [
+      188,
+      249.0625
+    ],
+    "rec": [
+      192,
+      245.0625
+    ],
+    "pixelDistance": 5.656854249492381,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      125.0625,
+      340.0625
+    ],
+    "header": 70,
+    "bottom": 367,
+    "visible": 215,
+    "tiles": 6,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 768,
+    "height": 1024,
+    "own": [
+      512,
+      440.140625
+    ],
+    "rec": [
+      521,
+      431.140625
+    ],
+    "pixelDistance": 12.727922061357855,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      169.140625,
+      679.140625
+    ],
+    "header": 70,
+    "bottom": 1024,
+    "visible": 510,
+    "tiles": 12,
+    "overflow": 0
+  },
+  {
+    "name": "webkit",
+    "width": 1440,
+    "height": 900,
+    "own": [
+      858,
+      440.65625
+    ],
+    "rec": [
+      867,
+      431.65625
+    ],
+    "pixelDistance": 12.727922061357855,
+    "hit": "leaflet-marker-icon premises-pin leaflet-zoom-animated leaflet-interactive",
+    "map": [
+      169.65625,
+      679.65625
+    ],
+    "header": 80,
+    "bottom": 900,
+    "visible": 510,
+    "tiles": 18,
+    "overflow": 0
+  }
+]

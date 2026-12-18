@@ -36,3 +36,21 @@ export async function revealMapTools(page) {
  const tools=page.locator('.map-tools');
  if (await tools.isVisible() && await tools.getAttribute('open')===null) await tools.locator(':scope > summary').click();
 }
+
+// Масштаб и положение листа меняются после выбора. Проверяем, что обе метки
+// действительно под пальцем, а не только присутствуют в DOM.
+export async function tapMarkerOverlap(page, first, second) {
+  const handles = await Promise.all([first.elementHandle(), second.elementHandle()]);
+  const position = await page.waitForFunction(([a,b]) => {
+    const [left, right] = [a, b].map(el => el.closest('.leaflet-marker-icon'));
+    const rects = [left, right].map(el => el.getBoundingClientRect());
+    const x = Math.round((Math.max(...rects.map(r => r.left)) + Math.min(...rects.map(r => r.right))) / 2);
+    const y = Math.round((Math.max(...rects.map(r => r.top)) + Math.min(...rects.map(r => r.bottom))) / 2);
+    const elements = document.elementsFromPoint(x, y);
+    const top = elements[0]?.closest('.leaflet-marker-icon');
+    if (![left, right].includes(top) || !elements.includes(left) || !elements.includes(right)) return false;
+    return {x, y};
+  }, handles, {timeout: 5000});
+  const {x, y} = await position.jsonValue();
+  await page.touchscreen.tap(x, y);
+}

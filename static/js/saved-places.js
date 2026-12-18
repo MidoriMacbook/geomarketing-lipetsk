@@ -1,4 +1,4 @@
-import { categoryPlural, comparisonLines, scoreText, marksInRadius, placeCounts } from './result-format.js';
+import { categoryPlural, comparisonLines, coverageOf, coverageWarning, scoreText, marksInRadius, placeCounts } from './result-format.js';
 import { isPremises, manualPlaceId, placeLabel } from './map-analysis.js';
 import { isAlternative, recommendationLabel, validPlaceRole } from './place-role.js';
 import { state } from './state.js';
@@ -157,7 +157,9 @@ export async function savePlace(rec, {feedback=null}={}) {
     id,
     analysis_id: state.current.analysis_id,
     business: state.current.business,
-    adjusted: Boolean(state.current.correction_context?.counts?.added || state.current.correction_context?.counts?.removed),
+    adjusted: state.current.correction_context?.counts
+      ? Boolean(state.current.correction_context.counts.added || state.current.correction_context.counts.removed)
+      : state.openedScenarioId ? state.current.adjusted : false,
     business_name: state.current.business_name,
     district: state.current.district,
     district_name: state.current.district_name,
@@ -166,7 +168,7 @@ export async function savePlace(rec, {feedback=null}={}) {
     data_date: dataDate(state.current),
     ...(state.current.data_quality?{data_quality:structuredClone(state.current.data_quality),data_meta:structuredClone(state.current.data_meta||{})}:{}),
     ...(state.current.calculated_at?{calculated_at:state.current.calculated_at}:{}),
-    ...(state.current.network_competition?.eligible && validNetworkWeight(state.current.network_competition.weight)
+    ...(validNetworkWeight(state.current.network_competition?.weight)
       ? { network_weight: state.current.network_competition.weight } : {}),
     warning: [state.current.notice,
     state.current.warning].filter(Boolean).join(' '),
@@ -174,7 +176,8 @@ export async function savePlace(rec, {feedback=null}={}) {
       ...state.current.parameters
     },
     recommendation: {
-      ...rec
+      ...rec,
+      house_coverage: coverageOf(rec, state.current)
     }
   };
   let notice;
@@ -217,6 +220,15 @@ export function updateSaveButtons(feedback = false) {
 
 export function savedName(item) {
   return typeof item.custom_name === 'string' ? item.custom_name.trim().slice(0, 60) : '';
+}
+
+export function comparisonLabel(item, rows) {
+  const name = savedName(item);
+  if (name && rows.filter(row => savedName(row) === name).length === 1) return name;
+  const rec = item.recommendation;
+  const label = coords(rec);
+  return rows.some(row => row !== item && coords(row.recommendation) === label)
+    ? rec.lat.toFixed(7) + ', ' + rec.lng.toFixed(7) : label;
 }
 
 function placeNameForm(item,edit) {
@@ -273,6 +285,10 @@ function placeNameForm(item,edit) {
   return form;
 }
 
+export function savedCoordinates(rec) {
+  return rec.origin==='manual' ? rec.lat.toFixed(7)+', '+rec.lng.toFixed(7) : coords(rec);
+}
+
 function savedTitle(item) {
   return [savedName(item), item.business_name, placeLabel(item.recommendation)].filter(Boolean).join(' · ');
 }
@@ -283,7 +299,7 @@ function addSavedHeader(card,item) {
   const edit=node('button','saved-icon saved-edit');
   edit.type='button';
   edit.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" fill="none"><path d="M4 20l5-1 12-12-5-5L4 14zM13 5l5 5"/></svg>';
-  const label=[item.business_name,item.district_name,placeLabel(item.recommendation)].join(', ');
+  const label=[item.business_name,item.district_name,placeLabel(item.recommendation),savedCoordinates(item.recommendation)].join(', ');
   edit.setAttribute('aria-label','Изменить название — '+label);
   const form=placeNameForm(item,edit);
   const menu=node('div','saved-actions-menu');
@@ -361,10 +377,12 @@ export function renderSaved() {
     card.append(node('p', '', item.district_name));
     const marks=marksInRadius(rec,item);
     card.append(node('p', 'saved-stats', `≈ ${placeCounts(rec).residents} · ${marks}`));
-    if (isPremises(rec) && rec.premises.partial_residents) card.append(node('p', 'hint', 'Часть радиуса выходит за границу выборки домов.'));
-    card.append(node('p','saved-score',`${scoreText(rec.score)} — только внутри своего расчёта`));
+    if (rec.origin==='manual') card.append(node('p','',savedCoordinates(rec)));
+    const warning=coverageWarning(coverageOf(rec));
+    if (warning) card.append(node('p','hint',warning));
+    card.append(node('p','saved-score',`${rec.origin === 'manual' ? '≈ ' : ''}${scoreText(rec.score)} — только внутри своего расчёта`));
     const metadata=node('details','saved-metadata');
-    metadata.append(node('summary','','Подробнее'),node('p','',coords(rec)),
+    metadata.append(node('summary','','Подробнее'),...(rec.origin==='manual'?[]:[node('p','',coords(rec))]),
       node('p','',`Данные: ${dateText(item.data_date)} · ${sourceText(item.source)}`),
       node('p','',`Сохранено: ${dateText(item.saved_at)}`));
     const external = node('a', 'external-point', 'Открыть в OpenStreetMap ↗');
@@ -377,7 +395,7 @@ export function renderSaved() {
     checkbox.type = 'checkbox';
     checkbox.dataset.testid = 'compare-place';
     checkbox.checked = state.comparison.has(item.id);
-    checkbox.setAttribute('aria-label', `Сравнить ${item.business_name}, ${item.district_name}, ${placeLabel(rec)}`);
+    checkbox.setAttribute('aria-label', `Сравнить ${item.business_name}, ${item.district_name}, ${placeLabel(rec)}, ${savedCoordinates(rec)}`);
     checkbox.addEventListener('change', () => {
       if (checkbox.checked && state.comparison.size >= 3) {
         checkbox.checked = false;
@@ -391,10 +409,10 @@ export function renderSaved() {
     label.append(checkbox, node('span', '', 'Сравнить'));
     actions.append(label);
     const open = button('Открыть на карте', 'button secondary', () => {
-      document.dispatchEvent(new CustomEvent('gm:saved-place-open', { detail: { item } }));
+      document.dispatchEvent(new CustomEvent('gm:saved-place-open', { detail: { item: state.saved.find(saved=>saved.id===item.id) ?? item } }));
     });
     open.dataset.testid = 'saved-place-open';
-    open.setAttribute('aria-label', `Открыть на карте: ${item.business_name}, ${placeLabel(rec)}`);
+    open.setAttribute('aria-label', `Открыть на карте: ${item.business_name}, ${placeLabel(rec)}, ${savedCoordinates(rec)}`);
     actions.prepend(open);
     card.append(actions,metadata);
     card.append(fieldChecksBlock(item.id, { readSaved }));
@@ -483,24 +501,30 @@ function fillComparison(rows) {
   const summary=$('comparison-differences');
   summary.replaceChildren();
   const first=rows[0].recommendation;
-  const pointName=rec=>rec.origin==='manual'?'ваше помещение':'место № '+rec.rank;
-  const target=rec=>rec.origin==='manual'?'помещения':'№ '+rec.rank;
+  const severalManual = rows.filter(item => item.recommendation.origin === 'manual').length > 1;
+  const pointName = (item, target = false) => {
+    const rec = item.recommendation;
+    if (rec.origin !== 'manual') return (target ? '№ ' : 'место № ') + rec.rank;
+    const label = target ? 'помещения' : 'ваше помещение';
+    return severalManual ? label + ' «' + comparisonLabel(item, rows) + '»' : label;
+  };
   if(comparable){
-    if(rows.length===3)summary.append(node('p','comparison-base','База сравнения — '+pointName(first)+'.'));
-    const partial=rows.some(({recommendation:rec})=>rec.premises?.partial_residents ||
-      rec.explanation?.risks?.some(risk=>risk.includes('пересекает границу загруженной области')));
+    if(rows.length===3)summary.append(node('p','comparison-base','База сравнения — '+pointName(rows[0])+'.'));
+    const statuses=new Set(rows.map(item=>coverageOf(item.recommendation)));
     const pairs=node('div','comparison-pairs');
     for(const item of rows.slice(1)){
       const other=item.recommendation;
       const group=node('div');
-      group.append(node('h4','','Чем '+pointName(first)+' отличается от '+target(other)));
+      group.append(node('h4','','Чем '+pointName(rows[0])+' отличается от '+pointName(item, true)));
       const list=node('ul');
-      for(const line of comparisonLines(first,other,rows[0]))list.append(node('li','',line));
+      const fullCoverage = coverageOf(first)==='complete' && coverageOf(other)==='complete';
+      for(const line of comparisonLines(first,other,rows[0],{fullCoverage}))list.append(node('li','',line));
       group.append(list);
       pairs.append(group);
     }
     summary.append(pairs);
-    if(partial)summary.append(node('p','comparison-boundary','У границы района часть домов может быть не учтена.'));
+    if(statuses.has('partial'))summary.append(node('p','comparison-boundary','У границы района часть домов может быть не учтена.'));
+    if(statuses.has('unknown'))summary.append(node('p','comparison-boundary','Охват домов неизвестен. Разница жителей для таких точек не показана.'));
   } else summary.append(node('p','','Разные расчёты. Сверьте параметры и даты. Баллы сопоставимы только внутри одного расчёта.'));
   const caption=table.caption??table.createCaption();
   caption.className='comparison-competitors-note';
@@ -515,9 +539,11 @@ function fillComparison(rows) {
   const header=node('tr'),label=node('th','','Показатель');label.scope='col';header.append(label);
   for(const item of rows){
     const name=placeLabel(item.recommendation);
-    const cell=node('th','',name);cell.scope='col';
+    const cell=node('th');cell.scope='col';cell.append(node('span','',name));
     if(savedName(item))cell.append(node('small','',savedName(item)));
-    if(rows.filter(row=>placeLabel(row.recommendation)===name).length>1)cell.append(node('small','',coords(item.recommendation)));
+    if((severalManual && item.recommendation.origin==='manual') || rows.filter(row=>placeLabel(row.recommendation)===name).length>1)cell.append(node('small','',savedCoordinates(item.recommendation)));
+    const coverage=coverageOf(item.recommendation);
+    if(coverage!=='complete')cell.append(node('small','',coverage==='partial'?'Часть охвата':'Охват неизвестен'));
     header.append(cell);
   }
   head.replaceChildren(header);body.replaceChildren();

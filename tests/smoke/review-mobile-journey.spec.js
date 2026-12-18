@@ -210,6 +210,7 @@ test('Печать одной записи не возвращает сняту�
   await print();
   await expect(report.locator('table.comparison-transposed')).toHaveCount(0);
   await expect(report).toContainText('Сохранённое место');
+  await expect(report.locator('.report-place')).toHaveCount(1);
 });
 
 test('Имя и меню последней записи доступны с клавиатуры, удаление требует подтверждения', async ({page})=>{
@@ -250,5 +251,144 @@ test('Имя и меню последней записи доступны с к�
     page.once('dialog',dialog=>accept?dialog.accept():dialog.dismiss());
     await remove.click();
     await expect(page.getByTestId('saved-card')).toHaveCount(accept?1:2);
+  }
+});
+
+test('Сравнение из старого расчёта не сохраняет и не печатает новый',async ({page})=>{
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  for(const idx of [0,1]) await page.getByTestId('save-place').nth(idx).click();
+  await page.locator('#saved-compare').click();
+  const save=page.locator('#comparison-research-button');
+  await expect(save).toBeEnabled();
+  await page.locator('#business').evaluate(el=>{
+    el.value='pharmacy';
+    el.dispatchEvent(new Event('change',{bubbles:true}));
+  });
+  await page.locator('#run').click();
+  await expect(page.locator('html')).toHaveAttribute('data-analysis-state','success');
+  await expect(page.locator('#scenario-save')).toBeEnabled();
+  await page.locator('#comparison-print').evaluate(el=>el.closest('details').open=true);
+  await expect(save).toBeDisabled();
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.locator('#comparison-print').click();
+  const report=page.locator('#print-report-content');
+  await expect(report).toContainText('Сравнение сохранённых мест');
+  await expect(report).not.toContainText('Аптека');
+  await expect(report.locator('.report-place')).toHaveCount(2);
+});
+
+test('Два помещения имеют разные подписи и сохраняют контекст расчёта в CSV и печати',async ({page})=>{
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  await page.getByTestId('save-place').first().waitFor();
+  await page.evaluate(async()=>{
+    const {state}=await import('/static/js/state.js');
+    const {savePlace}=await import('/static/js/saved-places.js');
+    const [a,b,c]=state.current.recommendations;
+    state.current.network_competition={eligible:true,weight:0.5};
+    state.current.correction_context={counts:{added:1,removed:0}};
+    for(const point of [a,b]){
+      await savePlace({...point,rank:0,origin:'manual',premises:{
+        partial_residents:point===a,added:1,removed:0
+      }});
+    }
+    await savePlace(c);
+    window.print=()=>{};
+  });
+  const checks=page.getByTestId('compare-place');
+  for(const check of await checks.all()) await check.check();
+  const heading=page.locator('#comparison-differences h4').first();
+  await expect(heading).not.toContainText('ваше помещение отличается от помещения');
+  await page.locator('#compare-coverage').click();
+  const pairs=page.locator('.coverage-pair');
+  await expect(pairs).toHaveCount(3);
+  expect(new Set(await pairs.allTextContents()).size).toBe(3);
+  await page.locator('#comparison-print').evaluate(el=>el.closest('details').open=true);
+  await page.locator('#comparison-print').click();
+  const report=page.locator('#print-report-content');
+  await expect(report).toContainText('Часть радиуса');
+  await expect(report).toContainText('Примерный балл по сетке');
+  await expect(report).toContainText('Вес сетей: 0,5');
+  if (!await pairs.first().isVisible()) await page.locator('#compare-coverage').click();
+  await pairs.first().click();
+  await expect(page.locator('.coverage-location')).toHaveText(['А','Б']);
+  const pending=page.waitForEvent('download');
+  await page.locator('#export-csv').click();
+  const {readFile}=await import('node:fs/promises');
+  const csv=await readFile(await (await pending).path(),'utf8');
+  expect(csv).toContain('"Есть";"0.5";"Частичный";"Приблизительный по сетке"');
+});
+
+test('Близкие помещения с одинаковым названием различимы после перезагрузки',async({page})=>{
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  await page.getByTestId('save-place').first().waitFor();
+  await page.evaluate(async()=>{
+    const {state}=await import('/static/js/state.js');
+    const {savePlace}=await import('/static/js/saved-places.js');
+    const {STORAGE_KEY}=await import('/static/js/ui.js');
+    for(const lat of [52.5961001,52.5961002]){
+      await savePlace({...state.current.recommendations[0],lat,lng:39.48729,rank:0,origin:'manual',
+        premises:{partial_residents:false,added:0,removed:1},competitors_in_radius:0});
+    }
+    const items=JSON.parse(localStorage.getItem(STORAGE_KEY));
+    for(const item of items){item.custom_name='У парка';item.adjusted=true;delete item.recommendation.house_coverage;}
+    delete items[1].recommendation.premises;
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(items));
+  });
+  await page.reload();
+  for(const id of ['compare-place','saved-place-open']){
+    const labels=await page.getByTestId(id).evaluateAll(els=>els.map(e=>e.getAttribute('aria-label')));
+    expect(new Set(labels).size).toBe(2);
+  }
+  for(const el of await page.getByTestId('compare-place').all())await el.check();
+  await expect(page.locator('#comparison-differences')).toContainText('неизвестен');
+  await expect(page.locator('#comparison-differences')).not.toContainText(/жител.*(больше|меньше)/);
+  await page.evaluate(()=>{window.print=()=>{};});
+  await page.locator('#comparison-print').evaluate(el=>el.closest('details').open=true);
+  await page.locator('#comparison-print').click();
+  for(const coord of ['52.5961001','52.5961002']){
+    await expect(page.locator('#comparison thead')).toContainText(coord);
+    await expect(page.locator('#print-report-content')).toContainText(coord);
+  }
+  await page.getByTestId('saved-place-open').first().click();
+  await expect(page.locator('#premises')).not.toContainText('В OSM не отмечены конкуренты');
+});
+
+test('Оба CSV сохраняют вес, пропуски, источник и многострочное название',async ({page})=>{
+  await page.goto('/');
+  await requestDefaultCalculation(page);
+  await page.getByTestId('save-place').first().waitFor();
+  const {readFile}=await import('node:fs/promises');
+  for(const type of ['places','scenarios']){
+    const download=page.waitForEvent('download');
+    await page.evaluate(async type=>{
+      const {state}=await import('/static/js/state.js');
+      const {savePlace}=await import('/static/js/saved-places.js');
+      const {exportCSV}=await import('/static/js/report.js');
+      const {exportScenariosCSV}=await import('/static/js/scenario-report.js');
+      const name='У "сквера";\nпроверка';
+      const weights=[1,0.5,0,undefined];
+      if(type==='places'){
+        await savePlace(state.current.recommendations[0]);
+        const original=state.saved[0];
+        state.saved=weights.map(network_weight=>({...original,custom_name:name,network_weight,
+          adjusted:true, data_date:'2026-12-14',source:'osm'}));
+        exportCSV();
+      }else{
+        exportScenariosCSV(weights.map(weight=>({
+          name,view:{threshold:90,selected_rank:1},selection:{area_radius_m:1000},
+          analysis:{...state.current,network_competition:{weight},correction_context:{counts:{added:1,removed:0}}}
+        })));
+      }
+    },type);
+    const csv=await readFile(await (await download).path(),'utf8');
+    expect(csv).toContain('"У ""сквера"";\nпроверка"');
+    for(const weight of ['1','0.5','0','Нет сведений']){
+      expect(csv).toContain(type==='places' ? '"Есть";"'+weight+'";' :
+        '"'+weight+'";"Поправки: добавлено вручную: 1, убрано: 0."');
+    }
+    if(type==='places')expect(csv).toContain('"2026-12-14"');
   }
 });

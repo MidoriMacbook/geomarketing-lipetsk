@@ -1,0 +1,1222 @@
+{
+  "source": "© OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright",
+  "version": "0de06f476e7917e9474df0b93debae1bbeafae92df28cadc22b1cacc691217b5",
+  "objects": {
+    "node:1121536519": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:1289015365": {
+      "timestamp": "2025-07-09T14:57:44Z",
+      "version": 19,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:1289015377": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:1387489127": {
+      "timestamp": "2011-08-05T13:27:59Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:1465749615": {
+      "timestamp": "2015-09-14T04:33:28Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:1606860608": {
+      "timestamp": "2025-07-08T15:21:23Z",
+      "version": 23,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "regional"
+      }
+    },
+    "node:1608750204": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:1611561131": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 19,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:1617420486": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 20,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:1618593327": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 19,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "sausage;pancake;coffee_shop"
+      }
+    },
+    "node:1906673577": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 20,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:2110509236": {
+      "timestamp": "2025-08-29T16:21:22Z",
+      "version": 21,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:2110634766": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:2111856993": {
+      "timestamp": "2025-07-31T17:13:48Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "regional"
+      }
+    },
+    "node:2111857096": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "pizza"
+      }
+    },
+    "node:2111907159": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "regional"
+      }
+    },
+    "node:2111907160": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "asian"
+      }
+    },
+    "node:2111997019": {
+      "timestamp": "2025-09-02T20:52:51Z",
+      "version": 19,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "regional"
+      }
+    },
+    "node:2113299761": {
+      "timestamp": "2025-07-09T20:13:29Z",
+      "version": 14,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:2113370128": {
+      "timestamp": "2025-08-31T21:45:40Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "international"
+      }
+    },
+    "node:2113540377": {
+      "timestamp": "2021-12-28T17:44:30Z",
+      "version": 3,
+      "tags": {
+        "shop": "coffee"
+      }
+    },
+    "node:2113744657": {
+      "timestamp": "2025-08-29T17:15:13Z",
+      "version": 19,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "pizza"
+      }
+    },
+    "node:2116525934": {
+      "timestamp": "2013-01-17T17:39:52Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:2117447052": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "international"
+      }
+    },
+    "node:2119081825": {
+      "timestamp": "2015-09-16T17:49:53Z",
+      "version": 3,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:2124086938": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:2408244699": {
+      "timestamp": "2024-11-13T15:50:41Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "ukrainian"
+      }
+    },
+    "node:2881479329": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:3576702129": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:3615659296": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:3704439832": {
+      "timestamp": "2015-08-19T10:42:51Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:3739104215": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:3739226538": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:3740146890": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:3745210766": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:3745461935": {
+      "timestamp": "2025-08-29T17:15:13Z",
+      "version": 15,
+      "tags": {
+        "shop": "pastry"
+      }
+    },
+    "node:3745461942": {
+      "timestamp": "2025-08-29T15:37:57Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:3746054035": {
+      "timestamp": "2023-10-22T22:32:25Z",
+      "version": 13,
+      "tags": {
+        "shop": "coffee"
+      }
+    },
+    "node:3746272624": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:4313334791": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:4322836230": {
+      "timestamp": "2024-11-15T14:48:42Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:4322848590": {
+      "timestamp": "2025-09-06T19:24:21Z",
+      "version": 19,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:4358958591": {
+      "timestamp": "2016-08-20T13:34:39Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:4477430456": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "regional"
+      }
+    },
+    "node:4958714621": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 20,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:4987283223": {
+      "timestamp": "2025-08-05T13:15:42Z",
+      "version": 20,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:5126333523": {
+      "timestamp": "2026-07-16T16:54:40Z",
+      "version": 19,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "russian;coffee_shop;local"
+      }
+    },
+    "node:5442963332": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:5728718023": {
+      "timestamp": "2024-11-12T15:18:24Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "pizza"
+      }
+    },
+    "node:5875623357": {
+      "timestamp": "2025-09-02T18:03:18Z",
+      "version": 20,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:6438399951": {
+      "timestamp": "2023-10-24T01:55:22Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:6453770686": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:6690633245": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 26,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "ice_cream",
+        "shop": "ice_cream"
+      }
+    },
+    "node:6690633255": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 26,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "ice_cream",
+        "shop": "ice_cream"
+      }
+    },
+    "node:6855338293": {
+      "timestamp": "2025-08-28T16:52:09Z",
+      "version": 16,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:7300322186": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 20,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "beef_bowl;cake;chicken;coffee_shop;fish_and_chips;ice_cream"
+      }
+    },
+    "node:7503475993": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:7503475994": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:8333609312": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:8345246567": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:8414181102": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:8476120067": {
+      "timestamp": "2025-08-03T13:17:42Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "regional;international"
+      }
+    },
+    "node:8818486917": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:8818486918": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 14,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:9048358728": {
+      "timestamp": "2025-08-29T16:21:22Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:9048358734": {
+      "timestamp": "2025-08-29T17:15:13Z",
+      "version": 19,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:9048358735": {
+      "timestamp": "2025-08-29T17:15:13Z",
+      "version": 20,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:9373690773": {
+      "timestamp": "2025-06-24T14:47:07Z",
+      "version": 15,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:9373690783": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:9388763053": {
+      "timestamp": "2023-10-22T22:32:25Z",
+      "version": 14,
+      "tags": {
+        "shop": "coffee"
+      }
+    },
+    "node:9388763059": {
+      "timestamp": "2026-03-07T10:41:18Z",
+      "version": 15,
+      "tags": {
+        "shop": "coffee"
+      }
+    },
+    "node:9388820626": {
+      "timestamp": "2023-10-22T22:32:25Z",
+      "version": 14,
+      "tags": {
+        "shop": "coffee"
+      }
+    },
+    "node:9388820648": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:9839241429": {
+      "timestamp": "2025-08-29T15:37:57Z",
+      "version": 20,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "чай;китайский_чай;чайная_церемония;tea_ceremony;teahouse;tea_shop;tea;chinese_tea"
+      }
+    },
+    "node:9999048141": {
+      "timestamp": "2025-07-17T15:30:54Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:10960942306": {
+      "timestamp": "2025-09-04T21:44:36Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12301655919": {
+      "timestamp": "2024-10-31T13:34:44Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12328617825": {
+      "timestamp": "2026-03-06T18:31:51Z",
+      "version": 6,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12452925669": {
+      "timestamp": "2024-12-26T12:11:35Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12458596154": {
+      "timestamp": "2024-12-28T09:28:39Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12923132338": {
+      "timestamp": "2025-06-18T12:18:16Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12923143924": {
+      "timestamp": "2025-06-18T12:36:44Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12949687300": {
+      "timestamp": "2025-06-24T14:47:07Z",
+      "version": 1,
+      "tags": {
+        "shop": "coffee"
+      }
+    },
+    "node:12953999256": {
+      "timestamp": "2026-01-05T07:44:42Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:12956544399": {
+      "timestamp": "2025-06-27T13:55:38Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:12959148246": {
+      "timestamp": "2025-09-05T08:40:14Z",
+      "version": 3,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12960978409": {
+      "timestamp": "2025-06-29T11:17:24Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:12960998362": {
+      "timestamp": "2025-06-29T11:40:55Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12960998372": {
+      "timestamp": "2025-06-29T11:40:55Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:12968851801": {
+      "timestamp": "2025-07-02T08:37:54Z",
+      "version": 3,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "russian"
+      }
+    },
+    "node:12974213168": {
+      "timestamp": "2025-07-03T16:02:32Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13019090062": {
+      "timestamp": "2025-07-23T13:43:57Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13020196552": {
+      "timestamp": "2025-07-24T04:53:34Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13020622892": {
+      "timestamp": "2025-07-24T09:39:22Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13029806958": {
+      "timestamp": "2025-07-27T17:45:35Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13034359041": {
+      "timestamp": "2025-07-29T17:01:41Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13034359086": {
+      "timestamp": "2026-03-06T18:31:51Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13034390640": {
+      "timestamp": "2025-07-29T17:20:08Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13039743487": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13039743494": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13039743706": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 1,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:13039743726": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13039743738": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13039743765": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13039743772": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 1,
+      "tags": {
+        "shop": "pastry"
+      }
+    },
+    "node:13039743783": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 1,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:13039743792": {
+      "timestamp": "2025-07-31T16:50:47Z",
+      "version": 1,
+      "tags": {
+        "shop": "pastry"
+      }
+    },
+    "node:13039778378": {
+      "timestamp": "2025-07-31T17:13:48Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13039778390": {
+      "timestamp": "2025-07-31T17:13:48Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13041723862": {
+      "timestamp": "2025-08-01T17:27:42Z",
+      "version": 1,
+      "tags": {
+        "shop": "pastry"
+      }
+    },
+    "node:13041723880": {
+      "timestamp": "2025-08-01T17:27:42Z",
+      "version": 1,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:13042690403": {
+      "timestamp": "2025-08-02T09:27:08Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13045455909": {
+      "timestamp": "2025-09-06T15:43:50Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13045455912": {
+      "timestamp": "2025-09-05T10:22:49Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "georgian"
+      }
+    },
+    "node:13045455914": {
+      "timestamp": "2025-08-03T11:51:39Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13050074152": {
+      "timestamp": "2025-08-05T13:15:42Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13050074162": {
+      "timestamp": "2025-08-05T13:15:42Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13106370958": {
+      "timestamp": "2025-08-29T15:37:57Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13106636032": {
+      "timestamp": "2025-08-29T17:15:13Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13106636033": {
+      "timestamp": "2025-08-29T17:15:13Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13106636034": {
+      "timestamp": "2025-08-29T17:15:13Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13106636037": {
+      "timestamp": "2025-08-29T17:15:13Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13106636041": {
+      "timestamp": "2025-08-29T16:21:22Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13106636042": {
+      "timestamp": "2025-08-29T16:21:22Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13115090912": {
+      "timestamp": "2025-09-02T18:03:18Z",
+      "version": 1,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:13115281822": {
+      "timestamp": "2025-09-02T20:20:48Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13115281846": {
+      "timestamp": "2025-09-02T20:20:48Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13120213411": {
+      "timestamp": "2025-09-04T20:30:59Z",
+      "version": 1,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:13120213413": {
+      "timestamp": "2025-09-04T20:30:59Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13120213416": {
+      "timestamp": "2025-09-06T08:28:12Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13120213418": {
+      "timestamp": "2025-09-06T08:28:12Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13121221117": {
+      "timestamp": "2025-09-05T13:28:34Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13121221131": {
+      "timestamp": "2025-09-05T13:28:34Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13121576462": {
+      "timestamp": "2025-09-05T18:04:16Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "georgian"
+      }
+    },
+    "node:13123868847": {
+      "timestamp": "2025-09-06T19:24:21Z",
+      "version": 1,
+      "tags": {
+        "shop": "pastry"
+      }
+    },
+    "node:13123868850": {
+      "timestamp": "2025-09-06T19:24:21Z",
+      "version": 1,
+      "tags": {
+        "shop": "coffee"
+      }
+    },
+    "node:13124056270": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 1,
+      "tags": {
+        "shop": "confectionery"
+      }
+    },
+    "node:13124073408": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13124073449": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13124073451": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13124073458": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13124073459": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13124073471": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13124073473": {
+      "timestamp": "2025-09-06T21:30:20Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "node:13124960069": {
+      "timestamp": "2025-09-07T13:19:25Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13256612606": {
+      "timestamp": "2026-06-26T11:37:20Z",
+      "version": 3,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:13430410157": {
+      "timestamp": "2026-01-04T13:55:56Z",
+      "version": 1,
+      "tags": {
+        "shop": "pastry"
+      }
+    },
+    "node:13430410169": {
+      "timestamp": "2026-01-04T13:55:56Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "node:14075297917": {
+      "timestamp": "2026-08-05T18:21:17Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    },
+    "way:87370396": {
+      "timestamp": "2012-08-06T16:18:38Z",
+      "version": 4,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:129824995": {
+      "timestamp": "2016-11-02T18:34:16Z",
+      "version": 2,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "fast_food"
+      }
+    },
+    "way:152041194": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 22,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "kebab"
+      }
+    },
+    "way:171256798": {
+      "timestamp": "2026-01-21T21:24:47Z",
+      "version": 21,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:201625551": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:366541061": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 22,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "regional"
+      }
+    },
+    "way:370488625": {
+      "timestamp": "2015-09-13T20:59:10Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:403429895": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:406701993": {
+      "timestamp": "2025-07-29T18:59:34Z",
+      "version": 21,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:409570990": {
+      "timestamp": "2026-01-04T17:09:07Z",
+      "version": 22,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:440354342": {
+      "timestamp": "2016-09-02T14:27:43Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:441259670": {
+      "timestamp": "2024-11-15T14:25:45Z",
+      "version": 18,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:443014851": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 17,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:450066068": {
+      "timestamp": "2023-10-24T04:20:29Z",
+      "version": 19,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "fast_food"
+      }
+    },
+    "way:702397779": {
+      "timestamp": "2019-07-08T10:02:47Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:905450327": {
+      "timestamp": "2021-02-09T13:49:20Z",
+      "version": 1,
+      "tags": {
+        "amenity": "cafe"
+      }
+    },
+    "way:1016216079": {
+      "timestamp": "2025-06-24T14:47:07Z",
+      "version": 3,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "coffee_shop"
+      }
+    }
+  }
+}

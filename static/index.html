@@ -69,7 +69,7 @@
           <p id="hero-example-title"><strong>Пример расчёта</strong> <time datetime="2026-12-10">10.12.2026</time></p>
           <p>мкр. Елецкий · Кофейня</p>
           <p>≈ 7 862 жителя в радиусе 350 м</p>
-          <p>В OSM нет отметок кофеен в этом радиусе.</p>
+          <p>В OSM нет отметок этой категории в радиусе 350 м.</p>
           <a id="hero-example-link" class="hero-text-action" href="#map-title" data-district="eleytsky" data-business="cafe">Обновить пример</a>
           <p id="hero-example-status" class="hint" role="status" hidden></p>
         </div>
@@ -220,7 +220,7 @@
     <button id="premises-coordinates-toggle" class="button secondary" type="button" aria-expanded="false" aria-controls="premises-form">Ввести координаты</button>
   </div>
   <div id="premises-picking" class="premises-actions" hidden>
-    <p>Коснитесь свободного участка карты. Чтобы передвинуть карту, потяните её.</p>
+    <p>Коснитесь свободного участка карты.</p>
     <button id="premises-cancel" class="button secondary" type="button">Отмена</button>
   </div>
   <form id="premises-form" class="premises-form" novalidate hidden>
@@ -286,7 +286,14 @@
 <dialog id="mobile-settings-dialog" class="mobile-only" aria-labelledby="mobile-settings-title"><div class="mobile-sheet-heading"><h2 id="mobile-settings-title">Выбрать район и бизнес</h2><button id="mobile-settings-close" class="icon-button" type="button" aria-label="Закрыть настройки">×</button></div><div id="mobile-settings-content" class="mobile-sheet-content"></div></dialog>
 <dialog id="model-dialog" aria-labelledby="model-title"><div class="dialog-heading"><h2 id="model-title">Подробная методика</h2><button class="icon-button" id="close-model" type="button" aria-label="Закрыть объяснение">×</button></div>
 <p>Число жителей оцениваем по квартирам либо площади и этажности домов. Вклад жителей падает с расстоянием. Близкие конкуренты снижают балл с учётом радиуса доступности и коэффициента выбранной категории.</p>
+<p>В категорию «Кофейня» входят кафе, магазины кофе, кондитерские и магазины выпечки. Отметка сама по себе не подтверждает, что здесь подают кофе.</p>
+<details><summary>Как получаются баллы</summary>
+<p>D(x) — оценка числа жителей с учётом расстояний. C(x) — взвешенное влияние отмеченных заведений. За пределами радиуса вклад уменьшается, хотя в число отметок внутри круга эти заведения не входят.</p>
+<p>B(x) = D(x) / (1 + α · C(x)) — показатель до нормировки. При положительном максимуме S(x) = 100 · B(x) / max B. Если все значения нулевые, рекомендовать место нельзя.</p>
+<p>Внутри расчёта шкала от 0 до 1. Балл на экране округлён до целого. Для своего помещения используем приближение по соседним узлам сетки. При смене района, категории, данных, веса сетей или поправок шкала пересчитывается. Рост балла сам по себе не означает рост спроса.</p>
+</details>
 <p>Взвешенный алгоритм K-средних выделяет до трёх скоплений жителей. Точки сетки относятся к ближайшим центроидам. Основные места отбираются по баллу, расстоянию и доле общих жителей в охвате. Для запасных мест действуют отдельные допуски. Общих жителей считаем по учтённым домам.</p>
+<p>На карте дом обозначен точкой, заведение — круглой меткой, сеть — меткой с обводкой, ваше помещение — домиком. Основные места отмечены кругом с номером, запасные — квадратом.</p>
 <p>На месте проверьте доступность помещения, аренду, подходы и поток людей. Модель этих сведений не учитывает.</p>
 <p><a href="https://github.com/MidoriMacbook/geomarketing-lipetsk/blob/main/PROJECT_ANALYSIS.md">Описание расчёта в репозитории</a></p></dialog>
 <dialog id="scenario-dialog" class="scenario-dialog" aria-labelledby="scenario-dialog-title"><form id="scenario-form"><h2 id="scenario-dialog-title">Сохранить расчёт</h2><p id="scenario-form-context"></p><label for="scenario-name">Название расчёта (до 80 символов)</label><input id="scenario-name" name="name" maxlength="80" required aria-describedby="scenario-form-error"><label for="scenario-note">Заметка (до 500 символов)</label><textarea id="scenario-note" name="note" maxlength="500" rows="4"></textarea><p id="scenario-form-error" class="notice error" role="alert" hidden></p><div class="scenario-dialog-actions"><button id="scenario-submit" class="button primary" type="submit">Сохранить</button><button id="scenario-cancel" class="button secondary" type="button">Отмена</button></div></form></dialog>

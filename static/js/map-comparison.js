@@ -1,7 +1,9 @@
+import {bindMapTarget} from './map-choice.js';
 import {createMapAnalysis,findSavedRecommendation,placeLabel} from './map-analysis.js';
+import {comparisonLabel} from './saved-places.js';
 import {state} from './state.js';
 import {node,button,fmt,coords,dateText,motionReduced} from './ui.js';
-import {scoreText} from './result-format.js';
+import {scoreText,coverageOf,coverageWarning} from './result-format.js';
 
 export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSaved=()=>{},onOpenSaved=()=>{},savedPlaceIcon}={}){
  let data=null,analysis=null,opened=null,frame=0;
@@ -14,6 +16,11 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
  }),hint=node('p','map-overlap-hint'),actions=node('div','coverage-actions');
  action.id='compare-coverage';actions.append(action,pairs,hint);document.querySelector('#comparison .table-scroll').after(actions);
  const token=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+ function pairName(item,rows){
+  const rec=item.recommendation;
+  if(rows.filter(row=>placeLabel(row.recommendation)===placeLabel(rec)).length>1)return comparisonLabel(item,rows);
+  return rec.origin==='manual'?'Помещение':String(rec.rank);
+ }
  const items=()=>state.saved.filter(item=>state.comparison.has(item.id));
  function clear(){opened=null;cancelAnimationFrame(frame);layer.clearLayers();banner.hidden=true;onClose();}
  function sync(){
@@ -25,8 +32,7 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
    action.setAttribute('aria-expanded','false');action.setAttribute('aria-controls','coverage-pairs');
    for(const [a,b] of [[0,1],[0,2],[1,2]]){
     const pair=[rows[a],rows[b]];
-    const names=pair.map(({recommendation:rec})=>rec.origin==='manual'?'Помещение':String(rec.rank));
-    const label=names[0]===names[1]?pair.map(item=>coords(item.recommendation)).join(' и '):names.join(' и ');
+    const label=pair.map(item=>pairName(item,rows)).join(' и ');
     const chip=button(label,'coverage-pair',()=>open(pair));
     chip.setAttribute('aria-label',`Сравнить варианты ${label}`);chip.disabled=!valid(pair);pairs.append(chip);
    }
@@ -50,10 +56,33 @@ export function createMapComparison(map,{onOpen=()=>{},onClose=()=>{},onSelectSa
    const circle=L.circle([rec.lat,rec.lng],{radius:rec.radius_m,pane:'accessibility',interactive:false,color:token(index?'--palette-ink':'--palette-rosewood-deep'),weight:2,dashArray:index?'6 4':null,fillOpacity:.12});circle.addTo(layer);bounds.extend(circle.getBounds());
   }
   for(const house of overlap.shared)L.circleMarker([house.lat,house.lng],{pane:'selection',radius:5,interactive:false,color:token('--palette-ink'),fillColor:token('--palette-rosewood'),fillOpacity:1,weight:1}).addTo(layer);
+  const manual=rows.filter(item=>item.recommendation.origin==='manual');
+  // Наложившиеся цели различаем в подписи, координаты точек не сдвигаем.
+  for(const item of manual){
+   const rec=item.recommendation,idx=rows.indexOf(item);
+   const id=idx===0?'А':'Б';
+   const el=node('span','coverage-location',id);
+   el.title=pairName(item,items());
+   const marker=L.marker([rec.lat,rec.lng],{bubblingMouseEvents:false,zIndexOffset:1400,
+    icon:L.divIcon({className:'coverage-location-icon',html:el,iconSize:[24,24],
+     iconAnchor:manual.length===2?[idx?0:24,12]:[12,12]})}).addTo(layer);
+   const name='Помещение '+id+' · '+comparisonLabel(item,items());
+   const show=()=>{clear();document.dispatchEvent(new CustomEvent('gm:saved-place-open',{detail:{item}}));};
+   bindMapTarget(marker,name,show,'saved');
+   const icon=marker.getElement();
+   icon.setAttribute('aria-label',name);
+   icon.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();show();}
+   });
+  }
   const fraction=overlap.percent===null?'нет данных':`${Math.round(overlap.percent)} % от числа жителей объединённого охвата`;
   const heading=node('div','map-overlap-heading');heading.append(node('strong','',`Общих жителей: ${fraction}`),button('×','map-inspection-close',clear));heading.lastChild.setAttribute('aria-label','Закрыть сравнение на карте');
-  banner.append(heading,node('p','',`${placeLabel(a)} и ${placeLabel(b)} · ≈ ${fmt(overlap.residents)} общих жителей`),node('small','',`Жителей в объединённом охвате: ${fmt(overlap.union)}. Общих домов: ${fmt(overlap.houses)}.`));
-  if(overlap.percent>50)banner.append(node('p','map-overlap-warning','Эти места почти не отличаются по аудитории.'));
+  const names=rows.map((item,index)=>item.recommendation.origin==='manual'?(index?'Б · ':'А · ')+pairName(item,items()):placeLabel(item.recommendation));
+  banner.append(heading,node('p','',`${names.join(' и ')} · ≈ ${fmt(overlap.residents)} общих жителей`),node('small','',`Жителей в объединённом охвате по учтённым домам: ${fmt(overlap.union)}. Общих домов: ${fmt(overlap.houses)}.`));
+  const warnings = new Set(rows.map(item=>coverageWarning(coverageOf(item.recommendation,item))));
+  for (const warning of warnings) {
+   if(warning)banner.append(node('p','map-overlap-warning',warning));
+  }
   banner.hidden=false;document.dispatchEvent(new Event('gm:map-focus'));document.getElementById('map-card').scrollIntoView({behavior:'instant',block:'start'});
   frame=requestAnimationFrame(()=>{if(opened==='comparison')frameCircles(bounds);});
  }

@@ -1,3 +1,4 @@
+import { CAFE_SCOPE } from './result-format.js';
 import { $, button, fmt, motionReduced, node } from './ui.js';
 
 const densityFormat = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
@@ -94,6 +95,7 @@ function buildRow(row, onCalculate) {
   details.dataset.level = row.reliability.level || 'unknown';
   const summary = node('summary', '', level ? 'Надёжность — ' + level.toLowerCase() : 'Надёжность — нет оценки');
   details.append(summary, node('p', '', row.reliability.reason?.replace(/\bOSM\b/g, 'OpenStreetMap')));
+  if (row.key === 'cafe') details.append(node('p', '', CAFE_SCOPE));
   if (row.reference_areas > 0 && row.reference_areas < 9) {
     details.append(node('p', '', `Для ориентира доступны ${row.reference_areas} из 9 других районов.`));
   }
